@@ -9,3 +9,42 @@
 .cover-2{background-image:url("assets/topik-2.webp")}
 .cover-3{background-image:url("assets/topik-3.webp")}
 .cover-4{background-image:url("assets/topik-4.webp")}
+
+/* Portal pasien */
+:root { --paper: #f0f7f4; --green: #176657; --line: #cbdfd6; }
+header { border-top: 4px solid #66a99a; }
+main > section[id] { scroll-margin-top: 1.25rem; }
+.hero { position: relative; isolation: isolate; display: block; min-height: 475px; background: #e1efe8; }
+.hero-copy { position: relative; z-index: 1; width: 57%; padding: clamp(2.25rem, 6vw, 5rem); }
+.hero-copy > p:not(.eyebrow) { max-width: 32rem; }
+.hero-art { position: absolute; inset: 0 0 0 auto; width: 64%; height: 100%; object-fit: cover; object-position: 58% center; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #e1efe8 34%, #e1efe8ed 44%, #e1efe800 68%); }
+.shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+.shortcuts a { display: grid; gap: .2rem; min-height: 95px; padding: 1rem 1.25rem; border-radius: 16px; background: #dcefe8; text-decoration: none; border: 1px solid var(--line); }
+.shortcuts a:nth-child(2) { background: #faecda; }
+.shortcuts a:nth-child(3) { background: #ebe5f5; }
+.shortcuts a:hover { text-decoration: underline; }
+.shortcuts span { font-size: .87rem; color: var(--muted); }
+#artikel > h2, #artikel > .eyebrow { text-align: center; }
+#articles .card { display: flex; flex-direction: column; box-shadow: 0 5px 14px #1736300a; }
+#articles .cover { height: clamp(130px, 16vw, 185px); background-size: cover; }
+.card-inner { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.card-inner .read { margin-top: auto; }
+#tools { align-items: start; }
+#kalkulator-hpl { grid-column: span 2; scroll-margin-top: 1rem; }
+#kalkulator-hpl summary { font-size: 1.23rem; }
+#kalkulator-hpl input { display: block; }
+footer { margin-top: 3rem !important; }
+[hidden] { display: none !important; }
+@media(max-width:760px) {
+  .hero { display: flex; flex-direction: column; }
+  .hero-copy { padding: 1.5rem; width: 100%; }
+  .hero-art { position: static; display: block; width: 100%; height: clamp(220px, 54vw, 330px); min-height: 0; }
+  .hero::after { display: none; }
+  .shortcuts { grid-template-columns: 1fr; gap: .5rem; }
+  .shortcuts a { min-height: auto; padding: .7rem 1rem; }
+}
+@media(max-width:480px) {
+  #kalkulator-hpl { grid-column: auto; }
+  #articles .cover { height: 155px; }
+}

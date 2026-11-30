@@ -77,7 +77,7 @@ const checklists = [
 ];
 
 byId('tools').innerHTML = calculators.map(([title, desc, label, source], index) =>
-  `<details class="card tool"><summary>${title}</summary><p>${desc}</p><form data-calc="${index}"><label for="date-${index}">${label}</label>
+  `<details class="card tool"${index === 0 ? ' id="kalkulator-hpl" open' : ''}><summary>${title}</summary><p>${desc}</p><form data-calc="${index}"><label for="date-${index}">${label}</label>
     <input type="date" id="date-${index}" required><button class="button" type="submit">Hitung</button>
     <p class="result" role="status"></p></form>${source ? sourceLink(source) : ''}</details>`).join('') +
   checklists.map(([title, items]) =>
@@ -101,6 +101,10 @@ byId('tools').querySelectorAll('form').forEach(form => {
   });
 });
 
+document.querySelectorAll('.tool-link').forEach(link => {
+  link.addEventListener('click', () => { byId('kalkulator-hpl').open = true; });
+});
+
 const contact = byId('contact-actions');
 if (/^[1-9]\d{7,14}$/.test(clinicWhatsApp)) {
   const actions = [
@@ -116,7 +120,7 @@ if (/^[1-9]\d{7,14}$/.test(clinicWhatsApp)) {
     contact.append(link);
   }
 } else {
-  contact.textContent = 'Nomor WhatsApp klinik belum tersedia.';
+  byId('kontak').hidden = true;
 }
 
 renderArticles();
