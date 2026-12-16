@@ -18,10 +18,7 @@ $a=$_GET['action']??'';
 if (in_array($a,['scalev','lynk'],true)) require dirname(__DIR__).'/payment.php';
 check($c['origin']!=='' && ($_SERVER['HTTP_ORIGIN']??'')===$c['origin']
     && ($_SERVER['HTTP_X_PORTAL']??'')==='1','Asal permintaan ditolak',403);
-session_name('BC'.substr(hash('sha256',$c['origin']),0,16));
-check(session_start(['use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_httponly'=>1,
-    'cookie_secure'=>str_starts_with($c['origin'],'https://'),'cookie_samesite'=>'Strict']), 'Sesi tidak tersedia',503);
-if (($_SESSION['origin']??null)!==$c['origin']) $_SESSION=[];
+memberSession();
 if ($a==='logout') {
     $_SESSION=[];
     session_destroy();
@@ -29,16 +26,13 @@ if ($a==='logout') {
 }
 $pass=$b['password']??'';
 check(is_string($pass) && strlen($pass)<=72 && !str_contains($pass,"\0"));
-if (in_array($a,['login','register'],true)) {
+check($a!=='register','Pendaftaran melalui pembelian Scalev',403);
+if ($a==='login') {
     $bucket=hash('sha256',$_SERVER['REMOTE_ADDR'].'/'.intdiv(time(),600));
     query('INSERT INTO limits_ip VALUES (?,1,NOW()+INTERVAL 10 MINUTE) ON DUPLICATE KEY UPDATE hits=hits+1',[$bucket]);
     check(query('SELECT hits FROM limits_ip WHERE bucket=?',[$bucket])->fetchColumn()<=30,'Coba lagi dalam 10 menit',429);
     $login=strtolower(trim($b['login']??''));
     check(strlen($login)<=190 && preg_match('/^[!-~]+$/D',$login)===1);
-    if ($a==='register') {
-        check(preg_match('/^[a-z0-9._-]{4,40}$/D',$login)===1 && strlen($pass)>=12,'Gunakan nama pengguna 4 sampai 40 karakter tanpa @ dan sandi minimal 12 karakter');
-        query('INSERT INTO members(login,password_hash) VALUES (?,?)',[$login,passwordHash($pass)]);
-    }
     $m=query('SELECT * FROM members WHERE login=?',[$login])->fetch();
     check($m && password_verify($pass,$m['password_hash']) &&
         (!$m['temporary_until'] || strtotime($m['temporary_until'])>time()),'Akun atau sandi salah, atau sandi sementara kedaluwarsa',401);
@@ -49,7 +43,10 @@ if (!isset($_SESSION['id']) || time()-$_SESSION['last']>1800 || time()-$_SESSION
     done(['guest'=>true],$a==='me'?200:401);
 $id=$_SESSION['id'];
 $m=query('SELECT *,paid_until>NOW() premium FROM members WHERE id=?',[$id])->fetch();
-check($m && $m['version']===$_SESSION['version'] && (!$m['temporary_until'] || strtotime($m['temporary_until'])>time()),'Masuk kembali',401);
+if(!$m || $m['version']!==$_SESSION['version'] || ($m['temporary_until'] && strtotime($m['temporary_until'])<=time())){
+    $_SESSION=[];
+    done(['guest'=>true,'error'=>'Masuk kembali'],401);
+}
 $_SESSION['last']=time();
 if ($a==='password') {
     check(is_string($b['old']??null) && password_verify($b['old'],$m['password_hash']) && strlen($pass)>=12 &&
@@ -62,10 +59,34 @@ if ($a==='password') {
 }
 $profile=['login'=>$m['login'],'change'=>(bool)$m['temporary_until'],'until'=>$m['paid_until'],'premium'=>(bool)$m['premium']];
 if ($profile['change']) {
-    check(in_array($a,['me','register','login'],true),'Ganti sandi dahulu',403);
+    check(in_array($a,['me','login'],true),'Ganti sandi dahulu',403);
     done($profile);
 }
+if(!activeMember($id)){
+    check(in_array($a,['login','me'],true),'Akses belum aktif',403);
+    done(['locked'=>true,'login'=>$m['login']]);
+}
+$prefs=query('SELECT * FROM profiles WHERE member=?',[$id])->fetch()?:[];
+$profile['name']=$prefs['display_name']??'';
+$profile['audience']=$prefs['audience']??'';
+$profile['favorites']=json_decode($prefs['favorites']??'[]',true);
+if($a==='profile'){
+    $name=trim($b['name']??'');
+    $segment=$b['audience']??'';
+    check(strlen($name)<=100&&in_array($segment,['',...AUDIENCES],true));
+    query('INSERT INTO profiles(member,display_name,audience) VALUES(?,?,?) ON DUPLICATE KEY UPDATE display_name=?,audience=?',[$id,$name,$segment,$name,$segment]);
+    done();
+}
+if($a==='favorites'){
+    $list=$b['items']??null;
+    check(is_array($list)&&array_is_list($list)&&count($list)<=500);
+    foreach($list as $v)check(is_string($v)&&preg_match('/^(articles|products|ebooks):[0-9]{1,10}$/D',$v)===1);
+    $json=json_encode($list);
+    query('INSERT INTO profiles(member,favorites) VALUES(?,?) ON DUPLICATE KEY UPDATE favorites=?',[$id,$json,$json]);
+    done();
+}
 if ($a==='save') {
+    check((bool)(settings()['tool_'.($b['kind']??'')]??1),'Alat sedang dinonaktifkan',403);
     $kind=$b['kind']??'';
     $p=$b['data']??[];
     check(is_array($p));
@@ -86,18 +107,19 @@ if ($a==='reset') {
     done();
 }
 function book(int $number,bool $paid): string {
-    $books=json_decode(file_get_contents(dirname(__DIR__).'/catalog.json'),true)['ebooks'];
+    $books=libraryData()['ebooks'];
     foreach ($books as $item) if ($item['id']===$number) {
         check($item['type']==='free'||$paid,'Berlangganan untuk membaca',403);
         $file=dirname(__DIR__)."/private-books/$number.txt";
         $body=is_file($file)?file_get_contents($file):($item['previewContent']??'');
+        if(isset($item['pdf'])&&!trim($body))return 'Gunakan tombol Unduh PDF untuk membaca.';
         check(trim($body)!=='','Naskah belum tersedia',404);
         return $body;
     }
     done(['error'=>'Judul tidak ditemukan'],404);
 }
 if ($a==='book') done(['text'=>book($b['id'],$profile['premium'])]);
-check(in_array($a,['me','register','login'],true),'Menu tidak tersedia',404);
+check(in_array($a,['me','login'],true),'Menu tidak tersedia',404);
 foreach (['hpl','gizi','imunisasi','kontraksi','baca'] as $kind) {
     $rows=query('SELECT payload,created FROM history WHERE member=? AND kind=? ORDER BY id DESC LIMIT 100',[$id,$kind])->fetchAll();
     $profile['history'][$kind]=array_map(fn($row)=>['time'=>$row['created'],'data'=>json_decode($row['payload'],true)],$rows);

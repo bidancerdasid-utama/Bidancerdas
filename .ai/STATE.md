@@ -1,9 +1,9 @@
 # Project state
 
-Target bidancerdasid-utama/Bidancerdas, feature/whitelabel from main 1b9bd87ce42e01c6ef6bee0d03536f833c82081a. Scope limited to source on this branch. No merge or production operations. Verify delivery against remote HEAD at handoff.
+Repository bidancerdasid-utama/Bidancerdas, feature/admin-v2 based on feature/whitelabel 5870daa60cd6bb4ed9e6ed431561eb2674248605. No merge, server access or automatic deployment. Verify remote branch head before rollout.
 
-Adapted supplied PHP portal and dashboard. Keep one installation and database per brand. Config in config.php with private overrides. No legacy data import. Catalog in catalog.json. Old owner PIN, lead and CMS routes retired in this installation.
+V2 adds manual membership and Super Admin, clinic operator, database CMS, upload and entitlement gates, audience profile, favorites, landing edits, and a single Scalev checkout. Lynk is a fallback only. License list and backup dates are manual records. Keep per-brand databases separate. No new free registration. Older accounts without paid_until need a trial or renewal to regain access. Do not reset history.
 
-Verified locally with PHP 8.4, MariaDB 11.8 and Chromium. tests/run.sh covers isolation, signed test messages, repeat payment, password change, entitlement expiry, four tools and reading progress. Repeat when relevant code or environment changes.
+Local PHP 8.4 / MariaDB 11.8 / Chromium tests cover additive migration, two databases, authorization, checkout link count, admin, payments, profile, records and media. Repeat on code changes. No production verification of V2. No payment made.
 
-Open work before launch includes actual provider adapters, verified checkout links and product IDs, mail and gateway delivery tests, premium manuscripts, editorial review, recovery and staging. See PANDUAN_DUPLIKASI_BIDAN.md. No production data or secrets in source.
+Before launch verify a checkout link with the correct prefilled product and amount from a clean browser. Initial direct checkout HTML had an empty cart. Real webhook adapters, channel delivery, premium content and editorial checks remain open. Use manual verification before granting access. See PANDUAN_DUPLIKASI_BIDAN.md for backup, migration-v2.sql, private operator creation, testing and rollback.

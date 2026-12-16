@@ -1,6 +1,7 @@
 <?php
 // Signed input from a trusted server-side adapter only. See PANDUAN_DUPLIKASI_BIDAN.md.
 declare(strict_types=1);
+$c=settings();
 $key=$c['key'][$a];
 check(strlen($key)>=32 && $c['sku'][$a]!=='' && str_starts_with($c['origin'],'https://')
     && $c['key']['scalev']!==$c['key']['lynk'],'Integrasi belum aktif',503);
@@ -23,13 +24,14 @@ try {
     $id=$m['id'];
     query('INSERT INTO payments(provider,reference_id,member,amount) VALUES (?,?,?,?)',[$a,$ref,$id,$b['amount']]);
     query('UPDATE members SET paid_until=DATE_ADD(GREATEST(COALESCE(paid_until,NOW()),NOW()),INTERVAL 1 YEAR) WHERE id=?',[$id]);
-    $message=$c['name']."\nPembayaran diterima. Akses bertambah satu tahun.\n".$c['origin']."/\nAkun: $email";
+    $tail="\n".$c['origin']."/\nAkun: $email";
     $version=null;
     if (!$m['paid_until']) {
         $version=$m['version'];
-        $message.="\nSandi sementara: $temp\nBerlaku 24 jam. Segera ganti setelah masuk.";
+        $tail.="\nSandi sementara: $temp\nBerlaku 24 jam. Segera ganti setelah masuk.";
     }
     foreach (['mail'=>$email,'wa'=>$wa] as $channel=>$to) {
+        $message=$c['name']."\n".$c[$channel==='mail'?'mail':'waText'].$tail;
         $nonce=random_bytes(24);
         $sealed=$nonce.sodium_crypto_secretbox(json_encode(compact('to','message'),JSON_THROW_ON_ERROR),$nonce,queueKey());
         query('INSERT INTO outbox(member,version,channel,sealed) VALUES (?,?,?,?)',[$id,$version,$channel,$sealed]);

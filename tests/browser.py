@@ -11,11 +11,15 @@ with sync_playwright() as w:
     p.goto('http://127.0.0.1:18231/',wait_until='networkidle')
     assert 'Rp 49.000' in p.inner_text('body')
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    p.locator('[onclick*="register"]').first.click()
+    p.locator('[onclick*="login"]').first.click()
     p.fill('#entry [name=login]','reader')
-    p.fill('#entry [name=password]',secrets.token_hex(12))
+    p.fill('#entry [name=password]',os.environ['LOGIN'])
     p.click('#entry button.cta')
     p.wait_for_selector('#tab-home')
+    p.fill('#personalForm [name=name]','Rani')
+    p.select_option('#personalForm select',label='Ibu Hamil')
+    p.click('#personalForm .cta')
+    p.get_by_text('Rani',exact=True).first.wait_for(state='attached')
     assert p.locator('#articles-grid article').count()==36
     assert p.locator('#products-grid article').count()==9
     p.click('.mobile-nav-item[data-tab=tools]')
@@ -38,8 +42,33 @@ with sync_playwright() as w:
     p.wait_for_selector('#reader',state='hidden')
     p.reload(wait_until='networkidle')
     p.set_viewport_size({'width':1366,'height':820})
-    p.click('#desktop-nav [data-tab=profile]')
+    p.click('#desktop-nav [data-tab=records]')
     assert p.locator('#records p').count()==5
     assert '55%' in p.inner_text('#records')
+    p.click('#desktop-nav [data-tab=profile]')
+    p.get_by_text('Perpanjang langganan',exact=True).click()
+    assert p.locator('#renew #checkout').get_attribute('href')=='https://ruangbunda.myscalev.com/s/checkout'
+    assert p.locator('a[href*="myscalev.com"]').count()==1
+    assert p.locator('a[href*="lynk.id"]').count()==0
+    p.locator('#renew button').click()
+    p.click('#desktop-nav [data-tab=articles]')
+    p.locator('#articles-grid [data-fav]').first.click()
+    p.locator('#articles-grid [data-fav]',has_text='Hapus favorit').first.wait_for()
+    p.click('#desktop-nav [data-tab=favorites]')
+    assert p.locator('#saved-items article').count()==1
+    assert not errors,errors
+    import subprocess
+    pw=subprocess.check_output([os.environ['PHP'],'init-admin.php','supertest','owner'],cwd=os.environ['SHOP']).decode().splitlines()[-1]
+    p.goto('http://127.0.0.1:18231/admin.php')
+    p.fill('[name=login]','supertest')
+    p.fill('[name=password]',pw)
+    p.click('button')
+    p.wait_for_load_state('networkidle')
+    if not p.locator('nav').count():print(p.inner_text('body')[:115])
+    p.locator('a[href="?p=pricing"]').click()
+    assert p.input_value('[name=scalev]')=='https://ruangbunda.myscalev.com/s/checkout'
+    assert p.input_value('[name=lynk]')=='https://lynk.id/bidancerdas/ey9er813zezd/checkout'
+    p.locator('main button').click()
+    p.locator('[role=status]').wait_for()
     assert not errors,errors
     print('PASS Chromium mobile and desktop, dashboard, four tools, progress and history after reload')

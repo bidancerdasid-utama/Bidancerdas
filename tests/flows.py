@@ -7,22 +7,23 @@ def call(action,data={},status=200,n=1,session=None):
     r=(session or s).post(origin+'/api.php?action='+action,json=data,headers={'Origin':origin,'X-Portal':'1'})
     assert r.status_code==status,(action,r.status_code)
     return r.json()
-pw=secrets.token_hex(14)
+pw=os.environ["LOGIN"]
 account=dict(login='tester',password=pw)
-call('register',account)
+call("register",account,403)
+call("login",account)
 call('save',dict(kind='hpl',data=dict(summary='private')))
-call('book',dict(id=5),403)
+assert call("book",dict(id=5))["text"]
 assert call('book',dict(id=1))['text']
 assert call('me')['history']['hpl']
 assert call('me',n=2)['guest']
-call('register',account,n=2)
+call("login",dict(account,password=os.environ["FIXTURE"]),n=2)
 assert not call('me',n=2)['history']['hpl']
 other=requests.Client(trust_env=False)
-call('register',dict(account,login='other'),session=other)
+call("login",dict(account,login='other'),session=other)
 assert not call('me',session=other)['history']['hpl']
 call('logout')
 call('save',dict(kind='gizi'),401)
-print('PASS free account, separate users, two databases, premium gate, logout')
+print('PASS closed registration, separate users, two databases, premium gate, logout')
 def pay(provider,ref,expected=200,amount=49000):
     payload=dict(reference=ref,email='paid@example.invalid',wa='081234567890',amount=amount,sku='annual',currency='IDR',status='paid')
     raw=json.dumps(payload)
@@ -43,7 +44,7 @@ assert php("echo query('SELECT COUNT(*) FROM outbox')->fetchColumn();")=='2'
 temp=php("""$s=query('SELECT sealed FROM outbox LIMIT 1')->fetchColumn();$t=json_decode(sodium_crypto_secretbox_open(substr($s,24),substr($s,0,24),queueKey()),true);echo explode("\\n",explode("sementara: ",$t['message'])[1])[0];""")
 buyer=dict(login='paid@example.invalid',password=temp)
 assert call('login',buyer)['change']
-call('book',dict(id=5),403)
+call("book",dict(id=5),403)
 call('password',dict(old=temp,password=pw))
 assert call('book',dict(id=5))['text'].strip()=='contoh premium'
 call('save',dict(kind='baca',data=dict(book=5,percent=45)))
@@ -55,7 +56,7 @@ pay('lynk','one')
 assert int(call('me')['until'][:4])==int(until[:4])+1
 assert php("echo query('SELECT COUNT(*) FROM payments')->fetchColumn();")=='2'
 print('PASS signed adapters, invalid amount/signature, deduplication, encrypted queue, change, reading, renewal')
-php("query('UPDATE members SET paid_until=NOW()-INTERVAL 1 DAY WHERE paid_until IS NOT NULL');")
-call('book',dict(id=5),403)
-assert not call('me')['premium']
+php("""query("UPDATE members SET paid_until=NOW()-INTERVAL 1 DAY WHERE login='paid@example.invalid'");""")
+call("book",dict(id=5),403)
+assert call("me")["locked"]
 print('PASS expired subscription')

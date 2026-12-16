@@ -2,25 +2,39 @@
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
-$c=require dirname(__DIR__).'/config.php';
-function esc($s){return htmlspecialchars($s,ENT_QUOTES,'UTF-8');}
-$name=esc($c['name']);
-$catalog=json_decode(file_get_contents(dirname(__DIR__).'/catalog.json'),true);
-foreach ($catalog['ebooks'] as &$book) {
-    $book['full']=is_file(dirname(__DIR__).'/private-books/'.$book['id'].'.txt');
-    unset($book['previewContent']);
+require dirname(__DIR__).'/common.php';
+memberSession();
+$c=settings();
+$uid=(int)($_SESSION['id']??0);
+$active=$uid && activeMember($uid) && query('SELECT version FROM members WHERE id=?',[$uid])->fetchColumn()===$_SESSION['version'];
+$catalog=[];
+if($active){
+    foreach(libraryData() as $kind=>$entries)$catalog[$kind]=array_values($entries);
 }
-function offer($c){ ?>
-<div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-3">
-<h2 class="font-display text-xl font-bold">Langganan Premium</h2>
-<p><s>Rp <?=number_format($c['normal'],0,',','.')?> / tahun</s></p>
-<p class="text-tosca-700 font-bold text-2xl">Pre-Sale Rp <?=number_format($c['promo'],0,',','.')?> / tahun</p>
-<p>Akun pembeli menggunakan email checkout. Riwayat akun gratis tetap di akun sebelumnya.</p><p>Untuk akses e-book premium selama satu tahun. Cek judul yang sudah tersedia di pustaka sebelum membeli.</p>
-<?php foreach(['scalev'=>'Scalev','lynk'=>'Lynk.id'] as $k=>$label):
-$url=$c['checkout'][$k];
-if (str_starts_with($url,'https://') && filter_var($url,FILTER_VALIDATE_URL)): ?>
-<a class="cta" rel="noopener" href="<?=esc($url)?>">Beli di <?=$label?></a>
-<?php else: ?><p class="text-sm"><?=$label?> belum dibuka</p><?php endif; endforeach; ?>
+
+$name=esc($c['name']);
+if($active){
+foreach ($catalog['ebooks'] as &$book) {
+    $book['full']=isset($book['pdf'])||!empty($book['previewContent'])||is_file(dirname(__DIR__).'/private-books/'.$book['id'].'.txt');
+    unset($book['previewContent']);
+} unset($book); }
+?>
+<?php function offer($c){ ?>
+<div class="panel">
+<h2 class="font-display text-xl font-bold">Akses satu tahun</h2>
+<?php if($c['offer']): ?><p>Harga normal <s>Rp <?=number_format($c['normal'],0,',','.')?></s></p><?php endif;?>
+<p class="text-tosca-700 font-bold text-2xl"><?=$c['offer']?'Pre-Sale ':''?>Rp <?=number_format($c[$c['offer']?'promo':'normal'],0,',','.')?> / tahun</p>
+<p>Isi email aktif di Scalev. Setelah pembayaran, kirim nomor pesanan lewat <a class="underline" href="https://wa.me/<?=esc($c['wa'])?>">WhatsApp admin</a>. Admin memeriksa pembayaran dan memberikan akses. Masuk dengan email pembelian dan ganti sandi sementara.</p>
+<?php if($c["scalev"]): ?><a class="cta" id="checkout" rel="noopener" href="<?=esc($c['scalev'])?>"><?=esc($c['cta'])?></a><?php else: ?><p>Checkout belum dibuka.</p><?php endif; ?>
+
+
+
+
+
+
+
+
+
 </div><?php } ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -35,6 +49,7 @@ if (str_starts_with($url,'https://') && filter_var($url,FILTER_VALIDATE_URL)): ?
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="portal.css"><style>
+[hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
 :root{--rgb:<?=implode(" ",$rgb)?>;--brand:<?=preg_match('/^#[0-9a-f]{6}$/iD',$c['theme'])?$c['theme']:'#0D9488'?>}
 html{scroll-padding:90px 0}main{padding-bottom:105px!important}button,input{scroll-margin:85px 0}#dashboard-view main{min-width:0}
@@ -63,7 +78,7 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-tosca-100 selection:text-tosca-900 overflow-x-hidden">
 
 
-    <div id="landing-view" class="min-h-screen flex flex-col">
+    <div id="landing-view" <?=$active?'hidden':''?> class="min-h-screen flex flex-col">
 
 
         <div class="bg-tosca-800 text-tosca-50 text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4">
@@ -95,9 +110,9 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
 
 
                 <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600">
-                    <a href="#kontraksi-preview" class="hover:text-tosca-600 transition">Hitung Kontraksi</a>
-                    <a href="#preview-edukasi" class="hover:text-tosca-600 transition">Edukasi & E-Book</a>
-                    <a href="#harga" class="hover:text-tosca-600 transition">Harga</a>
+                    <a href="#kontraksi-preview" class="hover:text-tosca-600 transition">Timer Kontraksi</a>
+                    <a href="#preview-edukasi" class="hover:text-tosca-600 transition">Fitur Aplikasi</a>
+                    <a href="#harga" class="hover:text-tosca-600 transition">Harga Berlangganan</a>
                 </nav>
 
 
@@ -105,8 +120,8 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
                     <button onclick="openAuthModal('login')" class="px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-semibold text-tosca-700 bg-tosca-50 hover:bg-tosca-100 border border-tosca-200 transition">
                         <i class="fa-solid fa-right-to-bracket sm:mr-1"></i> <span class="hidden sm:inline">Masuk</span><span class="sm:hidden">Masuk</span>
                     </button>
-                    <button onclick="openAuthModal('register')" class="px-3 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-semibold text-white bg-gradient-to-r from-tosca-600 to-softblue-600 hover:from-tosca-700 hover:to-softblue-700 shadow-md shadow-tosca-600/20 transition">
-                        <span class="hidden sm:inline">Daftar Gratis</span><span class="sm:hidden">Daftar</span>
+                    <button onclick="document.getElementById('harga').scrollIntoView()" class="px-3 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-semibold text-white bg-gradient-to-r from-tosca-600 to-softblue-600 hover:from-tosca-700 hover:to-softblue-700 shadow-md shadow-tosca-600/20 transition">
+<span>Lihat Harga</span>
                     </button>
                     <button onclick="toggleMobileLandingMenu()" aria-label="Buka Menu Navigasi" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-tosca-50 text-slate-700 hover:text-tosca-700 flex items-center justify-center transition">
                         <i aria-hidden="true" id="mobile-menu-icon" class="fa-solid fa-bars text-sm"></i>
@@ -121,7 +136,7 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
                         <i class="fa-solid fa-heart-pulse text-tosca-600 w-4 text-center"></i> Hitung Kontraksi
                     </a>
                     <a href="#preview-edukasi" onclick="toggleMobileLandingMenu()" class="px-3 py-2.5 rounded-xl hover:bg-tosca-50 hover:text-tosca-700 flex items-center gap-2.5">
-                        <i class="fa-solid fa-book-medical text-tosca-600 w-4 text-center"></i> Edukasi & E-Book
+                        <i class="fa-solid fa-book-medical text-tosca-600 w-4 text-center"></i> Fitur Aplikasi
                     </a>
                     <a href="#harga" onclick="toggleMobileLandingMenu()" class="px-3 py-2.5 rounded-xl hover:bg-tosca-50 hover:text-tosca-700 flex items-center gap-2.5">
                         <i class="fa-solid fa-gift text-tosca-600 w-4 text-center"></i> Harga
@@ -142,22 +157,22 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
                     <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-tosca-200 shadow-sm text-tosca-700 text-xs sm:text-sm font-semibold">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-Artikel, e-book, dan empat alat bantu keluarga
+Artikel, e-book, dan alat bantu keluarga
                         </div>
 
                         <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-slate-900 leading-[1.18]">
-Dari persiapan hamil sampai jadwal imunisasi si kecil
+<?=esc($c["headline"])?>
                         </h1>
 
                         <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
-Untuk calon ibu yang sedang program hamil, ibu hamil, pasangan muda, serta bidan dan tenaga kesehatan.
+<?=esc($c["intro"])?>
                         </p>
 
 
                         <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
-                            <button onclick="openAuthModal('register')" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gradient-to-r from-tosca-600 to-softblue-600 hover:from-tosca-700 hover:to-softblue-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-tosca-600/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
+                            <button onclick="document.getElementById('harga').scrollIntoView()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gradient-to-r from-tosca-600 to-softblue-600 hover:from-tosca-700 hover:to-softblue-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-tosca-600/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
                                 <i class="fa-solid fa-gift text-lg"></i>
-                                Daftar Gratis & Akses E-Book
+Lihat akses satu tahun
                             </button>
                         </div>
 
@@ -182,7 +197,7 @@ Untuk calon ibu yang sedang program hamil, ibu hamil, pasangan muda, serta bidan
                     <div class="lg:col-span-6 relative">
                         <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-tosca-100 aspect-[4/3]">
                             <img
-                                src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=900&q=80"
+src="<?=esc($c['hero'])?>"
 alt="Pendampingan keluarga"
                                 class="w-full h-full object-cover"
                             >
@@ -266,11 +281,11 @@ Catat durasi dan jarak kontraksi di akun pribadi.
                 </div>
 
                 <div class="mt-7 flex flex-col items-center">
-                    <button type="button" onclick="openAuthModal('register')" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-tosca-500 via-tosca-600 to-softblue-600 hover:from-tosca-600 hover:to-softblue-700 text-white font-display font-extrabold text-xl sm:text-2xl tracking-wider shadow-2xl shadow-tosca-600/35 ring-8 ring-tosca-100 transition transform hover:scale-105 active:scale-95 flex items-center justify-center">
-                        START
+                    <button type="button" onclick="openAuthModal('login')" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-tosca-500 via-tosca-600 to-softblue-600 hover:from-tosca-600 hover:to-softblue-700 text-white font-display font-extrabold text-xl sm:text-2xl tracking-wider shadow-2xl shadow-tosca-600/35 ring-8 ring-tosca-100 transition transform hover:scale-105 active:scale-95 flex items-center justify-center">
+Masuk
                     </button>
                     <p class="text-xs text-slate-500 mt-3 font-medium">
-                        Klik <strong>START</strong> untuk daftar gratis & mulai mencatat gelombang kontraksi Bunda
+Contoh timer. Masuk untuk mencatat durasi dan jarak kontraksi.
                     </p>
                 </div>
 
@@ -283,7 +298,7 @@ Catat durasi dan jarak kontraksi di akun pribadi.
                 <div class="text-center max-w-3xl mx-auto mb-12">
                     <span class="text-xs font-bold uppercase tracking-widest text-tosca-600 bg-tosca-50 px-3 py-1 rounded-full">Eksklusif Member Terdaftar</span>
                     <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-3">Isi Lengkap di Dalam Dashboard</h2>
-Buat akun gratis dengan nama pengguna dan kata sandi.
+<?=esc($c["benefits"])?>
                 </div>
 
                 <div class="grid md:grid-cols-3 gap-7">
@@ -298,11 +313,11 @@ Buat akun gratis dengan nama pengguna dan kata sandi.
                             </div>
                             <div class="p-6 pb-2">
                                 <h3 class="font-display font-bold text-lg text-slate-900">Kalkulator HPL, Diet & Imunisasi</h3>
-                                <p class="text-sm text-slate-600 mt-2">Hitung otomatis Hari Perkiraan Lahir, kebutuhan kalori ibu hamil/menyusui, serta jadwal imunisasi wajib si kecil.</p>
+                                <p class="text-sm text-slate-600 mt-2">Perkirakan tanggal persalinan, lihat estimasi energi, dan susun pengingat imunisasi dari tanggal lahir.</p>
                             </div>
                         </div>
                         <div class="px-6 pb-6 pt-3">
-                            <button onclick="openAuthModal('register')" class="text-xs font-bold text-tosca-600 hover:underline">Akses Gratis di Dashboard →</button>
+                            <button onclick="document.getElementById('harga').scrollIntoView()" class="text-xs font-bold text-tosca-600 hover:underline">Lihat paket →</button>
                         </div>
                     </div>
 
@@ -321,7 +336,7 @@ Buat akun gratis dengan nama pengguna dan kata sandi.
                             </div>
                         </div>
                         <div class="px-6 pb-6 pt-3">
-                            <button onclick="openAuthModal('register')" class="text-xs font-bold text-softblue-600 hover:underline">Baca Artikel Gratis →</button>
+                            <button onclick="document.getElementById('harga').scrollIntoView()" class="text-xs font-bold text-softblue-600 hover:underline">Lihat paket →</button>
                         </div>
                     </div>
 
@@ -329,27 +344,34 @@ Buat akun gratis dengan nama pengguna dan kata sandi.
                     <div class="rounded-3xl border border-slate-200 overflow-hidden bg-gradient-to-b from-white to-tosca-50/40 hover:shadow-xl transition flex flex-col justify-between">
                         <div>
                             <div class="h-44 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=700&q=80" alt="E-Book Gratis dan Premium" class="w-full h-full object-cover">
+                                <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=700&q=80" alt="Perpustakaan Digital" class="w-full h-full object-cover">
                                 <div class="absolute top-3 left-3 w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow">
                                     <i class="fa-solid fa-file-pdf"></i>
                                 </div>
                             </div>
                             <div class="p-6 pb-2">
-                                <h3 class="font-display font-bold text-lg text-slate-900">E-Book Gratis dan Premium</h3>
-Baca ringkasan gratis dan lihat judul premium.
+                                <h3 class="font-display font-bold text-lg text-slate-900">Perpustakaan Digital</h3>
+Baca ringkasan dan unduh buku yang sudah tersedia.
                             </div>
                         </div>
                         <div class="px-6 pb-6 pt-3">
-                            <button onclick="openAuthModal('register')" class="text-xs font-bold text-tosca-600 hover:underline">Akses E-Book Gratis & Premium →</button>
+                            <button onclick="document.getElementById('harga').scrollIntoView()" class="text-xs font-bold text-tosca-600 hover:underline">Lihat paket →</button>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-<section id="harga" class="max-w-2xl w-full mx-auto p-6"><?php offer($c); ?></section>
+<section class="max-w-2xl w-full mx-auto p-6 space-y-4">
+<div class="panel"><small>CONTOH DASHBOARD</small><h2 class="font-bold text-xl">Halo, Rani!</h2><div class="grid grid-cols-2 gap-3 mt-2"><div class="bg-tosca-50 rounded-xl p-4">Catatan terakhir<br><b>Jadwal imunisasi</b></div><div class="bg-softblue-50 rounded-xl p-4">Lanjut membaca<br><b>Nutrisi ibu · 45%</b></div></div></div>
+<div id="locked" class="panel" hidden>Akses belum aktif. Hubungi admin dengan nama akun lama sebelum membeli agar riwayat tetap terhubung. <button onclick="logoutUser()">Keluar</button></div>
+<div id="harga"><?php offer($c); ?></div>
+<div class="panel"><h2 class="font-bold">Pertanyaan umum</h2>
+<details><summary>Bagaimana kalau akses belum diterima?</summary><p><?=esc($c['faq'])?></p></details>
+<details><summary>Apa yang terjadi setelah satu tahun?</summary><p>Akses berhenti. Perpanjang dengan akun yang sama untuk melanjutkan riwayat.</p></details>
+<details><summary>Apakah semua judul sudah bisa diunduh?</summary><p>Belum. Sebagian judul berupa ringkasan atau masih menunggu naskah. Tanyakan ketersediaan judul sebelum membeli.</p></details></div></section>
 <footer class="p-6 text-center bg-tosca-800 text-white"><a href="https://wa.me/<?=esc($c['wa'])?>">WhatsApp</a> · <a href="https://t.me/<?=esc($c['telegram'])?>">Telegram</a></footer></div>
-    <div id="dashboard-view" class="hidden min-h-screen bg-slate-50 flex flex-col lg:flex-row">
+<?php if($active): ?>    <div id="dashboard-view" class="hidden min-h-screen bg-slate-50 flex flex-col lg:flex-row">
 
 
         <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
@@ -373,7 +395,7 @@ Baca ringkasan gratis dan lihat judul premium.
                     </div>
                     <div class="overflow-hidden">
                         <p class="text-sm font-bold text-slate-900 truncate" id="sidebar-user-name">Bunda Tamu</p>
-                        <p class="text-xs text-slate-500 truncate" id="sidebar-user-wa">Gratis</p>
+                        <p class="text-xs text-slate-500 truncate" id="sidebar-user-wa">Member</p>
                     </div>
                 </div>
             </div>
@@ -390,13 +412,15 @@ Baca ringkasan gratis dan lihat judul premium.
                     <i class="fa-solid fa-newspaper w-5 text-center"></i> Artikel Edukasi
                 </button>
                 <button onclick="switchTab('ebooks')" data-tab="ebooks" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition">
-                    <i class="fa-solid fa-book-open-reader w-5 text-center"></i> E-Book Gratis & Premium
+                    <i class="fa-solid fa-book-open-reader w-5 text-center"></i> Perpustakaan Digital
                 </button>
                 <button onclick="switchTab('products')" data-tab="products" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition">
                     <i class="fa-solid fa-bag-shopping w-5 text-center"></i> Produk Rekomendasi
                 </button>
-                <button onclick="switchTab('profile')" data-tab="profile" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition">
-                    <i class="fa-solid fa-user w-5 text-center"></i> Profil & Harga
+<?php foreach(['records'=>'Riwayat Saya','favorites'=>'Favorit Saya','help'=>'Bantuan'] as $key=>$label): ?>
+<button class="nav-item" data-tab="<?=$key?>" onclick="switchTab('<?=$key?>')"><?=$label?></button>
+<?php endforeach; ?>                <button onclick="switchTab('profile')" data-tab="profile" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition">
+                    <i class="fa-solid fa-user w-5 text-center"></i> Profil & Langganan
                 </button>
             </nav>
 
@@ -459,10 +483,10 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                                 </p>
                                 <div class="mt-5 flex flex-wrap gap-3">
                                     <button onclick="switchTab('tools')" class="px-4 py-2.5 rounded-xl bg-white text-tosca-700 font-bold text-xs sm:text-sm hover:bg-tosca-50 transition shadow-sm">
-                                        <i class="fa-solid fa-calculator mr-1.5"></i> Cek Kalkulator HPL
+                                        <i class="fa-solid fa-calculator mr-1.5"></i> Buka Tools Ibu & Anak
                                     </button>
                                     <button onclick="switchTab('ebooks')" class="px-4 py-2.5 rounded-xl bg-tosca-800/40 hover:bg-tosca-800/60 text-white border border-white/30 font-bold text-xs sm:text-sm transition">
-                                        <i class="fa-solid fa-gift mr-1.5"></i> Buka E-Book Gratis
+                                        <i class="fa-solid fa-gift mr-1.5"></i> Buka Perpustakaan
                                     </button>
                                 </div>
                             </div>
@@ -486,8 +510,8 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                                 </div>
                             </div>
                             <div class="p-4">
-                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Kalkulator HPL</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Perkiraan lahir & diet sehat</p>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Tools Ibu & Anak</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">HPL, gizi, kontraksi & imunisasi</p>
                             </div>
                         </div>
 
@@ -515,7 +539,7 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                             </div>
                             <div class="p-4">
                                 <h3 class="font-bold text-slate-900 text-sm sm:text-base">E-Book Bidan</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Koleksi Gratis & Premium</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Koleksi bacaan</p>
                             </div>
                         </div>
 
@@ -538,7 +562,7 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                     <div class="grid lg:grid-cols-3 gap-6">
                         <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/80">
                             <div class="flex items-center justify-between mb-4">
-                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Artikel Pilihan Hari Ini</h3>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Pilihan untuk Anda</h3>
                                 <button onclick="switchTab('articles')" class="text-xs font-bold text-tosca-600 hover:underline">Lihat Artikel Edukasi  →</button>
                             </div>
                             <div id="home-featured-articles" class="space-y-3">
@@ -546,7 +570,7 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                             </div>
                         </div>
 
-<div class="panel"><h3 class="font-bold">Catatan terakhir</h3><p id="latest"></p><button class="cta" onclick="switchTab('profile')">Riwayat &amp; Harga</button></div>                    </div>
+<div class="panel"><h3 class="font-bold">Catatan terakhir</h3><p id="latest"></p><button class="cta" onclick="switchTab('profile')">Riwayat &amp; Langganan</button></div>                    </div>
                 </div>
             </section>
 
@@ -560,7 +584,7 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
 
                 <div class="grid lg:grid-cols-2 gap-6">
 
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div <?=($c['tool_hpl']??1)?'':'hidden'?> class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-2xl bg-tosca-100 text-tosca-600 flex items-center justify-center text-xl">
                                 <i class="fa-solid fa-calendar-days"></i>
@@ -599,7 +623,7 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                     </div>
 
 
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div <?=($c['tool_gizi']??1)?'':'hidden'?> class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-2xl bg-softblue-100 text-softblue-600 flex items-center justify-center text-xl">
                                 <i class="fa-solid fa-apple-whole"></i>
@@ -713,7 +737,7 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                     </div>
 
 
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between">
+                    <div <?=($c['tool_kontraksi']??1)?'':'hidden'?> class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between">
                         <div class="space-y-4">
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3">
@@ -772,7 +796,7 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                 </div>
 
 
-                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <div <?=($c['tool_imunisasi']??1)?'':'hidden'?> class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
@@ -833,14 +857,14 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                             <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">PUSTAKA DIGITAL KELUARGA</span>
-                            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-2">E-Book Gratis dan Premium</h2>
-<p>Ringkasan gratis dan daftar bacaan premium.</p>
+                            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-2">Perpustakaan Digital</h2>
+<p>Pilih judul untuk membaca atau melanjutkan progres.</p>
                         </div>
 
 
                         <div class="flex items-center gap-2">
                             <button onclick="setEbookFilter('all')" class="eb-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-tosca-600 text-white">Semua E-Book</button>
-                            <button onclick="setEbookFilter('free')" class="eb-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-tosca-50">Gratis Member</button>
+                            <button onclick="setEbookFilter('free')" class="eb-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-tosca-50">Ringkasan</button>
                             <button onclick="setEbookFilter('paid')" class="eb-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-tosca-50">Premium</button>
                         </div>
                     </div>
@@ -863,10 +887,15 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                     </div>
                 </section>
 
+<section id="tab-favorites" class="dashboard-tab hidden"><div id="saved-items" class="grid sm:grid-cols-2 gap-3"></div></section>
+<section id="tab-help" class="dashboard-tab hidden panel"><p><?=esc($c['faq'])?></p><a class="cta" href="https://wa.me/<?=esc($c['wa'])?>">Hubungi admin</a></section>
 <section id="tab-profile" class="dashboard-tab hidden space-y-6">
 <div class="panel"><h2 class="font-bold" id="account"></h2><button onclick="changeDialog()" class="cta">Ganti sandi</button>
 <a href="https://t.me/<?=esc($c['telegram'])?>">Telegram</a> · <a href="https://wa.me/<?=esc($c['wa'])?>">WhatsApp</a></div>
-<?php offer($c); ?><div class="panel"><h2 class="font-bold">Riwayat pribadi</h2><div id="records"></div></div></section>
+<div class="panel"><button class="cta" onclick="editProfile()">Lengkapi profil</button>
+<button class="cta" onclick="switchTab('records')">Riwayat Saya</button><button class="cta" onclick="switchTab('favorites')">Favorit Saya</button><button class="cta" onclick="switchTab('help')">Bantuan</button></div>
+<button class="cta" onclick="el('renew').append(el('harga'));el('renew').showModal()">Perpanjang langganan</button></section>
+<section id="tab-records" class="dashboard-tab hidden panel"><h2 class="font-bold">Riwayat pribadi</h2><div id="records"></div></section>
             </main>
         </div>
 
@@ -897,7 +926,9 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                 <span class="text-[10px] font-semibold mt-1">Profil</span>
             </button>
         </nav>
-    </div>
+    </div><dialog id="renew"><button onclick="this.closest('dialog').close()">Tutup</button></dialog><dialog id="personal"><form id="personalForm"><h2 class="font-bold text-lg">Sesuaikan beranda</h2>
+<label>Nama panggilan<input name="name" maxlength="80"></label><label>Pilih topik prioritas<select name="audience"><option value="">Semua</option><?php foreach(AUDIENCES as $v):?><option><?=$v?></option><?php endforeach;?></select></label>
+<p>Opsional. Pilihan ini disimpan di profil agar bacaan yang relevan muncul lebih dulu.</p><button class="cta">Simpan</button><button type="button" onclick="el('personal').close()">Nanti</button></form></dialog><?php endif;?>
 <dialog id="auth"><form id="entry" class="space-y-4">
 <h2 id="mode" class="font-bold text-xl"></h2><p id="hint"></p>
 <input name="login" required autocomplete="username" placeholder="Email atau nama pengguna">
@@ -911,4 +942,4 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js"></script><script defer src="portal.js"></script></body></html>
+<script defer src="tools.js?v=2"></script><script defer src="portal.js?v=2"></script></body></html>

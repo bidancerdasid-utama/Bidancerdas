@@ -15,12 +15,12 @@
             if (targetTab) targetTab.classList.remove('hidden');
 
             const titles = {
-                home: 'Beranda Dashboard Pasien',
+                home: 'Dashboard Saya',
                 tools: 'Tools Kesehatan Ibu & Anak',
                 articles: 'Artikel Edukasi Terlengkap',
-                ebooks: 'E-Book Gratis & Premium',
+                ebooks: 'Perpustakaan Digital',
                 products: 'Produk Rekomendasi Bidan',
-                profile: 'Profil & Harga'
+                records:'Riwayat Saya',favorites:'Favorit Saya',help:'Bantuan',profile: 'Profil & Langganan'
             };
             const pageTitle = document.getElementById('page-title');
             if (pageTitle && titles[tabName]) pageTitle.textContent = titles[tabName];
@@ -62,7 +62,7 @@
             selectedEbookFilter = filterType;
             document.querySelectorAll('.eb-filter-btn').forEach(btn => {
                 const active = (filterType === 'all' && btn.textContent.includes('Semua')) ||
-                               (filterType === 'free' && btn.textContent.includes('Gratis')) ||
+                               (filterType === 'free' && btn.textContent.includes('Ringkasan')) ||
                                (filterType === 'paid' && btn.textContent.includes('Premium'));
                 btn.className = active
                     ? 'eb-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-tosca-600 text-white'
