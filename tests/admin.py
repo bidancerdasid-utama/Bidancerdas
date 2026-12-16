@@ -17,7 +17,7 @@ def login(role):
 def api(action,**fields):
     return client.post('/api.php?action='+action,headers={'Origin':url,'X-Portal':'1'},json=fields)
 landing=client.get('/').text
-assert landing.count('https://ruangbunda.myscalev.com/s/checkout')==1 and 'lynk.id' not in landing
+assert landing.count('https://ruangbunda.myscalev.com/aplikasi-bidan-cerdas')==1 and 'lynk.id' not in landing
 assert 'Daftar Gratis' not in landing and 'tab-tools' not in landing.split('<body')[-1] and 'Baby blues' not in landing
 assert client.get('/media.php?id=1').status_code==403
 assert 'Masuk ke panel admin' in panel('members').text
@@ -57,7 +57,7 @@ assert post('members','pause',id=id).status_code==303
 assert client.get('/media.php?id=2').status_code==403
 assert api('me').status_code==401
 assert 'manual1' in client.get('/admin.php?p=reports&csv=payments').text
-assert post('pricing','save',normal=99000,promo=47000,cta='Pesan',scalev='https://ruangbunda.myscalev.com/s/checkout',lynk='https://lynk.id/test').status_code==303
+assert post('pricing','save',normal=99000,promo=47000,cta='Pesan',scalev='https://ruangbunda.myscalev.com/aplikasi-bidan-cerdas',lynk='https://lynk.id/test').status_code==303
 assert '47.000' in client.get('/').text
 assert 'lynk.id' not in client.get('/').text
 print('PASS Scalev only, roles, CSRF, manual purchase, renewal, content, media, favorites, tools, pause, reports, pricing')

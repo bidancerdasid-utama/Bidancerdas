@@ -47,7 +47,7 @@ with sync_playwright() as w:
     assert '55%' in p.inner_text('#records')
     p.click('#desktop-nav [data-tab=profile]')
     p.get_by_text('Perpanjang langganan',exact=True).click()
-    assert p.locator('#renew #checkout').get_attribute('href')=='https://ruangbunda.myscalev.com/s/checkout'
+    assert p.locator('#renew #checkout').get_attribute('href')=='https://ruangbunda.myscalev.com/aplikasi-bidan-cerdas'
     assert p.locator('a[href*="myscalev.com"]').count()==1
     assert p.locator('a[href*="lynk.id"]').count()==0
     p.locator('#renew button').click()
@@ -66,7 +66,7 @@ with sync_playwright() as w:
     p.wait_for_load_state('networkidle')
     if not p.locator('nav').count():print(p.inner_text('body')[:115])
     p.locator('a[href="?p=pricing"]').click()
-    assert p.input_value('[name=scalev]')=='https://ruangbunda.myscalev.com/s/checkout'
+    assert p.input_value('[name=scalev]')=='https://ruangbunda.myscalev.com/aplikasi-bidan-cerdas'
     assert p.input_value('[name=lynk]')=='https://lynk.id/bidancerdas/ey9er813zezd/checkout'
     p.locator('main button').click()
     p.locator('[role=status]').wait_for()

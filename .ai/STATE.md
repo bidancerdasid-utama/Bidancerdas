@@ -6,4 +6,4 @@ V2 adds manual membership and Super Admin, clinic operator, database CMS, upload
 
 Local PHP 8.4 / MariaDB 11.8 / Chromium tests cover additive migration, two databases, authorization, checkout link count, admin, payments, profile, records and media. Repeat on code changes. No production verification of V2. No payment made.
 
-Before launch verify a checkout link with the correct prefilled product and amount from a clean browser. Initial direct checkout HTML had an empty cart. Real webhook adapters, channel delivery, premium content and editorial checks remain open. Use manual verification before granting access. See PANDUAN_DUPLIKASI_BIDAN.md for backup, migration-v2.sql, private operator creation, testing and rollback.
+Scalev product URL replaces empty cart link. Public checkout HTML showed Aplikasi Bidan Cerdas (Akses 1 Tahun) Rp 49.000 on 2026-12-17. Check admin overrides before rollout. Real webhook adapters, channel delivery, premium content and editorial checks remain open. Use manual verification before granting access. See PANDUAN_DUPLIKASI_BIDAN.md for backup, migration-v2.sql, private operator creation, testing and rollback.
