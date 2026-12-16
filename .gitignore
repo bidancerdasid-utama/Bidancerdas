@@ -1,0 +1,6 @@
+local.php
+.env*
+*.zip
+*.log
+*.pem
+private-books/

@@ -1,0 +1,424 @@
+{
+  "articles": [
+    {
+      "id": 101,
+      "category": "Ibu Muda",
+      "title": "Mengatasi Baby Blues di Minggu Pertama Setelah Melahirkan",
+      "readTime": "4 mnt baca",
+      "excerpt": "Perubahan hormon drastis sering membuat ibu muda mudah menangis dan cemas. Kenali cara mengatasinya dengan dukungan keluarga.",
+      "content": "Baby blues dialami oleh sekitar 70-80% ibu baru pada 2 minggu pertama setelah melahirkan akibat penurunan hormon estrogen dan progesteron secara mendadak.\n\nLangkah Mengatasinya: Tidurlah saat bayi tidur, ceritakan perasaan Bunda kepada suami tanpa dipendam, dan jangan menuntut kesempurnaan pekerjaan rumah tangga. Jika rasa sedih berlanjut lebih dari 2 minggu, konsultasikan kepada bidan."
+    },
+    {
+      "id": 102,
+      "category": "Ibu Muda",
+      "title": "Manajemen Waktu & Mengatasi Kelelahan Ekstrem bagi Ibu Baru",
+      "readTime": "4 mnt baca",
+      "excerpt": "Tips membagi waktu antara menyusui, mengurus bayi baru lahir, dan waktu istirahat agar Bunda tidak burnout.",
+      "content": "Merawat bayi baru lahir yang bangun setiap 2 jam sekali menguras energi fisik ibu muda. Buatlah skala prioritas harian: fokus utama Bunda di bulan pertama hanyalah pemulihan tubuh dan menyusui.\n\nManfaatkan layanan bantuan bidan untuk memandikan bayi dan perawatan tali pusat di minggu pertama agar Bunda bisa lebih banyak beristirahat."
+    },
+    {
+      "id": 103,
+      "category": "Ibu Muda",
+      "title": "Cara Bijak Menghadapi Komentar & Mitos Pengasuhan dari Lingkungan",
+      "readTime": "3 mnt baca",
+      "excerpt": "Sering dibanding-bandingkan soal ASI atau berat badan bayi? Simak cara merespons dengan tenang dan berbasis ilmu medis.",
+      "content": "Ibu muda kerap menerima berbagai saran yang saling bertentangan dari orang sekitar, seperti pemberian madu atau air putih pada bayi di bawah 6 bulan.\n\nTanggapi dengan senyum dan kalimat sopan seperti: \"Terima kasih sarannya Bu, kemarin kata bidan lambung bayi masih kecil jadi cukup ASI eksklusif dulu sampai 6 bulan.\""
+    },
+    {
+      "id": 104,
+      "category": "Ibu Muda",
+      "title": "Menjaga Kesehatan Mental Ibu Baru Agar Terhindar dari Postpartum Depression",
+      "readTime": "5 mnt baca",
+      "excerpt": "Kenali perbedaan kelelahan biasa dengan depresi pasca persalinan serta pentingnya me-time singkat setiap hari.",
+      "content": "Kesehatan mental ibu adalah kunci kebahagiaan seluruh keluarga. Luangkan waktu 15-20 menit setiap hari untuk mandi air hangat dengan tenang, menikmati teh hangat, atau berjemur pagi bersama si kecil.\n\nJangan ragu meminta suami bergantian menjaga bayi saat malam hari setelah bayi selesai menyusu."
+    },
+    {
+      "id": 105,
+      "category": "Ibu Muda",
+      "title": "Membangun Komunikasi & Kerja Sama Tim dengan Suami Setelah Punya Anak",
+      "readTime": "4 mnt baca",
+      "excerpt": "Kehadiran buah hati mengubah dinamika rumah tangga. Begini cara membagi peran pengasuhan tanpa memicu pertengkaran.",
+      "content": "Suami sering kali bingung bagaimana cara membantu istri yang sedang menyusui. Berikan tugas yang spesifik dan jelas kepada ayah, seperti: menyendawakan bayi setelah menyusu, mengganti popok malam hari, atau menyiapkan air minum dan camilan untuk Bunda."
+    },
+    {
+      "id": 106,
+      "category": "Ibu Muda",
+      "title": "Tips Merawat Diri & Skincare Aman untuk Ibu Hamil dan Menyusui",
+      "readTime": "3 mnt baca",
+      "excerpt": "Tetap tampil segar dan percaya diri dengan pilihan perawatan kulit yang bebas bahan berbahaya bagi janin dan ASI.",
+      "content": "Ibu hamil dan menyusui tetap boleh merawat kulit wajah dan tubuh. Hindari kandungan Retinoid/Retinol dosis tinggi dan Hydroquinone. Pilih pembersih wajah lembut, pelembap mengandung Ceramide/Hyaluronic Acid, serta tabir surya (sunscreen) setiap pagi."
+    },
+    {
+      "id": 201,
+      "category": "Ibu Hamil",
+      "title": "Mengatasi Mual Muntah (Morning Sickness) di Trimester Pertama",
+      "readTime": "4 mnt baca",
+      "excerpt": "Siasat mengatur jadwal makan kecil tapi sering dan pilihan camilan sehat agar nutrisi janin tetap terpenuhi.",
+      "content": "Mual muntah dipicu lonjakan hormon hCG. Siasati dengan makan porsi kecil setiap 2 jam, konsumsi biskuit gandum sebelum bangun dari tempat tidur pagi hari, serta seduh air jahe hangat.\n\nSegera periksa ke fasilitas kesehatan jika Bunda muntah terus-menerus hingga lemas dan tidak bisa masuk cairan sama sekali."
+    },
+    {
+      "id": 202,
+      "category": "Ibu Hamil",
+      "title": "6 Tanda Bahaya Kehamilan yang Wajib Segera Diperiksakan ke Bidan",
+      "readTime": "5 mnt baca",
+      "excerpt": "Kenali gejala keluar darah, bengkak hebat disertai sakit kepala, hingga gerakan janin berkurang demi keselamatan ibu & bayi.",
+      "content": "Waspadai tanda bahaya berikut: (1) Perdarahan dari jalan lahir, (2) Sakit kepala hebat disertai pandangan kabur dan bengkak pada wajah/tangan, (3) Demam tinggi, (4) Air ketuban merembes sebelum waktunya, (5) Gerakan janin berkurang drastis, (6) Muntah terus-menerus."
+    },
+    {
+      "id": 203,
+      "category": "Ibu Hamil",
+      "title": "Cara Mengatasi Nyeri Punggung Bawah & Kram Kaki Saat Hamil Tua",
+      "readTime": "4 mnt baca",
+      "excerpt": "Perubahan titik tumpu tubuh membuat punggung pegal dan betis sering kram di malam hari. Lakukan peregangan ringan ini.",
+      "content": "Untuk meredakan nyeri punggung, hindari berdiri terlalu lama, gunakan bantal penyangga di belakang punggung saat duduk, dan ikuti kelas Senam Ibu Hamil di fasilitas kesehatan.\n\nSaat betis kram di malam hari, luruskan kaki dan tarik telapak kaki ke arah lutut secara perlahan, serta cukupi asupan kalsium dan magnesium."
+    },
+    {
+      "id": 204,
+      "category": "Ibu Hamil",
+      "title": "Makanan Penambah Hb Alami untuk Mencegah Anemia pada Ibu Hamil",
+      "readTime": "4 mnt baca",
+      "excerpt": "Kadar Hb rendah meningkatkan risiko perdarahan saat persalinan dan BBLR. Simak kombinasi makanan kaya zat besi.",
+      "content": "Ibu hamil wajib mengonsumsi Tablet Tambah Darah (TTD) minimal 90 tablet selama kehamilan. Dukung dengan makanan kaya zat besi heme seperti hati ayam, daging sapi tanpa lemak, ikan kembung, telur, serta bayam.\n\nKonsumsi bersama buah tinggi Vitamin C (jeruk, jambu biji) agar penyerapan zat besi maksimal, dan hindari minum teh/kopi berdekatan dengan jam makan."
+    },
+    {
+      "id": 205,
+      "category": "Ibu Hamil",
+      "title": "Posisi Tidur Terbaik & Cara Mengatasi Susah Tidur di Trimester 3",
+      "readTime": "3 mnt baca",
+      "excerpt": "Perut yang semakin membesar sering memicu sesak saat berbaring. Terapkan posisi miring ke kiri dengan ganjalan bantal.",
+      "content": "Posisi tidur terbaik bagi ibu hamil adalah miring ke kiri (SOS - Sleep On Side) karena melancarkan aliran darah dan nutrisi melalui plasenta menuju janin serta mengurangi tekanan pada pembuluh darah besar."
+    },
+    {
+      "id": 206,
+      "category": "Ibu Hamil",
+      "title": "Jadwal Ideal Pemeriksaan USG Kehamilan & Manfaatnya bagi Janin",
+      "readTime": "4 mnt baca",
+      "excerpt": "Kapan waktu terbaik melihat jenis kelamin, posisi plasenta, hingga wajah bayi lewat USG 2D/4D?",
+      "content": "Pemeriksaan USG minimal dilakukan 2-4 kali selama kehamilan: Trimester 1 untuk memastikan kantung kehamilan & detak jantung, Trimester 2 (usia 20-24 minggu) untuk melihat organ & jenis kelamin, serta Trimester 3 untuk memantau posisi kepala janin, air ketuban, dan taksiran berat janin."
+    },
+    {
+      "id": 301,
+      "category": "Pasca Kehamilan",
+      "title": "Cara Merawat Luka Jahitan Persalinan Normal & Caesar Agar Cepat Kering",
+      "readTime": "4 mnt baca",
+      "excerpt": "Panduan menjaga kebersihan area jahitan dan asupan tinggi albumin agar jaringan kulit cepat menyatu tanpa infeksi.",
+      "content": "Untuk jahitan persalinan normal (perineum), basuh area kewanitaan dari arah depan ke belakang menggunakan air bersih setiap selesai BAK/BAB, lalu keringkan dengan handuk lembut/tisu dengan cara ditepuk perlahan.\n\nPerbanyak konsumsi putih telur rebus dan ikan gabus (kutuk) yang kaya protein albumin untuk mempercepat penyembuhan luka."
+    },
+    {
+      "id": 302,
+      "category": "Pasca Kehamilan",
+      "title": "Tanda Bahaya Masa Nifas yang Wajib Diwaspadai Ibu Pasca Melahirkan",
+      "readTime": "4 mnt baca",
+      "excerpt": "Kenali perubahan warna darah nifas (lochea) normal vs tanda infeksi atau perdarahan sekunder pasca salin.",
+      "content": "Darah nifas normalnya berubah dari merah segar (hari 1-3), merah kecokelatan (hari 4-7), kekuningan (hari 7-14), hingga putih bening. Segera periksa ke bidan jika darah kembali merah segar dalam jumlah banyak, berbau menyengat, atau disertai demam menggigil."
+    },
+    {
+      "id": 303,
+      "category": "Pasca Kehamilan",
+      "title": "Daftar Makanan Pelancar ASI Alami (ASI Booster) yang Mudah Ditemukan",
+      "readTime": "3 mnt baca",
+      "excerpt": "Selain hormon oksitosin dan sering menyusui, nutrisi berikut membantu meningkatkan volume dan kekentalan ASI.",
+      "content": "Kunci utama produksi ASI adalah prinsip Supply and Demand (semakin sering payudara dikosongkan, semakin banyak ASI diproduksi). Dukung dengan konsumsi daun katuk, daun kelor, kacang hijau, almond, ikan salmon/kembung, serta minum air putih minimal 3 liter sehari."
+    },
+    {
+      "id": 304,
+      "category": "Pasca Kehamilan",
+      "title": "Mengatasi Payudara Bengkak, Keras & Tersumbat (Clogged Duct) Saat Menyusui",
+      "readTime": "4 mnt baca",
+      "excerpt": "Jangan biarkan payudara bengkak berlanjut menjadi mastitis! Lakukan kompres dan pijat laktasi dengan teknik yang tepat.",
+      "content": "Jika payudara terasa penuh, keras, dan nyeri: kompres hangat sebelum menyusui untuk melancarkan aliran ASI, susui bayi sesering mungkin dimulai dari payudara yang bengkak dengan posisi dagu bayi mengarah ke bagian yang keras, lalu kompres dingin setelah menyusui untuk meredakan nyeri."
+    },
+    {
+      "id": 305,
+      "category": "Pasca Kehamilan",
+      "title": "Pilihan Alat Kontrasepsi (KB) yang Aman untuk Ibu Menyusui",
+      "readTime": "4 mnt baca",
+      "excerpt": "Ingin mengatur jarak kehamilan tanpa mengganggu produksi ASI? Kenali pilihan KB non-hormonal dan progestin.",
+      "content": "Ibu menyusui disarankan menghindari KB yang mengandung hormon estrogen karena dapat menurunkan produksi ASI. Pilihan KB aman yang tersedia di fasilitas kesehatan meliputi: IUD (Spiral), Implan (Susuk), KB Suntik 3 Bulan, dan Pil KB Progestin (Mini Pil)."
+    },
+    {
+      "id": 306,
+      "category": "Pasca Kehamilan",
+      "title": "Mengatasi Rambut Rontok Parah Setelah Melahirkan (Telogen Effluvium)",
+      "readTime": "3 mnt baca",
+      "excerpt": "Rambut rontok di bulan ke-3 pasca melahirkan adalah kondisi normal akibat penurunan hormon. Ini cara mengatasinya.",
+      "content": "Saat hamil, tingginya hormon estrogen membuat rambut tampak tebal. Setelah melahirkan, hormon kembali normal sehingga rambut memasuki fase istirahat dan rontok bersamaan. Kondisi ini akan membaik dalam 6-12 bulan. Tetap konsumsi makanan kaya protein, zinc, dan vitamin B kompleks."
+    },
+    {
+      "id": 401,
+      "category": "Persiapan Persalinan",
+      "title": "Cara Membedakan Kontraksi Asli Persalinan vs Kontraksi Palsu (Braxton Hicks)",
+      "readTime": "4 mnt baca",
+      "excerpt": "Perut kencang di trimester 3 belum tentu tanda melahirkan. Pahami pola waktu, intensitas, dan lokasi nyerinya.",
+      "content": "Kontraksi Palsu: Tidak teratur, tidak semakin kuat, hilang saat Bunda beristirahat atau berganti posisi, dan hanya terasa kencang di bagian depan perut.\n\nKontraksi Asli: Teratur dan jaraknya semakin rapat (misal tiap 5 menit sekali), durasi makin lama (45-60 detik), nyeri menjalar dari pinggang belakang ke perut bawah, dan tidak hilang meski dibawa istirahat."
+    },
+    {
+      "id": 402,
+      "category": "Persiapan Persalinan",
+      "title": "Tanda-Tanda Pembukaan Persalinan & Kapan Harus Segera ke Klinik Bidan",
+      "readTime": "5 mnt baca",
+      "excerpt": "Kenali tanda lendir bercampur darah (bloody show), pecah ketuban, dan rumus 5-1-1 sebelum berangkat ke klinik.",
+      "content": "Segera menuju fasilitas kesehatan jika mengalami: (1) Kontraksi teratur setiap 5 menit sekali selama minimal 1 jam, (2) Keluar lendir kental bercampur darah dari jalan lahir, atau (3) Keluar cairan ketuban merembes/mengalir deras yang tidak bisa ditahan (jernih dan berbau khas)."
+    },
+    {
+      "id": 403,
+      "category": "Persiapan Persalinan",
+      "title": "Teknik Pernapasan & Posisi Nyaman untuk Mengurangi Nyeri Kontraksi",
+      "readTime": "4 mnt baca",
+      "excerpt": "Kuasai napas perut dalam dan gerakan gym ball agar pembukaan serviks berjalan lebih cepat dan rileks.",
+      "content": "Saat gelombang kontraksi datang, hindari menahan napas atau berteriak karena membuat otot panggul menegang. Tarik napas perlahan lewat hidung selama 4 hitungan, lalu hembuskan panjang lewat mulut selama 6 hitungan sambil menggoyangkan panggul di atas birthing ball."
+    },
+    {
+      "id": 404,
+      "category": "Persiapan Persalinan",
+      "title": "Tips Melatih Elastisitas Jalan Lahir Agar Minim Robekan Perineum",
+      "readTime": "4 mnt baca",
+      "excerpt": "Mulai usia 35 minggu, Bunda bisa melakukan pijat perineum dan latihan posisi mengejan yang benar.",
+      "content": "Robekan jalan lahir dapat diminimalkan dengan menjaga elastisitas otot perineum melalui pijat perineum menggunakan minyak zaitun/VCO murni mulai usia kehamilan 35 minggu, senam kegel rutin, serta mengikuti aba-aba napas dari bidan saat kepala bayi mulai tampak (crowning)."
+    },
+    {
+      "id": 405,
+      "category": "Persiapan Persalinan",
+      "title": "Peran Penting Suami Sebagai Pendamping Persalinan (Birth Partner)",
+      "readTime": "3 mnt baca",
+      "excerpt": "Sentuhan dan kata-kata penyemangat dari suami memicu hormon oksitosin alami yang memperlancar proses melahirkan.",
+      "content": "Suami yang mendampingi di ruang bersalin dapat membantu mengusap punggung bawah istri saat kontraksi, menyuapi air minum atau kurma di sela kontraksi, serta membisikkan kalimat positif bahwa Bunda kuat dan mampu melahirkan dengan lancar."
+    },
+    {
+      "id": 406,
+      "category": "Persiapan Persalinan",
+      "title": "Persiapan Fisik, Mental & Administrasi BPJS Menjelang HPL",
+      "readTime": "4 mnt baca",
+      "excerpt": "Pastikan kepesertaan BPJS Kesehatan aktif dan kondisi fisik prima saat memasuki bulan ke-9 kehamilan.",
+      "content": "Periksa status keaktifan kartu BPJS Kesehatan Bunda jauh sebelum hari perkiraan lahir agar proses administrasi persalinan di fasilitas kesehatan berjalan lancar tanpa kendala. Perbanyak jalan kaki pagi santai selama 20-30 menit untuk membantu kepala janin masuk ke pintu atas panggul."
+    },
+    {
+      "id": 501,
+      "category": "Masalah Anak",
+      "title": "Pertolongan Pertama Anak Demam Tinggi di Rumah Sebelum ke Klinik",
+      "readTime": "4 mnt baca",
+      "excerpt": "Langkah tepat menurunkan suhu tubuh anak dengan kompres hangat, kecukupan cairan, dan pemantauan tanda bahaya.",
+      "content": "Saat anak demam (>38°C), jangan menyelimuti anak dengan selimut tebal. Kenakan pakaian tipis menyerap keringat, berikan minum sesering mungkin, dan kompres lipatan ketiak serta selangkangan menggunakan air hangat.\n\nSegera bawa ke klinik jika demam disertai kejang, anak tampak sangat lemas, atau demam tidak turun setelah 3 hari."
+    },
+    {
+      "id": 502,
+      "category": "Masalah Anak",
+      "title": "Mengatasi Anak Susah Makan & Pilih-Pilih Makanan (Picky Eater)",
+      "readTime": "4 mnt baca",
+      "excerpt": "Strategi menyajikan variasi menu bergizi dan membangun suasana makan yang menyenangkan tanpa paksaan.",
+      "content": "Anak usia prasekolah sering mengalami fase picky eater. Libatkan anak dalam memilih menu sayur atau buah di pasar, sajikan makanan dalam porsi kecil dengan tampilan menarik, dan berikan contoh dengan makan bersama di meja makan tanpa gangguan gadget."
+    },
+    {
+      "id": 503,
+      "category": "Masalah Anak",
+      "title": "Cara Mengatasi Sembelit (Konstipasi) & Nyeri Perut pada Anak",
+      "readTime": "3 mnt baca",
+      "excerpt": "Kenali penyebab anak jarang BAB dan langkah alami melancarkan pencernaan dengan pijat ILU dan serat buah.",
+      "content": "Sembelit pada anak umumnya dipicu kurang minum air putih dan kurang serat. Berikan buah tinggi serat seperti pepaya, buah naga, dan pir, cukupi air putih, serta lakukan pijat perut lembut membentuk huruf I - L - U searah jarum jam."
+    },
+    {
+      "id": 504,
+      "category": "Masalah Anak",
+      "title": "Waspada Tanda Dehidrasi Saat Anak Diare & Cara Pemberian Oralit",
+      "readTime": "4 mnt baca",
+      "excerpt": "Diare berbahaya jika menyebabkan kekurangan cairan. Pahami prinsip LINTAS DIARE (Oralit & Zinc) untuk anak.",
+      "content": "Setiap kali anak BAB cair, berikan cairan pengganti berupa Oralit sedikit demi sedikit (100-200 ml tiap kali BAB) dan suplemen Zinc selama 10 hari berturut-turut sesuai anjuran tenaga kesehatan. Waspadai tanda dehidrasi seperti mata cekung, bibir kering, menangis tanpa air mata, dan jarang BAK."
+    },
+    {
+      "id": 505,
+      "category": "Masalah Anak",
+      "title": "Mengenal Gejala Alergi Makanan & Eksim Kulit (Dermatitis Atopik) pada Anak",
+      "readTime": "4 mnt baca",
+      "excerpt": "Ruam merah gatal di pipi atau lipatan kulit setelah makan makanan tertentu? Simak cara identifikasi pemicunya.",
+      "content": "Alergi makanan tersering pada anak berasal dari protein susu sapi, telur, kacang-kacangan, atau makanan laut. Catat jurnal makanan harian anak (food diary) untuk melihat pola munculnya ruam atau gatal, serta jaga kelembapan kulit anak dengan pelembap khusus kulit sensitif."
+    },
+    {
+      "id": 506,
+      "category": "Masalah Anak",
+      "title": "Pentingnya Imunisasi Lanjutan & Cara Mengatasi KIPI Ringan Setelah Suntik",
+      "readTime": "4 mnt baca",
+      "excerpt": "Demam ringan atau bengkak di bekas suntikan adalah reaksi wajar pembentukan kekebalan tubuh anak.",
+      "content": "Imunisasi lanjutan (booster) di usia 18 bulan dan usia sekolah sangat penting untuk mempertahankan kadar antibodi anak. Jika muncul demam ringan atau kemerahan di area suntikan (KIPI ringan), kompres dingin area bekas suntikan dan berikan ASI/air putih lebih banyak."
+    },
+    {
+      "id": 601,
+      "category": "Masalah Balita",
+      "title": "Cara Efektif Mengatasi Gerakan Tutup Mulut (GTM) Saat Fase MPASI",
+      "readTime": "5 mnt baca",
+      "excerpt": "Terapkan Feeding Rules secara konsisten dan evaluasi tekstur makanan agar balita kembali lahap makan.",
+      "content": "GTM sering terjadi saat bayi tumbuh gigi, bosan tekstur, atau terlalu banyak minum susu/camilan menjelang jam makan. Terapkan Feeding Rules: jadwal makan teratur, durasi makan maksimal 30 menit, dan hindari memberi susu 2 jam sebelum jam makan utama."
+    },
+    {
+      "id": 602,
+      "category": "Masalah Balita",
+      "title": "Menghadapi Tantrum Balita di Tempat Umum dengan Tenang Tanpa Membentak",
+      "readTime": "4 mnt baca",
+      "excerpt": "Tantrum adalah cara balita meluapkan emosi yang belum mampu ia ucapkan. Pelajari teknik validasi emosi anak.",
+      "content": "Saat balita menangis berguling karena keinginannya tidak terpenuhi, tetaplah tenang dan pastikan lingkungan sekitarnya aman. Validasi perasaannya dengan kalimat sederhana: \"Adik kesal ya karena mainannya belum boleh dibeli? Bunda temani sampai tenang dulu ya.\""
+    },
+    {
+      "id": 603,
+      "category": "Masalah Balita",
+      "title": "Stimulasi Bicara Harian untuk Mencegah Speech Delay pada Balita",
+      "readTime": "4 mnt baca",
+      "excerpt": "Kurangi screen time (HP/TV) dan perbanyak interaksi dua arah agar kosakata si kecil berkembang pesat.",
+      "content": "Ikatan Dokter Anak Indonesia (IDAI) melarang screen time pada anak di bawah usia 18 bulan. Stimulasi kemampuan bicara dengan sering membacakan buku cerita bergambar, menyebut nama benda dengan artikulasi jelas (hindari bahasa cadel), dan merespons setiap ocehan anak."
+    },
+    {
+      "id": 604,
+      "category": "Masalah Balita",
+      "title": "Mencegah Stunting & Mengejar Berat Badan Balita dengan Protein Hewani",
+      "readTime": "5 mnt baca",
+      "excerpt": "Pantau kurva pertumbuhan di Buku KIA setiap bulan dan prioritaskan telur, ikan, ayam, serta daging di menu harian.",
+      "content": "Kenaikan berat badan yang seret (weight faltering) bila dibiarkan dapat berujung pada stunting. Pastikan setiap porsi makan balita mengandung protein hewani (seperti 1 butir telur setiap hari) serta lemak tambahan (minyak kelapa, mentega, santan) untuk mengejar kalori pertumbuhan."
+    },
+    {
+      "id": 605,
+      "category": "Masalah Balita",
+      "title": "Cara Mengatasi Ruam Popok & Biang Keringat pada Kulit Sensitif Balita",
+      "readTime": "3 mnt baca",
+      "excerpt": "Ganti popok maksimal setiap 3-4 jam sekali dan gunakan krim pelindung kulit berbahan Zinc Oxide.",
+      "content": "Ruam popok terjadi akibat kulit bayi terlalu lama kontak dengan urin atau feses yang lembap. Ganti popok secara berkala, bersihkan dengan air mengalir, angin-anginkan sebentar hingga benar-benar kering, lalu oleskan krim ruam popok mengandung Zinc Oxide sebelum memakaikan popok baru."
+    },
+    {
+      "id": 606,
+      "category": "Masalah Balita",
+      "title": "Tanda Kesiapan & Panduan Sukses Melatih Toilet Training pada Balita",
+      "readTime": "4 mnt baca",
+      "excerpt": "Kapan waktu tepat melepas popok sekali pakai? Kenali kesiapan fisik dan komunikasi balita usia 18-24 bulan.",
+      "content": "Balita siap dilatih toilet training jika popoknya tetap kering selama minimal 2 jam, mampu menurunkan celana sendiri, dan memberi isyarat saat ingin BAK/BAB. Ajak si kecil ke kamar mandi setiap 2 jam sekali dan berikan pujian setiap kali ia berhasil."
+    }
+  ],
+  "ebooks": [
+    {
+      "id": 1,
+      "type": "free",
+      "title": "Panduan Nutrisi & Buku Saku Trimester 1-3",
+      "coverImg": "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=600&q=80",
+      "desc": "Daftar makanan wajib tiap trimester, dosis suplemen asam folat & zat besi, serta pantangan makanan ibu hamil.",
+      "previewContent": "Ringkasan Buku Saku Nutrisi Trimester 1 - 3\nTrimester 1 (0-13 Minggu): Fokus pada Asam Folat (400-600 mcg/hari) dari bayam, brokoli, alpukat, dan telur untuk mencegah cacat tabung saraf janin. Makan porsi kecil tapi sering untuk mengatasi mual.\n\n\nTrimester 2 (14-27 Minggu): Tambah asupan Kalsium & Vitamin D untuk pembentukan tulang janin, serta Protein Hewani (ikan kembung, telur, ayam, daging) untuk mengejar berat janin.\n\n\nTrimester 3 (28-40 Minggu): Perbanyak Zat Besi & Vitamin C agar kadar Hb minimal 11 g/dL menjelang persalinan, serta kurangi makanan terlalu manis/asin untuk mencegah bengkak."
+    },
+    {
+      "id": 2,
+      "type": "free",
+      "title": "Checklist Lengkap Tas Persalinan & Perlengkapan Bayi Baru Lahir",
+      "coverImg": "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80",
+      "desc": "Tabel centang (checklist) barang bawaan ibu, bayi, ayah, dan dokumen BPJS yang wajib siap sejak usia kehamilan 36 minggu.",
+      "previewContent": "Checklist Tas Persalinan Siap Bawa (Usia 36 Minggu)\n\nMap Dokumen: Buku KIA (Buku Pink), KTP Suami & Istri, KK, Kartu BPJS Kesehatan aktif.\n\nTas Bunda: 4 daster kancing depan, 3 kain jarik/sarung, pembalut bersalin, bra menyusui, pakaian dalam katun, perlengkapan mandi.\n\nTas Si Kecil: 4 set baju lengan panjang & pendek, 4 kain bedong halus, popok newborn, topi bayi, sarung tangan & kaki, handuk lembut."
+    },
+    {
+      "id": 3,
+      "type": "free",
+      "title": "Panduan Dasar Teknik Menyusui & Pelekatan Anti Lecet",
+      "coverImg": "https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=600&q=80",
+      "desc": "Langkah praktis posisi menyusui nyaman, rumus pelekatan AMUBIDA, dan tanda bayi cukup ASI di hari-hari pertama.",
+      "previewContent": "Kunci Sukses Menyusui Tanpa Puting Lecet\nGunakan rumus pelekatan AMUBIDA:\n\n\n\nA - Areola: Bagian gelap payudara di atas mulut bayi terlihat lebih banyak dibanding bagian bawah.\n\nMU - Mulut terbuka lebar: Tunggu bayi menganga lebar sebelum memasukkan payudara.\n\nBI - Bibir bawah terputar keluar: Bibir bayi tidak terlipat ke dalam.\n\nDA - Dagu menempel: Dagu bayi menempel erat pada payudara Bunda dan hidung bebas bernapas."
+    },
+    {
+      "id": 4,
+      "type": "free",
+      "title": "Kalender Stimulasi & Tumbuh Kembang Bayi 0-12 Bulan",
+      "coverImg": "https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=600&q=80",
+      "desc": "Panduan tahapan motorik kasar, motorik halus, bicara, dan ide permainan stimulasi harian sesuai usia bayi.",
+      "previewContent": "Milestone & Stimulasi Utama Bayi 0-12 Bulan\n\n0-3 Bulan: Mulai mengangkat kepala saat tengkurap (tummy time), merespons suara dan senyuman Bunda.\n\n4-6 Bulan: Belajar tengkurap bolak-balik, meraih mainan, dan tertawa ceria.\n\n7-9 Bulan: Duduk mandiri tanpa ditopang, mulai merangkak, dan mengoceh (babbling \"ba-ba\", \"ma-ma\").\n\n10-12 Bulan: Belajar berdiri berpegangan, melambaikan tangan, dan melangkah pertama kali."
+    },
+    {
+      "id": 5,
+      "type": "paid",
+      "title": "Masterclass Persiapan Persalinan Normal Minim Trauma & Hypnobirthing",
+      "coverImg": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80",
+      "desc": "Pelajari teknik pernapasan gelombang kontraksi, posisi mengejan efektif mencegah robekan perineum, dan afirmasi positif persalinan."
+    },
+    {
+      "id": 6,
+      "type": "paid",
+      "title": "Kitab Lengkap MPASI Rumahan Anti GTM & Booster Berat Badan",
+      "coverImg": "https://images.unsplash.com/photo-1491013516836-7db643ee125a?auto=format&fit=crop&w=600&q=80",
+      "desc": "100+ resep MPASI bergizi tinggi protein hewani & zat besi untuk usia 6-24 bulan, lengkap jadwal makan & solusi anak GTM."
+    },
+    {
+      "id": 7,
+      "type": "paid",
+      "title": "Pemulihan Nifas, Perawatan Luka Jahitan & Senam Kegel Pasca Melahirkan",
+      "coverImg": "https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=600&q=80",
+      "desc": "Panduan merawat luka perineum & caesar agar cepat kering tanpa infeksi, serta latihan mengencangkan otot dasar panggul."
+    },
+    {
+      "id": 8,
+      "type": "paid",
+      "title": "Manajemen ASI Perah (ASIP) Sukses untuk Ibu Bekerja",
+      "coverImg": "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80",
+      "desc": "Teknik power pumping, aturan penyimpanan & pencairan ASIP yang benar, serta cara melatih bayi minum lewat cup feeder/dot."
+    },
+    {
+      "id": 9,
+      "type": "paid",
+      "title": "Pertolongan Pertama Demam, Batuk Pilek & Kegawatan Balita di Rumah",
+      "coverImg": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80",
+      "desc": "Buku pegangan wajib orang tua saat anak sakit tengah malam: dosis aman obat penurun panas, penanganan kejang demam, dan diare."
+    },
+    {
+      "id": 10,
+      "type": "paid",
+      "title": "Panduan Parenting Ibu Muda: Mengatasi Baby Blues & Pola Tidur Bayi",
+      "coverImg": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80",
+      "desc": "Cara melatih sleep hygiene agar bayi tidur nyenyak di malam hari, menjaga kesehatan mental ibu baru, dan komunikasi harmonis dengan pasangan."
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "Paket Vitamin Asam Folat & Zat Besi Ibu Hamil",
+      "category": "Nutrisi Kehamilan",
+      "img": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 2,
+      "name": "Bantal Hamil Ergonomis U-Shape Katun Lembut",
+      "category": "Kenyamanan Tidur",
+      "img": "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 3,
+      "name": "Pompa ASI Elektrik Hands-Free & Senyap",
+      "category": "Perlengkapan Menyusui",
+      "img": "https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 4,
+      "name": "Gendongan Bayi Ergonomis M-Shape (SSC)",
+      "category": "Perlengkapan Bayi",
+      "img": "https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 5,
+      "name": "Krim Anti Stretch Mark & Pelembap Perut Ibu Hamil",
+      "category": "Perawatan Kulit Ibu",
+      "img": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 6,
+      "name": "Korset Pelangsing & Penyangga Perut Pasca Melahirkan",
+      "category": "Pemulihan Nifas",
+      "img": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 7,
+      "name": "Set Peralatan Makan MPASI Silikon Food Grade BPA-Free",
+      "category": "Perlengkapan MPASI",
+      "img": "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 8,
+      "name": "Termometer Digital Inframerah Akurat untuk Bayi & Anak",
+      "category": "Alat Kesehatan Rumah",
+      "img": "https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 9,
+      "name": "Paket Sabun Mandi & Minyak Telon Hangat Bayi Newborn",
+      "category": "Perawatan Bayi",
+      "img": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80"
+    }
+  ]
+}

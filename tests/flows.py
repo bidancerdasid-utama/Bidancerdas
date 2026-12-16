@@ -1,0 +1,61 @@
+"""Only run against isolated, disposable shop1 and shop2 with dummy keys."""
+import httpx as requests,os,hashlib,hmac,time,secrets,subprocess,json
+base='http://127.0.0.1:1823'
+s=requests.Client(trust_env=False)
+def call(action,data={},status=200,n=1,session=None):
+    origin=base+str(n)
+    r=(session or s).post(origin+'/api.php?action='+action,json=data,headers={'Origin':origin,'X-Portal':'1'})
+    assert r.status_code==status,(action,r.status_code)
+    return r.json()
+pw=secrets.token_hex(14)
+account=dict(login='tester',password=pw)
+call('register',account)
+call('save',dict(kind='hpl',data=dict(summary='private')))
+call('book',dict(id=5),403)
+assert call('book',dict(id=1))['text']
+assert call('me')['history']['hpl']
+assert call('me',n=2)['guest']
+call('register',account,n=2)
+assert not call('me',n=2)['history']['hpl']
+other=requests.Client(trust_env=False)
+call('register',dict(account,login='other'),session=other)
+assert not call('me',session=other)['history']['hpl']
+call('logout')
+call('save',dict(kind='gizi'),401)
+print('PASS free account, separate users, two databases, premium gate, logout')
+def pay(provider,ref,expected=200,amount=49000):
+    payload=dict(reference=ref,email='paid@example.invalid',wa='081234567890',amount=amount,sku='annual',currency='IDR',status='paid')
+    raw=json.dumps(payload)
+    stamp=str(int(time.time()))
+    key=os.environ['TESTKEY'].encode()
+    if provider=='lynk':key=hashlib.sha256(key).hexdigest().encode()
+    sig=hmac.new(key,f'{provider}.{stamp}.{raw}'.encode(),'sha256').hexdigest()
+    r=requests.post(base+'3/api.php?action='+provider,content=raw,trust_env=False,headers={'X-BC-Time':stamp,'X-BC-Signature':sig})
+    assert r.status_code==expected,(provider,r.status_code)
+    return r.json()
+call('scalev',{},403,3)
+pay('scalev','bad',422,1)
+assert pay('scalev','one')['accepted']
+assert pay('scalev','one')['duplicate']
+def php(code):
+    return subprocess.check_output([os.environ['PHP'],'-r','require "common.php";'+code],cwd=os.environ['SHOP']).decode()
+assert php("echo query('SELECT COUNT(*) FROM outbox')->fetchColumn();")=='2'
+temp=php("""$s=query('SELECT sealed FROM outbox LIMIT 1')->fetchColumn();$t=json_decode(sodium_crypto_secretbox_open(substr($s,24),substr($s,0,24),queueKey()),true);echo explode("\\n",explode("sementara: ",$t['message'])[1])[0];""")
+buyer=dict(login='paid@example.invalid',password=temp)
+assert call('login',buyer)['change']
+call('book',dict(id=5),403)
+call('password',dict(old=temp,password=pw))
+assert call('book',dict(id=5))['text'].strip()=='contoh premium'
+call('save',dict(kind='baca',data=dict(book=5,percent=45)))
+assert call('me')['progress']['5']==45
+call('logout')
+call('login',buyer,401)
+until=call('login',dict(buyer,password=pw))['until']
+pay('lynk','one')
+assert int(call('me')['until'][:4])==int(until[:4])+1
+assert php("echo query('SELECT COUNT(*) FROM payments')->fetchColumn();")=='2'
+print('PASS signed adapters, invalid amount/signature, deduplication, encrypted queue, change, reading, renewal')
+php("query('UPDATE members SET paid_until=NOW()-INTERVAL 1 DAY WHERE paid_until IS NOT NULL');")
+call('book',dict(id=5),403)
+assert not call('me')['premium']
+print('PASS expired subscription')

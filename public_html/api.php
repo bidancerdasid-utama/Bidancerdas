@@ -1,0 +1,110 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/common.php';
+header('Content-Type: application/json');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+set_exception_handler(function(Throwable $e){
+    if ($e instanceof PDOException && ($e->errorInfo[1]??0)===1062)
+        done(['error'=>'Data sudah terdaftar'],409);
+    done(['error'=>'Layanan belum tersedia. Coba lagi nanti.'],503);
+});
+check($_SERVER['REQUEST_METHOD']==='POST','Gunakan POST',405);
+$raw=file_get_contents('php://input',false,null,0,16385);
+check(strlen($raw)<=16384);
+$b=json_decode($raw,true,10);
+check(is_array($b));
+$a=$_GET['action']??'';
+if (in_array($a,['scalev','lynk'],true)) require dirname(__DIR__).'/payment.php';
+check($c['origin']!=='' && ($_SERVER['HTTP_ORIGIN']??'')===$c['origin']
+    && ($_SERVER['HTTP_X_PORTAL']??'')==='1','Asal permintaan ditolak',403);
+session_name('BC'.substr(hash('sha256',$c['origin']),0,16));
+check(session_start(['use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_httponly'=>1,
+    'cookie_secure'=>str_starts_with($c['origin'],'https://'),'cookie_samesite'=>'Strict']), 'Sesi tidak tersedia',503);
+if (($_SESSION['origin']??null)!==$c['origin']) $_SESSION=[];
+if ($a==='logout') {
+    $_SESSION=[];
+    session_destroy();
+    done();
+}
+$pass=$b['password']??'';
+check(is_string($pass) && strlen($pass)<=72 && !str_contains($pass,"\0"));
+if (in_array($a,['login','register'],true)) {
+    $bucket=hash('sha256',$_SERVER['REMOTE_ADDR'].'/'.intdiv(time(),600));
+    query('INSERT INTO limits_ip VALUES (?,1,NOW()+INTERVAL 10 MINUTE) ON DUPLICATE KEY UPDATE hits=hits+1',[$bucket]);
+    check(query('SELECT hits FROM limits_ip WHERE bucket=?',[$bucket])->fetchColumn()<=30,'Coba lagi dalam 10 menit',429);
+    $login=strtolower(trim($b['login']??''));
+    check(strlen($login)<=190 && preg_match('/^[!-~]+$/D',$login)===1);
+    if ($a==='register') {
+        check(preg_match('/^[a-z0-9._-]{4,40}$/D',$login)===1 && strlen($pass)>=12,'Gunakan nama pengguna 4 sampai 40 karakter tanpa @ dan sandi minimal 12 karakter');
+        query('INSERT INTO members(login,password_hash) VALUES (?,?)',[$login,passwordHash($pass)]);
+    }
+    $m=query('SELECT * FROM members WHERE login=?',[$login])->fetch();
+    check($m && password_verify($pass,$m['password_hash']) &&
+        (!$m['temporary_until'] || strtotime($m['temporary_until'])>time()),'Akun atau sandi salah, atau sandi sementara kedaluwarsa',401);
+    session_regenerate_id(true);
+    $_SESSION=['origin'=>$c['origin'],'id'=>$m['id'],'version'=>$m['version'],'start'=>time(),'last'=>time()];
+}
+if (!isset($_SESSION['id']) || time()-$_SESSION['last']>1800 || time()-$_SESSION['start']>28800)
+    done(['guest'=>true],$a==='me'?200:401);
+$id=$_SESSION['id'];
+$m=query('SELECT *,paid_until>NOW() premium FROM members WHERE id=?',[$id])->fetch();
+check($m && $m['version']===$_SESSION['version'] && (!$m['temporary_until'] || strtotime($m['temporary_until'])>time()),'Masuk kembali',401);
+$_SESSION['last']=time();
+if ($a==='password') {
+    check(is_string($b['old']??null) && password_verify($b['old'],$m['password_hash']) && strlen($pass)>=12 &&
+        !password_verify($pass,$m['password_hash']),'Cek sandi lama. Sandi baru harus berbeda dan minimal 12 karakter.');
+    check(query('UPDATE members SET password_hash=?,temporary_until=NULL,version=version+1 WHERE id=? AND version=?',
+        [passwordHash($pass),$id,$m['version']])->rowCount()===1);
+    $_SESSION['version']++;
+    session_regenerate_id(true);
+    done();
+}
+$profile=['login'=>$m['login'],'change'=>(bool)$m['temporary_until'],'until'=>$m['paid_until'],'premium'=>(bool)$m['premium']];
+if ($profile['change']) {
+    check(in_array($a,['me','register','login'],true),'Ganti sandi dahulu',403);
+    done($profile);
+}
+if ($a==='save') {
+    $kind=$b['kind']??'';
+    $p=$b['data']??[];
+    check(is_array($p));
+    if ($kind==='baca') {
+        check(is_int($p['book']??null) && is_int($p['percent']??null) && $p['percent']>=0 && $p['percent']<=100);
+        book($p['book'],$profile['premium']);
+    } elseif ($kind==='kontraksi') {
+        check(is_int($p['start']??null) && $p['start']>0 && $p['start']<=(time()+300)*1000 &&
+            is_int($p['seconds']??null) && $p['seconds']>0 && $p['seconds']<=86400);
+    } elseif (in_array($kind,['hpl','gizi','imunisasi'],true)) {
+        check(is_string($p['summary']??null) && strlen($p['summary'])<=1400 && trim($p['summary'])!=='');
+    } else done(['error'=>'Kategori salah'],422);
+    query('INSERT INTO history(member,kind,payload) VALUES (?,?,?)',[$id,$kind,json_encode($p)]);
+    done();
+}
+if ($a==='reset') {
+    query("DELETE FROM history WHERE member=? AND kind='kontraksi'",[$id]);
+    done();
+}
+function book(int $number,bool $paid): string {
+    $books=json_decode(file_get_contents(dirname(__DIR__).'/catalog.json'),true)['ebooks'];
+    foreach ($books as $item) if ($item['id']===$number) {
+        check($item['type']==='free'||$paid,'Berlangganan untuk membaca',403);
+        $file=dirname(__DIR__)."/private-books/$number.txt";
+        $body=is_file($file)?file_get_contents($file):($item['previewContent']??'');
+        check(trim($body)!=='','Naskah belum tersedia',404);
+        return $body;
+    }
+    done(['error'=>'Judul tidak ditemukan'],404);
+}
+if ($a==='book') done(['text'=>book($b['id'],$profile['premium'])]);
+check(in_array($a,['me','register','login'],true),'Menu tidak tersedia',404);
+foreach (['hpl','gizi','imunisasi','kontraksi','baca'] as $kind) {
+    $rows=query('SELECT payload,created FROM history WHERE member=? AND kind=? ORDER BY id DESC LIMIT 100',[$id,$kind])->fetchAll();
+    $profile['history'][$kind]=array_map(fn($row)=>['time'=>$row['created'],'data'=>json_decode($row['payload'],true)],$rows);
+}
+$profile['progress']=[];
+foreach(query("SELECT payload FROM history WHERE member=? AND kind='baca' ORDER BY id DESC",[$id]) as $row) {
+    $p=json_decode($row['payload'],true);
+    $profile['progress'][$p['book']]??=$p['percent'];
+}
+done($profile);
