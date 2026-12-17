@@ -1,0 +1,76 @@
+#tab-promil,#pm-summary{color:#163347;line-height:1.55;overflow-wrap:anywhere}
+#pm-summary,.pm-card{padding:22px;background:white;border:1px solid #dae8ed;border-radius:22px;box-shadow:0 5px 20px #12365c06;min-width:0}
+#pm-summary{background:linear-gradient(110deg,#fff2f5,white);border-color:#f5dce3}
+.pm-banner{position:relative;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#ffe1ea,#fff0ea 55%,#daefe8);border-radius:24px;padding:20px 30px;overflow:hidden}
+.pm-banner small{color:#9c2955;font-weight:800;letter-spacing:.16em}
+.pm-banner svg{width:175px;margin:-10px 4% -22px;flex:none}
+.pm-banner h2{font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.03em}
+.pm-card h3,#pm-summary h2,#pm-form h2{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.pm-card p,#pm-summary p,.pm-privacy{margin-top:12px;font-size:14px;color:#475e70}
+#pm-content,.pm-grid,.pm-pair,.pm-tiles,#pm-nav{display:grid;gap:16px;align-items:start}
+.pm-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.pm-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pm-tiles,#pm-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+#tab-promil button,#pm-summary button{padding:10px 14px;min-height:44px;border-radius:13px;color:#086860;font-weight:700;font-size:15px}
+#pm-nav{background:#e3efef;padding:5px;border-radius:18px}
+#pm-nav button[aria-pressed=true],#tab-promil .pm-primary,#pm-summary .pm-primary{background:#076c67;color:white;box-shadow:0 4px 9px #115b5b20}
+#tab-promil button:hover,#pm-summary button:hover{box-shadow:inset 0 0 0 2px #62b5a7}
+#pm-summary .pm-tiles button{background:#ffe4eb;color:#863658;text-align:left}
+#pm-summary .pm-tiles button:nth-child(even){background:#d8f5ee;color:#0b5c59}
+#pm-summary .pm-tiles button:last-child{background:#e1efff;color:#205880}
+.pm-tiles strong{display:block;font-size:17px}
+#pm-status{min-height:24px;font-size:14px;color:#11665b}
+.pm-row,.pm-line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pm-line{padding:12px 0;border-bottom:1px solid #eff3f6}
+.pm-line strong{color:#09655e}
+#tab-promil .pm-delete{color:#a63356}
+.pm-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;margin:15px 0;color:#485e70}
+#tab-promil .pm-days button{position:relative;padding:0;background:#f4f7fa;color:#253e52;min-height:42px}
+#tab-promil .haid{background:#ffd6e2!important;color:#862246!important}
+#tab-promil .ov{background:#077069!important;color:white!important}
+#tab-promil .subur{background:#b9f2df!important;color:#12574f!important}
+#tab-promil .next{background:#eadfff!important;color:#552e94!important}
+#tab-promil .pm-days [aria-pressed=true]{outline:2px solid #273c56;outline-offset:1px}
+#tab-promil .current,#tab-promil .pm-days [aria-current=date]{box-shadow:inset 0 -4px #2985df}
+.logged:after,.dot:before{content:"";display:inline-block;border-radius:50%;background:#cd507b;width:7px;height:7px}
+.logged:after{position:absolute;top:4px;right:4px}
+.pm-legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pm-legend span{padding:4px 8px;border-radius:8px;font-size:13px;font-weight:600}
+.dot:before{margin-right:5px}
+.pm-hint{padding:12px;background:#fff3ea;border-radius:14px;margin:10px 0;font-size:14px}
+#tab-promil label,#tab-promil legend{display:block;font-size:15px;font-weight:600;margin:12px 0}
+#tab-promil input,#tab-promil textarea,#tab-promil select{padding:10px;border:1px solid #bad2da;background:white;border-radius:12px;width:100%;min-width:0;margin:4px 0;font-size:16px;font-weight:400}
+#tab-promil .pm-row input{width:auto}
+#tab-promil .pm-tick{display:flex;align-items:center;gap:10px;cursor:pointer}
+#tab-promil input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:#107973}
+.pm-tick input:checked+span{color:#186a61;text-decoration:line-through}
+.pm-card progress{width:100%;accent-color:#107973;height:14px}
+.pm-chart{background:repeating-linear-gradient(white,white 24%,#e5eff4 25%);margin:12px 0}
+.pm-chart svg{width:100%;max-height:240px}
+.pm-chart circle,summary{cursor:pointer}
+.pm-chart circle:focus{stroke:#243953;stroke-width:4}
+#pm-form .pm-pair{row-gap:0}
+@media(max-width:1100px){
+ .pm-grid{grid-template-columns:1fr}
+ .pm-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .pm-pair{grid-template-columns:1fr}
+ .pm-banner{padding:18px}
+ .pm-banner>div{z-index:1;width:73%}
+ .pm-banner svg{position:absolute;width:33%;bottom:0;right:-10px;margin:0}
+ .pm-banner p{font-size:14px}
+ #pm-summary,.pm-card{padding:14px;border-radius:17px}
+ #pm-nav{gap:1px}
+ #tab-promil #pm-nav button{font-size:13px;padding:8px 1px;overflow-wrap:normal}
+ #tab-promil .pm-days button{min-height:38px;border-radius:10px}
+ .pm-days{gap:4px;font-size:13px}
+ #pm-summary .pm-tiles button{font-size:13px;padding:10px}
+ .pm-tiles strong{font-size:15px}
+ .pm-card h3{font-size:17px}
+}
+@media(max-width:375px){#pm-nav{grid-template-columns:1fr 1fr}}
+.pm-month{position:relative;text-decoration:underline dotted #86b4b1;text-underline-offset:5px}
+#tab-promil .pm-month input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.pm-month input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.pm-month:focus-within{outline:2px solid #08746e}

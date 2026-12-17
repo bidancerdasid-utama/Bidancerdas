@@ -21,7 +21,7 @@ export TESTKEY=$(openssl rand -hex 32) QKEY=$(openssl rand -base64 32)
 for n in 1 2; do
 dir=$D/site$n
 mkdir -p $dir/private-books
-cp -r "$root/public_html" "$root"/{common,config,payment,notify,admin-actions,init-admin}.php "$root/migration-v21.sql" "$root/migration-v2.sql" "$root/catalog.json" "$root/database.sql" $dir/
+cp -r "$root/public_html" "$root"/{promil,common,config,payment,notify,admin-actions,init-admin}.php "$root/migration-v22.sql" "$root/migration-v21.sql" "$root/migration-v2.sql" "$root/catalog.json" "$root/database.sql" $dir/
 echo 'contoh premium' >$dir/private-books/5.txt
 cat >$dir/local.php <<PHP
 <?php return ['dsn'=>'mysql:host=127.0.0.1;port=33419;dbname=shop$n;charset=utf8mb4','dbuser'=>'root',
@@ -30,7 +30,7 @@ PHP
 "$PHP" -r '$db=new PDO("mysql:host=127.0.0.1;port=33419","root","");$db->exec("CREATE DATABASE shop".$argv[1]." CHARACTER SET utf8mb4");$db->exec("USE shop".$argv[1]);$db->exec(file_get_contents($argv[2]));' $n $dir/database.sql
 export FIXTURE=$(openssl rand -hex 16)
 "$PHP" -r 'require $argv[1]."/common.php";foreach(["tester","other","reader"] as $u)query("INSERT INTO members(login,password_hash,paid_until) VALUES(?,?,NOW()+INTERVAL 1 YEAR)",[$u,passwordHash(getenv("FIXTURE"))]);' "$dir"
-"$PHP" -r 'require $argv[1]."/common.php";foreach([1,2] as $_)db()->exec(file_get_contents($argv[1]."/migration-v2.sql"));db()->exec(file_get_contents($argv[1]."/migration-v21.sql"));if(query("SELECT COUNT(*) FROM members")->fetchColumn()!=3)exit(1);' "$dir"
+"$PHP" -r 'require $argv[1]."/common.php";foreach([1,2] as $_)db()->exec(file_get_contents($argv[1]."/migration-v2.sql"));db()->exec(file_get_contents($argv[1]."/migration-v21.sql"));db()->exec(file_get_contents($argv[1]."/migration-v22.sql"));if(query("SELECT COUNT(*) FROM members")->fetchColumn()!=3)exit(1);' "$dir"
 if [ "$n" = 1 ];then export LOGIN="$FIXTURE";fi
 "$PHP" -d session.save_path=$D -S 127.0.0.1:1823$n -t $dir/public_html >$D/php$n.log 2>&1 &
 if [ $n = 1 ]; then webpid=$!; else otherpid=$!; fi

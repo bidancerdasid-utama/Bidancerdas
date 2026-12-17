@@ -66,6 +66,7 @@ if(!activeMember($id)){
     check(in_array($a,['login','me'],true),'Akses belum aktif',403);
     done(['locked'=>true,'login'=>$m['login']]);
 }
+if ($a==='promil') require dirname(__DIR__).'/promil.php';
 if ($a==='agenda') {
     $day=$b['day']??'';
     check(is_string($day) && preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D',$day,$parts)===1 &&

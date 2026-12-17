@@ -48,7 +48,8 @@ foreach ($catalog['ebooks'] as &$book) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=21"><style>
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=21">
+<?php if($active&&($c['tool_promil']??1)): ?><link rel="stylesheet" href="promil.css?v=22"><?php endif;?><style>
 [hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
 :root{--rgb:<?=implode(" ",$rgb)?>;--brand:<?=preg_match('/^#[0-9a-f]{6}$/iD',$c['theme'])?$c['theme']:'#0D9488'?>}
@@ -405,6 +406,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                 <button onclick="switchTab('home')" data-tab="home" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-tosca-600 text-white shadow-sm">
                     <i class="fa-solid fa-house-medical w-5 text-center"></i> Beranda
                 </button>
+<?php if($c['tool_promil']??1): ?><button onclick="goPromil()" data-tab="promil" class="nav-item"><i class="fa-solid fa-seedling"></i>Ruang Promil</button><?php endif;?>
                 <button onclick="switchTab('tools')" data-tab="tools" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition">
                     <i class="fa-solid fa-calculator w-5 text-center"></i> Tools Ibu & Anak
                 </button>
@@ -484,6 +486,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
     <h1>Halo, <span id="welcome-user-name"></span>!</h1>
     <p id="focus-copy"></p><button id="focus-link"></button></div>
 </div>
+<?php if($c['tool_promil']??1): ?><div id="pm-summary" hidden></div><?php endif;?>
 <div class="day-grid">
     <section class="panel" id="planner" tabindex="-1">
         <div class="day-row"><h2>Agenda saya</h2><button onclick="openTask()">+ Tambah</button></div>
@@ -517,6 +520,25 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 </section>
 
 
+<?php if($c['tool_promil']??1): ?>
+<section id="tab-promil" class="dashboard-tab hidden">
+    <div class="pm-banner">
+        <div><small>RUANG PROMIL</small><h2 id="pm-heading">Siklus saya</h2><p id="pm-intro"></p></div>
+        <svg viewBox="0 0 180 145" aria-hidden="true">
+          <circle cx="102" cy="77" r="66" fill="#fff8ed"/>
+          <path d="M88 145Q68 93 107 56M91 145Q126 96 150 92M79 142Q66 101 34 92" fill="none" stroke="#11746b" stroke-width="4"/>
+          <path fill="#359c87" d="M85 124Q31 120 31 62Q80 68 85 124M99 137Q115 75 177 82Q164 134 99 137"/>
+          <g fill="#f68aa4" transform="translate(111 50)">
+            <ellipse rx="18" ry="29" cy="-18"/><ellipse rx="18" ry="29" cy="-18" transform="rotate(72)"/><ellipse rx="18" ry="29" cy="-18" transform="rotate(144)"/><ellipse rx="18" ry="29" cy="-18" transform="rotate(216)"/><ellipse rx="18" ry="29" cy="-18" transform="rotate(288)"/><circle r="14" fill="#ffdc80"/>
+          </g>
+        </svg>
+    </div>
+    <div id="pm-nav"></div><div id="pm-status" role="status"></div>
+    <div id="pm-content"></div>
+    <p class="pm-privacy">Catatan tersimpan di akunmu. Isi hanya yang ingin kamu simpan. Keluar dari akun setelah memakai perangkat bersama.</p>
+    <dialog id="pm-modal"><form id="pm-form" autocomplete="off"></form></dialog>
+</section>
+<?php endif;?>
             <section id="tab-tools" class="dashboard-tab hidden space-y-6">
                 <div>
                     <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Tools Kesehatan Ibu & Buah Hati</h2>
@@ -524,6 +546,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                 </div>
 
 
+                <?php if($c['tool_promil']??1): ?><button class="cta" onclick="goPromil()">Ruang Promil · Siklus, jurnal &amp; persiapan</button><?php endif;?>
                 <div class="grid lg:grid-cols-2 gap-6">
 
                     <div <?=($c['tool_hpl']??1)?'':'hidden'?> class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
@@ -879,4 +902,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=2"></script><script defer src="portal.js?v=21"></script></body></html>
+<script defer src="tools.js?v=2"></script><script defer src="portal.js?v=22"></script><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=22"></script><?php endif;?></body></html>

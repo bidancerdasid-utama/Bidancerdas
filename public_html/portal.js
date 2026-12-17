@@ -222,7 +222,7 @@ async function resetContractionHistory(){
     if(started||!confirm('Hapus semua catatan kontraksi akun ini?'))return;
     try{await api('reset');user=await api('me');historyView()}catch(e){report(e)}
 }
-api('me').then(result=>{user=result;dashboard()}).catch(e=>{
+api('me').then(result=>{user=result;dashboard();if(user.history)document.dispatchEvent(new Event('member-ready'))}).catch(e=>{
     if(el('dashboard-view'))location.reload();else report(e)
 });
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});

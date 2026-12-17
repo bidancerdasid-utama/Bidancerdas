@@ -38,7 +38,7 @@ function passwordHash(string $password): string {
 }
 
 const AUDIENCES=['Program Hamil','Ibu Hamil','Ibu dengan Bayi dan Balita','Pasangan Muda','Nifas dan Menyusui','Pasangan atau Pendamping','Bidan dan Tenaga Kesehatan'];
-const TOOLS=['hpl'=>'Kalkulator HPL','gizi'=>'Gizi dan diet','kontraksi'=>'Timer kontraksi','imunisasi'=>'Imunisasi'];
+const TOOLS=['promil'=>'Ruang Promil','hpl'=>'Kalkulator HPL','gizi'=>'Gizi dan diet','kontraksi'=>'Timer kontraksi','imunisasi'=>'Imunisasi'];
 function settings(): array {
     global $c;
     $values=query('SELECT setting,val FROM controls')->fetchAll(PDO::FETCH_KEY_PAIR);

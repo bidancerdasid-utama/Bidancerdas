@@ -21,6 +21,16 @@ assert not call('me',n=2)['history']['hpl']
 other=requests.Client(trust_env=False)
 call("login",dict(account,login='other'),session=other)
 assert not call('me',session=other)['history']['hpl']
+entry=dict(key='period-2024-02-29',rev='',value={'end':'2024-03-01'},op='save')
+rev=call('promil',entry)['rev']
+assert call('promil',session=other)['items']=={}
+call('promil',dict(entry,op='delete',rev=rev),409,session=other)
+call('promil',entry,409)
+call('promil',dict(entry,key='period-2025-02-29'),422)
+call('promil',dict(entry,value={'end':'2024-02-28'}),422)
+call('promil',dict(entry,key='checks',value=[20]),422)
+assert call('promil')['items'][entry['key']]['rev']==rev
+call('promil',dict(entry,op='delete',rev=rev))
 day=dict(day='2026-12-17')
 task=call('agenda',dict(day,op='add',title='private'))['items'][0]
 call('agenda',dict(day,op='remove',task=task['id']),session=other)
@@ -68,3 +78,4 @@ php("""query("UPDATE members SET paid_until=NOW()-INTERVAL 1 DAY WHERE login='pa
 call("book",dict(id=5),403)
 assert call("me")["locked"]
 print('PASS expired subscription')
+call('promil',{},403)
