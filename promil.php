@@ -17,16 +17,54 @@ function validateEntry(string $key,array $v):void {
             && in_array($v['basis']??null,['hpht','hpl'],true));
         $offset=$v['basis']==='hpht'?0:280;
         check($date<=gmdate('Y-m-d',time()+14*3600+86400*$offset));
+    }elseif($key==='pg-body'){
+        check(count($v)===2&&is_numeric($v['cm']??null)&&is_numeric($v['kg']??null)
+            &&!is_string($v['cm'])&&!is_string($v['kg'])&&$v['cm']>0&&$v['cm']<=300&&$v['kg']>0&&$v['kg']<=600);
+    }elseif($key==='pg-birth'){
+        $fields=['place','provider','partner','ride','phone','wishes','feeding','questions','cover'];
+        check(count($v)===count($fields)+2);
+        foreach($fields as $field)check($text($v[$field]??null,500));
+        check($money($v['supplies']??null)&&$money($v['reserve']??null));
+    }elseif($key==='pg-extra'){
+        check(array_is_list($v)&&count($v)<=50);
+        foreach($v as $x)check(is_array($x)&&count($x)===2&&$text($x['title']??null,70)
+            &&trim($x['title'])!==''&&is_bool($x['ready']??null));
+    }elseif(str_starts_with($key,'pg-week-')){
+        check(validPromilDate(substr($key,8))&&array_is_list($v)&&count($v)<=3);
+        foreach($v as $n)check(is_int($n)&&$n>=0&&$n<3);
+        check(count(array_unique($v))===count($v));
+    }elseif(str_starts_with($key,'pg-visit-')){
+        $fields=['weight','pressure','height','pulse','hb','scan','medicine','remarks','questions'];
+        check(validPromilDate(substr($key,9))&&count($v)===count($fields)+1);
+        foreach($fields as $field)check($text($v[$field]??null,500));
+        $next=$v['next']??null;
+        check($next===''||(is_string($next)&&preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D',$next,$p)
+            &&checkdate((int)$p[2],(int)$p[3],(int)$p[1])&&$next>substr($key,9)));
+    }elseif(str_starts_with($key,'pg-diary-')){
+        check(validPromilDate(substr($key,9))&&count($v)===10);
+        foreach(['symptoms','vitamin','activity','food','letter'] as $field)check($text($v[$field]??null,500));
+        foreach(['mood','sleep','nausea','appetite'] as $field)check(is_int($v[$field]??null)&&$v[$field]>=0&&$v[$field]<=5);
+        check(($v['water']??null)===''||(is_int($v['water']??null)&&$v['water']>=0&&$v['water']<=100));
     }elseif($key==='pg-bag'){
-        check(array_is_list($v)&&count($v)<=12);
-        foreach($v as $n)check(is_int($n)&&$n>=0&&$n<12);
+        check(array_is_list($v)&&count($v)<=42);
+        foreach($v as $n)check(is_int($n)&&$n>=0&&$n<42);
         check(count(array_unique($v))===count($v));
     }elseif(str_starts_with($key,'pg-weight-')){
         check(validPromilDate(substr($key,10))&&count($v)===1&&isset($v['kg'])&&
             (is_int($v['kg'])||is_float($v['kg']))&&$v['kg']>0&&$v['kg']<=600);
     }elseif(str_starts_with($key,'pg-move-')){
-        check(preg_match('/^pg-move-[0-9]{13}$/D',$key)===1&&count($v)===2
+        check(preg_match('/^pg-move-[0-9]{13}$/D',$key)===1&&in_array(count($v),[2,6],true)
             &&validPromilDate($v['day']??null)&&is_int($v['count']??null)&&$v['count']>0&&$v['count']<=999);
+        if(count($v)===6){
+            check(is_int($v['start']??null)&&$v['start']>0&&$v['start']<=(int)substr($key,8)
+                &&is_int($v['minutes']??null)&&$v['minutes']>=0&&$v['minutes']<1440
+                &&$text($v['note']??null,500)&&is_array($v['taps']??null)&&array_is_list($v['taps'])&&count($v['taps'])===$v['count']);
+            $prev=$v['start'];
+            foreach($v['taps'] as $t){
+                check(is_int($t)&&$t>=$prev&&$t<=(int)substr($key,8));
+                $prev=$t;
+            }
+        }
     }elseif($key==='plan'){
         check(count($v)===5||count($v)===8);
         if(count($v)===8)foreach(['transport','care','other'] as $field)check($money($v[$field]??null));
@@ -64,7 +102,12 @@ if($op==='list'){
     foreach(query("SELECT entry_key,payload,revision FROM member_promil WHERE member=? AND entry_key $filter",[$id]) as $row){
         $items[$row['entry_key']]=['value'=>json_decode($row['payload'],true),'rev'=>$row['revision']];
     }
-    done(['items'=>(object)$items]);
+    $balance=null;
+    if($pregnancy&&(settings()['tool_promil']??1)){
+        $plan=query("SELECT payload FROM member_promil WHERE member=? AND entry_key='plan'",[$id])->fetchColumn();
+        if($plan)$balance=array_intersect_key(json_decode($plan,true),['saved'=>1,'target'=>1]);
+    }
+    done(['items'=>(object)$items,'balance'=>$balance]);
 }
 $key=$b['key']??null;
 $rev=$b['rev']??null;

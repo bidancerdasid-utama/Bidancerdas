@@ -23,6 +23,19 @@ call("login",dict(account,login='other'),session=other)
 assert not call('me',session=other)['history']['hpl']
 entry=dict(key='period-2024-02-29',rev='',value={'end':'2024-03-01'},op='save')
 profile=dict(entry,key='pg-profile',value=dict(date='2024-02-29',basis='hpht'))
+diary=dict(profile,key='pg-diary-2024-02-29',value=dict(symptoms='',vitamin='',activity='',food='',letter='private',water=0,mood=1,sleep=3,nausea=0,appetite=5))
+revDiary=call('pregnancy',diary)['rev']
+assert 'pg-diary-2024-02-29' not in call('pregnancy',session=other)['items']
+assert 'pg-diary-2024-02-29' not in call('promil')['items']
+call('pregnancy',diary,409)
+call('pregnancy',dict(diary,op='delete',rev=revDiary),409,session=other)
+call('pregnancy',dict(diary,value=dict(diary['value'],water=-1)),422)
+call('pregnancy',dict(diary,value=dict(diary['value'],letter='x'*501)),422)
+call('pregnancy',dict(profile,key='pg-bag',value=[42]),422)
+call('pregnancy',dict(profile,key='pg-extra',value=[dict(title='x',ready='no')]),422)
+call('pregnancy',dict(profile,key='pg-body',value=dict(cm=0,kg=60)),422)
+call('pregnancy',dict(profile,key='pg-move-1700000002000',value=dict(day='2023-11-14',count=2,start=1700000000000,minutes=1,taps=[1700000000002,1700000000001],note='')),422)
+call('pregnancy',dict(diary,op='delete',rev=revDiary))
 pgrev=call('pregnancy',profile)['rev']
 assert call('pregnancy',session=other)['items']=={}
 assert 'pg-profile' not in call('promil')['items']
