@@ -37,11 +37,19 @@ const pregnancy=(()=>{
             items=data.items;balance=data.balance;planRev=data.planRev;summary();return true;
         }catch(e){if(turn===pageLoad)status.textContent=e.message;return false}
     }
+    let submitting=null;
+    root.addEventListener('input',event=>{
+        const form=event.target.closest('form');
+        if(form)form.dataset.dirty='1';
+    });
     async function change(fn){
         if(busy)return;
+        const other=Array.from(root.querySelectorAll('form[data-dirty]')).some(form=>form!==submitting);
+        if(other&&!confirm('Ada perubahan di formulir lain yang belum disimpan. Lanjut dan buang perubahan itu?'))return;
         busy=true;dialog.inert=root.inert=nav.inert=true;status.textContent='Menyimpan…';
-        try{await fn();dialog.close();summary();render();status.textContent='Perubahan tersimpan.'}
-        catch(e){status.textContent=e.message;report(e);if(!dialog.open)render()}
+        try{await fn();dialog.close();summary();render();status.textContent='Perubahan tersimpan.';
+            if(status.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)status.animate([{opacity:.3},{opacity:1}],260)}
+        catch(e){status.textContent=e.message;report(e);if(!dialog.open&&!root.querySelector('form[data-dirty]'))render()}
         finally{busy=false;dialog.inert=root.inert=nav.inert=false}
     }
     function save(key,value){
@@ -59,7 +67,10 @@ const pregnancy=(()=>{
         const f=node('form','');
         f.innerHTML=html;
         f.append(node('button',cta,'pm-primary'));
-        f.onsubmit=e=>{e.preventDefault();submit(Object.fromEntries(new FormData(f)))};
+        f.onsubmit=e=>{
+            e.preventDefault();submitting=f;
+            try{submit(Object.fromEntries(new FormData(f)))}finally{submitting=null}
+        };
         parent.append(f);return f.elements;
     }
     const dateField='<label>Tanggal<input type="date" name="day" required min="2000-01-01" max="2099-12-31"></label>';
@@ -79,10 +90,20 @@ const pregnancy=(()=>{
     const primary=(p,t,f)=>button(p,t,f,'pm-primary');
     const card=(p,title,cls='')=>box(p,'pm-card '+cls,title);
     let agendaMonth=isoMonth(today()),diaryMonth=agendaMonth;
+    let edited=false,moveNote='';
+    const discard=()=>!edited||confirm('Tutup tanpa menyimpan perubahan?');
+    dialog.addEventListener('input',e=>{if(e.target.closest('form')&&!e.target.closest('.pg-vault'))edited=true});
+    dialog.addEventListener('cancel',e=>{if(busy||!discard())e.preventDefault()});
+    window.addEventListener('beforeunload',e=>{
+        if(busy||session||moveNote||dialog.open&&edited||root.querySelector('form[data-dirty]')){
+            e.preventDefault();e.returnValue=true;
+        }
+    });
     function popup(title){
+        edited=false;
         editor.replaceChildren();
         const row=box(editor,'pm-row');row.append(node('h3',title));
-        button(row,'Tutup',()=>dialog.close());dialog.showModal();dialog.scrollTop=0;
+        button(row,'Tutup',()=>{if(discard())dialog.close()});dialog.showModal();dialog.scrollTop=0;
         return editor;
     }
     function fields(labels){
@@ -160,7 +181,13 @@ const pregnancy=(()=>{
         shape.append(node('span',FETUS_DATA[m].fruit+' · minggu '+m));parent.append(shape);
     }
     function guide(parent,current,initial,onWeek=()=>{}){
-        const strip=box(parent,'gp-strip'),panel=box(parent,'gp-view');
+        const rail=box(parent,'week-rail');
+        let selected=initial,firstDraw=true;
+        const before=button(rail,'‹',()=>draw(selected-1));
+        before.ariaLabel='Mundur satu minggu';
+        const strip=box(rail,'gp-strip'),panel=box(parent,'gp-view');
+        const after=button(rail,'›',()=>draw(selected+1));
+        after.ariaLabel='Maju satu minggu';
         const buttons=[];
         for(let w=1;w<=40;w++){
             const b=button(strip,String(w),()=>draw(w));
@@ -169,10 +196,13 @@ const pregnancy=(()=>{
             buttons.push(b);
         }
         function draw(w){
-            onWeek(w);panel.replaceChildren();
+            selected=w;before.disabled=w===1;after.disabled=w===40;onWeek(w);panel.replaceChildren();
             buttons.forEach((b,i)=>b.setAttribute('aria-pressed',w===i+1));
             const b=buttons[w-1];
-            requestAnimationFrame(()=>strip.scrollLeft=b.offsetLeft-strip.clientWidth/2+b.offsetWidth/2);
+            requestAnimationFrame(()=>{
+                strip.scrollTo({left:b.offsetLeft-strip.clientWidth/2+b.offsetWidth/2,behavior:firstDraw?'instant':'auto'});
+                firstDraw=false;
+            });
             const header=box(panel,'pm-row');
             header.append(node('h3','Minggu '+w+' · Trimester '+trimester(w)));
             if(w!==current&&current>0&&current<=40)button(header,'Kembali ke minggu ini',()=>draw(current));
@@ -234,9 +264,11 @@ const pregnancy=(()=>{
             metric(stats,'Perkiraan lahir',long(a.hpl),v.basis==='hpht'?'Dari HPHT':'Dari tenaga kesehatan','calendar');
             metric(stats,'Trimester',t?['','Pertama','Kedua','Ketiga'][t]:'Periksa tanggal',a.days>=280?'Hubungi bidan atau dokter':(280-a.days)+' hari menuju HPL','seedling');
         }
-        const grid=box(root,'well-grid'),left=box(grid,'well-stack'),right=box(grid,'well-stack');
+        const grid=box(root,'well-grid overview-grid'),left=box(grid,'well-stack'),right=box(grid,'well-stack');
         nextVisit(right);
-        const setup=card(t?right:left,'Tanggal acuan');
+        const setup=node('details','','pm-card date-setup');
+        setup.open=!t;setup.append(node('summary',t?'Ubah tanggal acuan':'Tanggal acuan'));
+        (t?right:left).append(setup);
         const f=form(setup,'<label>Gunakan<select name="basis"><option value="hpht">Hari pertama haid terakhir (HPHT)</option><option value="hpl">HPL dari bidan atau dokter</option></select></label>'+dateField,'Simpan tanggal',({basis,day})=>save('pg-profile',{basis,date:day}));
         f.basis.value=v?.basis||'hpht';f.day.value=v?.date||'';
         f.basis.onchange=()=>f.day.max=shift(today(),f.basis.value==='hpht'?0:280);
@@ -265,10 +297,13 @@ const pregnancy=(()=>{
             const pct=Math.min(100,Math.floor(a.days*100/280));
             donut(stats.lastChild,pct+'%','menuju HPL','conic-gradient(#067f77 '+pct+'%,#d9e9e8 0)');
             stats.lastChild.classList.add('gp-progress');
-            const actions=card(left,'Rencana minggu ini');
+            const daily=card(right,'Hari ini untuk Ibu','today-card');
+            button(daily,val('pg-diary-'+today())?'Lihat jurnal hari ini':'Isi jurnal hari ini',()=>diaryEntry(today())).prepend(icon('book-open'));
+            button(daily,val('pg-weight-'+today())?'Lihat berat hari ini':'Catat berat badan',()=>select(2)).prepend(icon('weight-scale'));
+            const actions=card(left,'Rencana minggu ini','weekly-plan');
             const key='pg-week-'+shift(today(),-(a.days%7));
             ['Catat perubahan yang ingin dibahas','Periksa jadwal kontrol',['','Siapkan riwayat kesehatan','Susun pertanyaan untuk pemeriksaan berikut','Periksa tas dan rencana perjalanan'][t]].forEach((x,i)=>tick(actions,key,i,x));
-            primary(actions,'Tulis jurnal hari ini',()=>select(5));
+            primary(actions,'Tulis jurnal hari ini',()=>diaryEntry(today()));
         }else{
             const first=card(left,'Mulai dari satu tanggal','pg-week');
             note(first,'Setelah tanggal tersimpan, usia kehamilan, progres trimester dan rencana mingguan muncul di sini.');
@@ -302,11 +337,16 @@ const pregnancy=(()=>{
         f.day.value=today();
         button(add,'Tulis hasil pemeriksaan',()=>{if(f.day.reportValidity()&&f.day.value<=today())visit(f.day.value);else showToast('Pilih tanggal pemeriksaan yang sudah berlangsung.')});
         const quick=box(add,'gp-pills');
-        for(const title of ['Kontrol rutin','USG','Laboratorium','Konsultasi'])button(quick,title,()=>{f.visit.value=title});
+        for(const title of ['Kontrol rutin','USG','Laboratorium','Konsultasi'])button(quick,title,()=>{f.visit.value=title;f.visit.form.dataset.dirty='1'});
         const cal=card(left,'Kalender kontrol'),list=card(left,'Perjalanan kontrol');
         const history=card(right,'Hasil & pertanyaan');
         const visits=keys('pg-visit-').reverse();
-        if(!visits.length)note(history,'Hasil pemeriksaan tetap tersimpan saat jadwal dihapus.');
+        if(!visits.length){
+            const empty=box(history,'soft-start');
+            empty.append(icon('clipboard-list'),node('strong','Belum ada hasil pemeriksaan'));
+            note(empty,'Catat hasil atau siapkan pertanyaan untuk konsultasi. Menghapus jadwal tidak menghapus hasil.');
+            button(empty,'Buat catatan kontrol',()=>visit(today()));
+        }
         try{
             const {items:tasks}=await api('agenda',{op:'anc'});
             if(!list.isConnected)return;
@@ -344,7 +384,7 @@ const pregnancy=(()=>{
                 button(row,'Hapus',()=>{if(confirm('Hapus juga dari Agenda Saya?'))schedule({...args,op:'remove'})},'pm-delete');
             }
             for(const key of visits){
-                const v=val(key),d=key.slice(9),row=box(history,'well-entry',long(d));
+                const v=val(key),d=key.slice(9),row=box(history,'well-entry pg-event',long(d));
                 for(const [field,label] of Object.entries(visitLabels))if(v[field])line(row,label,v[field]);
                 button(row,'Ubah',()=>visit(d));
                 if(v.next){
@@ -384,6 +424,12 @@ const pregnancy=(()=>{
                 note(empty,weightRange>=3&&!t?'Lengkapi tanggal di Ringkasan untuk melihat trimester.':'Grafik akan muncul setelah ada pengukuran pada periode ini.');
                 button(empty,dates.length?'Catat berat':'Catat berat badan pertamamu',()=>f.kg.focus());
             }else{
+                if(chosen.length===1){
+                    const k=chosen[0],first=box(graph,'soft-start first-reading');
+                    first.append(icon('weight-scale'),node('strong',val(k).kg+' kg · '+long(k.slice(10))));
+                    note(first,'Satu pengukuran dalam periode ini. Grafik akan muncul setelah ada catatan kedua.');
+                    return;
+                }
                 chart(graph,chosen.map(k=>k.slice(10)),chosen.map(k=>val(k).kg),'kg');
                 if(chosen.length<=14)graph.querySelector('svg').style.minWidth='0';
             }
@@ -404,8 +450,17 @@ const pregnancy=(()=>{
             line(plot,'Sejak '+long(prev.slice(10)),(delta>0?'+':'')+delta.toFixed(1)+' kg');
         }
         button(list,'Catat pola makan di jurnal',()=>diaryEntry(today()));
-        for(const k of dates.reverse()){
-            const d=k.slice(10),w=weeks(d),ix=dates.indexOf(k),prev=dates[ix+1];
+        const ranges=box(list,'range-summary');
+        for(const [label,subset] of [
+            ['7 hari terakhir',dates.filter(k=>diff(today(),k.slice(10))<7)],
+            ...[1,2,3].map(n=>['Trimester '+n,dates.filter(k=>trimester(weeks(k.slice(10)))===n)])
+        ]){
+            if(subset.length<2)continue;
+            const delta=val(subset.at(-1)).kg-val(subset[0]).kg;
+            line(ranges,label+' · awal ke akhir',(delta>0?'+':'')+delta.toFixed(1)+' kg');
+        }
+        for(const k of [...dates].reverse()){
+            const d=k.slice(10),w=weeks(d),ix=dates.indexOf(k),prev=dates[ix-1];
             const delta=prev?val(k).kg-val(prev).kg:0;
             const row=line(list,long(d)+(trimester(w)?' · Minggu '+w+' · TM '+trimester(w):''),val(k).kg+' kg'+(prev?' ('+(delta>0?'+':'')+delta.toFixed(1)+')':''));
             button(row,'Ubah',()=>{f.day.value=d;f.day.onchange();f.kg.focus()});del(row,k);
@@ -423,17 +478,17 @@ const pregnancy=(()=>{
         const start=button(c,'Mulai sesi',begin);
         const undo=button(c,'Batalkan ketukan',()=>{session.taps.pop();sync()});
         const input=node('textarea','');input.maxLength=500;input.placeholder='Kondisi ibu atau catatan sesi (opsional)';input.ariaLabel='Catatan sesi';
-        input.value=session?.note||'';input.oninput=()=>{if(session)session.note=input.value};c.append(input);
+        input.value=session?.note||moveNote;input.oninput=()=>{if(session)session.note=input.value;else moveNote=input.value};c.append(input);
         const finish=primary(c,'Simpan sesi',()=>{
             const d=new Date(session.start);
             save('pg-move-'+Date.now(),{...session,count:session.taps.length,day:dateKey(d),minutes:d.getHours()*60+d.getMinutes()});
         });
-        button(c,'Buang sesi',()=>{if(session&&confirm('Buang sesi yang belum disimpan?')){session=null;render()}});
+        button(c,'Buang sesi',()=>{if((session||moveNote)&&confirm('Buang sesi yang belum disimpan?')){session=null;moveNote='';render()}});
         note(c,'Simpan sebelum memuat ulang halaman. Sesi yang belum disimpan akan hilang.');
         const taps=node('p','','pg-taps');c.append(taps);
         const recent=node('p','');c.insertBefore(recent,input);
         if(typeof navigator.vibrate==='function')checkRow(c,'Getaran ringan',vibration,on=>vibration=on);
-        function begin(){session={start:Date.now(),taps:[],note:input.value};sync()}
+        function begin(){session={start:Date.now(),taps:[],note:input.value};moveNote='';sync()}
         function tap(){
             if(!session)begin();
             session.taps.push(Date.now());sync();
@@ -462,8 +517,13 @@ const pregnancy=(()=>{
         const days=Array.from({length:moveRange},(_,i)=>shift(today(),i+1-moveRange));
         const counts=days.map(day=>sessions.filter(k=>val(k).day===day).reduce((s,k)=>s+val(k).count,0)||null);
         if(counts.some(Boolean))chart(plot,days,counts,'gerakan');
+        if(!counts.some(Boolean)){
+            const empty=box(plot,'soft-start');
+            empty.append(icon('shoe-prints'),node('strong','Belum ada sesi di periode ini'));
+            note(empty,'Sesi yang disimpan akan muncul di sini beserta waktu ketukannya.');
+        }
         note(plot,'Jumlah ketukan yang dicatat per hari. Hari tanpa sesi dibiarkan kosong. Durasi pengamatan bisa berbeda.');
-        if(sessions.length){
+        if(counts.some(Boolean)){
             const bins=[0,0,0,0];
             for(const k of sessions){
                 const x=val(k);
@@ -574,14 +634,6 @@ const pregnancy=(()=>{
         note(plan,'Simpan rencana dan tabungan secara terpisah.');
         savings(fund,v,input);
         if(v){line(fund,'Perlengkapan',money(v.supplies));line(fund,'Dana darurat',money(v.reserve))}
-        // Warn before discarding edits in the other card.
-        for(const frm of grid.querySelectorAll('form')){
-            frm.oninput=()=>frm.dataset.dirty='1';
-            frm.addEventListener('submit',e=>{
-                const other=Array.from(grid.querySelectorAll('form')).find(x=>x!==frm);
-                if(other?.dataset.dirty&&!confirm('Perubahan di kartu lain belum disimpan. Lanjut dan kosongkan perubahan itu?')){e.preventDefault();e.stopImmediatePropagation()}
-            },true);
-        }
     }
     function bagReport(){
         const content=node('div','');let n=12;
@@ -603,13 +655,18 @@ const pregnancy=(()=>{
         const total=42+extra.length,ready=(val('pg-bag')||[]).length+extra.filter(x=>x.ready).length;
         const head=card(root,'Persiapan hari kelahiran','pg-birth');
         line(head,'Tas persalinan',ready+' dari '+total);
-        bar(head,ready,total);
+        const pct=Math.floor(ready*100/total);
+        donut(head,pct+'%','isi tas','conic-gradient(#148a80 '+pct+'%,#e4efeb 0)');
+        note(head,ready===total?'Semua barang sudah siap':(total-ready)+' barang belum siap');
+        const shortcuts=box(head,'birth-links');
+        button(shortcuts,'Pendamping & fasilitas kesehatan',emergency).prepend(icon('phone'));
+        if(birthPage!==1&&balance)line(head,'Tabungan persalinan',money(balance.saved)+' dari '+money(balance.target));
         const a=age();
         if(a)note(head,'HPL '+long(a.hpl)+(a.days<280?' · '+(280-a.days)+' hari lagi':' · Hubungi tenaga kesehatan'));
         if(v?.phone&&/^[+0-9 ()-]+$/.test(v.phone.trim())){
             const link=node('a','Telepon kontak darurat · '+v.phone,'pg-badge');link.href='tel:'+v.phone.replace(/[^0-9+]/g,'');head.append(link);
         }
-        chips(head,['Isi tas','Rencana & biaya','Kontraksi'],birthPage,i=>{birthPage=i;render()});
+        chips(head,['Isi tas','Rencana & biaya','Kontraksi'],birthPage,i=>{if(leaveDraft()){birthPage=i;render()}});
         if(birthPage===1)return birthPlan(v);
         if(birthPage===2){
             const c=card(root,'Menjelang persalinan');
@@ -621,9 +678,8 @@ const pregnancy=(()=>{
             }else note(c,'Timer sedang dinonaktifkan.');
             return;
         }
-        const pct=Math.floor(ready*100/total);
-        donut(head,pct+'%','isi tas','conic-gradient(#148a80 '+pct+'%,#e4efeb 0)');
-        chips(head,['Semua','Sudah siap','Belum siap'],bagFilter,i=>{bagFilter=i;render()});
+
+        chips(head,['Semua','Sudah siap','Belum siap'],bagFilter,i=>{if(leaveDraft()){bagFilter=i;render()}});
         button(head,'Cetak checklist / PDF',bagReport);
         const show=ready=>!bagFilter||(bagFilter===1?ready:!ready);
         const grid=box(root,'pm-pair');let index=12;
@@ -658,15 +714,25 @@ const pregnancy=(()=>{
         appetite:['Nafsu makan','Baik','Biasa','Menurun','Meningkat','Berubah-ubah']
     };
     const diaryFields={symptoms:'Keluhan fisik',vitamin:'Vitamin',activity:'Aktivitas fisik',food:'Pola makan',letter:'Pesan untuk si kecil'};
+    function moodFace(i){
+        const mouth=['M8 14Q12 20 16 14','M9 15Q12 17 15 15','M8 16l2-2 2 2 2-2 2 2','M8 17Q12 12 16 17','M10 16h4'][i];
+        const eyes=['M6 10q2-3 4 0m4 0q2-3 4 0','M6 10q2 2 4 0m4 0q2 2 4 0','M8 9v2m8-2v2','M6 10l3-1m6 0 3 1','M6 10h4m4 0h4'][i];
+        const face=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        face.setAttribute('viewBox','0 0 24 24');face.setAttribute('aria-hidden','true');
+        face.append(document.createElementNS(face.namespaceURI,'path'));
+        face.setAttribute('class','mood-face');
+        face.firstChild.setAttribute('d','M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0Z '+eyes+' '+mouth);
+        return face;
+    }
     function journalWidgets(f){
         function toolbar(field){
-            const row=node('div','','gp-pills');
+            const row=node('div','','gp-pills');row.addEventListener('click',()=>edited=true);
             field.parentElement.after(row);return row;
         }
-        const moods=toolbar(f.mood),faces=['smile','meh','grimace','sad-tear','tired'];
-        const moodButtons=faces.map((face,i)=>{
-            const b=button(moods,scales.mood[i+1],()=>{f.mood.value=String(i+1);f.mood.onchange()});
-            b.prepend(icon('face-'+face));return b;
+        const moods=toolbar(f.mood),faces=scales.mood.slice(1);
+        const moodButtons=faces.map((label,i)=>{
+            const b=button(moods,label,()=>{f.mood.value=String(i+1);f.mood.onchange()});
+            b.prepend(moodFace(i));return b;
         });
         f.mood.onchange=()=>moodButtons.forEach((b,i)=>b.setAttribute('aria-pressed',+f.mood.value===i+1));
         f.mood.onchange();
@@ -757,7 +823,7 @@ const pregnancy=(()=>{
             printSection(output,'Catatan pribadi · Pelengkap Buku KIA');
         });
     }
-    function diaryEntry(day){
+    function diaryEntry(day,focusField='',mood=0){
         const key='pg-diary-'+day,p=popup('Jurnal · '+long(day));
         const options=Object.entries(scales).map(([name,list])=>'<label>'+list[0]+'<select name="'+name+'">'+list.map((s,i)=>'<option value="'+i+'">'+(i?s:'Lewati')+'</option>').join('')+'</select></label>').join('');
         const f=form(p,options+'<label>Air putih (gelas)<input name="water" type="number" min="0" max="100"></label><label>Durasi tidur (jam)<input name="hours" type="number" step=".1" min="0" max="24"></label><label class="pm-tick"><input type="checkbox" name="taken"><span>Vitamin sudah diminum</span></label>'+fields(diaryFields),'Simpan jurnal',v=>{
@@ -769,9 +835,26 @@ const pregnancy=(()=>{
             diaryMonth=isoMonth(day);save(key,v);
         });
         prefill(f,val(key));f.taken.checked=!!val(key)?.taken;
+        if(mood){f.mood.value=String(mood);edited=true}
         journalWidgets(f);if(val(key))del(p,key);
+        if(focusField){
+            const field=f.namedItem(focusField);
+            field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
+        }
     }
     function diary(){
+        const quick=card(root,'Bagaimana perasaan Ibu hari ini?','daily-check');
+        const faces=box(quick,'daily-faces'),entry=val('pg-diary-'+today());
+        scales.mood.slice(1).forEach((label,i)=>{
+            const b=button(faces,label,()=>diaryEntry(today(),'',i+1));
+            b.setAttribute('aria-pressed',entry?.mood===i+1);
+            b.prepend(moodFace(i));
+        });
+        const links=box(quick,'daily-links');
+        for(const [key,label,symbol] of [['water','Air putih','glass-water'],['vitamin','Vitamin','capsules'],['hours','Tidur','moon'],['activity','Aktivitas','person-walking'],['symptoms','Keluhan','heart-pulse'],['letter','Pesan bayi','envelope']]){
+            button(links,label,()=>diaryEntry(today(),key)).prepend(icon(symbol));
+        }
+        note(quick,'Pilih untuk membuka jurnal hari ini. Simpan setelah selesai.');
         const grid=box(root,'pm-pair'),left=box(grid,'well-stack'),right=box(grid,'well-stack');
         const dates=keys('pg-diary-').map(k=>k.slice(9));
         const c=card(left,'Catatan harian','pg-journal');
@@ -820,7 +903,8 @@ const pregnancy=(()=>{
         }
         if(preview.childElementCount===1)return note(preview,'Belum ada data untuk dicetak.');
         primary(out,'Cetak / Simpan PDF',()=>{
-            const doc=preview.cloneNode(true);doc.id='pg-paper';document.body.append(doc);
+            const doc=preview.cloneNode(true);doc.id='pg-paper';
+            doc.prepend(node('strong',el('page-title').nextElementSibling.textContent+' · Ruang Kehamilan','report-brand'));document.body.append(doc);
             dialog.close();window.print();doc.remove();
         });
     }
@@ -851,33 +935,49 @@ const pregnancy=(()=>{
             printSection(section,'Ruang Kehamilan · '+fmt(month.value+'-01',{month:'long',year:'numeric'}));
         });
     }
-    function select(i){tab=i;status.textContent='';render()}
+    function leaveDraft(){
+        return !root.querySelector('form[data-dirty]')||confirm('Pindah dan buang perubahan yang belum disimpan?');
+    }
+    function select(i){
+        if(!leaveDraft())return;
+        tab=i;status.textContent='';render();
+        if(nav.getBoundingClientRect().top<0)el('tab-pregnancy').scrollIntoView({block:'start'});
+    }
     function render(){
         clearInterval(timerId);
         nav.replaceChildren();root.replaceChildren();
         tabs.forEach((t,i)=>{
-            const b=button(nav,t,()=>select(i));b.prepend(icon(icons[i]));b.setAttribute('aria-pressed',tab===i);
+            const b=button(nav,t,()=>select(i));b.prepend(portalSymbol(icons[i]));b.setAttribute('aria-pressed',tab===i);
         });
         const a=age(),valid=trimester(a?.week??null);
         el('pg-kicker').textContent='RUANG KEHAMILAN  /  '+long(today());
-        el('pg-title').textContent=tab===0&&valid?'Hai '+(user.name||'Ibu')+(val('pg-name')?', minggu ini bersama '+val('pg-name').baby:', usia kehamilanmu '+a.label):titles[tab];
+        el('pg-title').textContent=tab===0&&valid?'Hai '+(user.name||'Ibu')+(val('pg-name')?', bersama '+val('pg-name').baby:'')+' · '+a.label:titles[tab];
         el('pg-sub').textContent=['Ikuti perkembangan si kecil, minggu demi minggu.','Simpan jadwal, hasil pemeriksaan, dan pertanyaan untuk bidan.','Lihat perubahan dari satu pengukuran ke pengukuran berikutnya.','Catat gerakan dan kenali pola si kecil.','Siapkan kebutuhan ibu, bayi, dan pendamping.','Bagaimana harimu, Bu?'][tab];
         el('pg-art').innerHTML=bumpArtwork(tab,valid?a.week:null);
+        const banner=el('pg-art').parentElement;
+        banner.querySelector('.mobile-due')?.remove();
+        banner.classList.toggle('has-due',!!(tab===0&&valid));
+        if(tab===0&&valid){
+            const due=box(banner,'mobile-due');
+            const pct=Math.max(0,Math.min(100,Math.floor(a.days*100/280)));
+            due.append(node('strong','HPL '+long(a.hpl)),node('span','Trimester '+valid+' · '+(a.days<280?(280-a.days)+' hari lagi':'HPL tiba atau terlewati')));
+            bar(due,pct,100);due.append(node('strong',pct+'%'));
+        }
         const alert=box(root,'pg-safety');
         const detail=node('details','');
         detail.append(node('summary','Tanda bahaya · Kapan harus segera mencari pertolongan?'));
         note(detail,'Jika terjadi perdarahan, ketuban keluar, nyeri perut hebat, kejang, sakit kepala berat atau gerakan bayi berubah, segera hubungi tenaga kesehatan atau ke IGD.');
         alert.append(detail);
-        button(alert,'Kontak darurat',emergency).prepend(icon('phone'));
-        if(tab===0)button(alert,'Ringkasan pendamping Buku KIA',personalReport);
+        button(alert,'Kontak darurat',emergency).prepend(portalSymbol('phone'));
+
         if(tab===3)alert.prepend(node('strong','Gerak bayi berkurang, berhenti atau berubah dari biasanya? Segera hubungi tenaga kesehatan atau ke IGD. Jangan menunggu hitungan selesai.'));
         [overview,appointments,weight,movements,birth,diary][tab]();
         const foot=box(root,'pm-row pg-footer');
         foot.append(node('small','Catatan pribadi untuk dibahas saat konsultasi. Gunakan perangkat tepercaya.'));
-        if(tab!==0)button(foot,'Ringkasan pendamping Buku KIA',personalReport);
+        button(foot,'Ringkasan pendamping Buku KIA',personalReport);
         button(foot,'Laporan bulanan / PDF',reportPicker).prepend(icon('file-pdf'));
     }
     const init=()=>{if(user?.history&&user.audience==='Ibu Hamil')load()};
     document.addEventListener('member-ready',init);init();
-    return {async open(){if(busy)return;nav.replaceChildren();root.replaceChildren();status.textContent='Memuat…';if(await load())select(0)}};
+    return {async open(){if(busy||root.querySelector('form[data-dirty]'))return;nav.replaceChildren();root.replaceChildren();status.textContent='Memuat…';if(await load())select(0)}};
 })();

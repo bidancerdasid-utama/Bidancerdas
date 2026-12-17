@@ -22,7 +22,19 @@ with sync_playwright() as w:
     p.get_by_text('Rani',exact=True).first.wait_for(state='attached')
     assert p.inner_text("#sidebar-avatar")=="R"
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    p.click(".add-day")
+    p.click('#open-menu')
+    assert p.locator('#member-menu h3').all_text_contents()==['Utama','Perjalanan Ibu','Edukasi','Rekomendasi','Aktivitas Saya','Akun']
+    assert p.get_attribute('#member-menu [aria-current]','data-tab')=='home'
+    p.locator('#member-menu').evaluate('(e)=>Promise.all(e.getAnimations().map(a=>a.finished))')
+    p.screenshot(path=os.environ['SHOP']+'/drawer.png')
+    p.keyboard.press('Escape')
+    p.click('.day-nav [data-tab=promil]')
+    p.wait_for_selector('#pm-content button')
+    p.click('.day-nav [data-tab=pregnancy]')
+    p.wait_for_selector('#pg-nav button')
+    assert p.get_attribute('.day-nav [aria-current]','data-tab')=='pregnancy'
+    p.click('.day-nav [data-tab=agenda]')
+    p.click('#planner button:text-is("+ Tambah")')
     p.fill("#task-form [name=title]","Rencana kontrol")
     p.click("#task-form .cta")
     p.check("#tasks input")
@@ -36,7 +48,8 @@ with sync_playwright() as w:
     p.screenshot(path=os.environ["SHOP"]+"/mobile.png")
     assert p.locator('#articles-grid article').count()==36
     assert p.locator('#products-grid article').count()==9
-    p.click('.mobile-nav-item[data-tab=tools]')
+    p.click('#all-menu')
+    p.click('#member-menu [data-tab=tools]')
     for sel,value in [('hpht-input','2026-01-01'),('diet-weight','55'),('diet-height','160'),('baby-dob','2024-01-31')]:
         p.fill('#'+sel,value)
     for fn in ['calculateHPL','calculateDiet','generateImmunization']:
@@ -186,6 +199,7 @@ with sync_playwright() as w:
     p.fill('#pg-body [name=day]',day)
     pg('Simpan tanggal')
     p.get_by_text('0 minggu 0 hari',exact=True).wait_for()
+    p.click('.date-setup summary')
     p.select_option('#pg-body select','hpl')
     pg('Simpan tanggal')
     p.get_by_text('40 minggu 0 hari',exact=True).wait_for()
@@ -206,7 +220,12 @@ with sync_playwright() as w:
     pg('Berat badan')
     p.locator('#pg-body [name=kg]').first.fill('62.3')
     pg('Simpan berat')
+    p.wait_for_selector('.first-reading')
+    p.fill('#pg-body [name=day]',p.evaluate("dateKey(new Date(Date.now()-86400000))"))
+    p.locator('#pg-body [name=kg]').first.fill('62')
+    pg('Simpan berat')
     p.wait_for_selector('#pg-body circle')
+    assert '+0.3 kg' in p.inner_text('.range-summary')
     pg('Gerakan')
     pg('Tambah gerakan')
     pg('Simpan sesi')
@@ -255,7 +274,14 @@ with sync_playwright() as w:
     pg('30 hari')
     snapshot('moves')
     pg('Jurnal')
-    pg('Isi jurnal hari ini')
+    assert p.locator('.daily-faces svg').count()==5
+    p.click('.daily-links button:first-child')
+    assert p.evaluate("document.activeElement.name==='water'")
+    pg('Tutup')
+    p.click('.daily-faces button:first-child')
+    pg('Tutup')
+    assert errors.pop()=='Tutup tanpa menyimpan perubahan?' and p.is_visible('#pg-dialog')
+    assert p.input_value('#pg-editor [name=mood]')=='1'
     p.select_option('#pg-editor select[name=mood]','1')
     p.fill('#pg-editor [name=water]','7')
     p.fill('#pg-editor [name=hours]','7.5')
@@ -301,6 +327,10 @@ with sync_playwright() as w:
     p.locator('#pg-body .pm-tick input').first.check()
     p.locator("#pg-status",has_text="Perubahan tersimpan.").wait_for()
     p.set_viewport_size({'width':320,'height':744})
+    assert p.is_visible('.mobile-due')
+    p.click('#open-menu')
+    assert p.get_attribute('#member-menu [aria-current]','data-tab')=='pregnancy'
+    p.click('#member-menu .menu-top button')
     for label in ['Kontrol','Berat badan','Gerakan','Jurnal','Persalinan','Ringkasan']:
         pg(label)
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),label
@@ -359,19 +389,28 @@ with sync_playwright() as w:
     assert 'Rp500.000' in p.inner_text('#pm-content')
     p.click('#desktop-nav [data-tab=pregnancy]')
     pg('Ringkasan')
+    p.click('.date-setup summary')
     p.select_option('#pg-body select','hpht')
     p.fill('#pg-body [name=day]',p.evaluate("dateKey(new Date(Date.now()-169*86400000))"))
     pg('Simpan tanggal')
     p.get_by_text('24 minggu 1 hari',exact=True).wait_for()
     assert 'MPASI' not in p.inner_text('.pg-read') and 'GTM' not in p.inner_text('.pg-read')
     assert '600 g' in p.inner_text('.gp-measures')
+    p.wait_for_function('''() => {
+        const strip=document.querySelector('#pg-body .gp-strip');
+        const selected=strip.querySelector('[aria-pressed=true]');
+        const r=selected.getBoundingClientRect(),box=strip.getBoundingClientRect();
+        return selected.textContent==='24' && r.left>=box.left && r.right<=box.right;
+    }''')
     p.locator('.pg-week').screenshot(path=os.environ['SHOP']+'/week24.png')
+    print('PASS V2.9 drawer, direct navigation, quick diary, unsaved edit warning, standalone weight and weekly comparison')
     print('PASS V2.8 growth guide, KIA print privacy, contacts, checklist filters, savings sync and relevant reading')
     p.set_viewport_size({'width':390,'height':844})
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     print('PASS selective print, journal ranges, expense editing, HPHT/HPL, ANC, weight, movements and bag')
     p.reload(wait_until='networkidle')
-    p.click('.mobile-nav-item[data-tab=tools]')
+    p.click('#all-menu')
+    p.click('#member-menu [data-tab=tools]')
     p.click('#tab-tools [onclick="goPromil()"]')
     press('Jurnal')
     assert '36.51' in p.inner_text('#pm-content')

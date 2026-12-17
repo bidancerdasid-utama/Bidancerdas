@@ -270,6 +270,7 @@ function dateKey(date){
 }
 function showAgenda(date=new Date()){
     switchTab('home');
+    document.dispatchEvent(new CustomEvent('portal-tab',{detail:'agenda'}));
     loadDay(date);
     el('planner').focus({preventScroll:true});
     el('planner').scrollIntoView({behavior:'instant'});
@@ -334,4 +335,79 @@ function drawProgress(items){
     el('ring').textContent=percent+'%';
     el('ring').style.setProperty('--fill',percent+'%');
     el('day-count').textContent=items.length?count+' dari '+items.length+' selesai':'Belum ada kegiatan';
+}
+
+// Mobile navigation uses the same destinations and permissions as the sidebar.
+if(el('member-menu')){
+    const drawer=el('member-menu'),links=drawer.querySelector('nav');
+    for(const b of document.querySelectorAll('.day-nav button'))b.querySelector('i').replaceWith(portalSymbol(b.dataset.tab||'menu'));
+    const groups=[
+        ['Utama',['home']],['Perjalanan Ibu',['promil','pregnancy']],
+        ['Edukasi',['tools','articles','ebooks']],['Rekomendasi',['products']],
+        ['Aktivitas Saya',['agenda','records','favorites']],['Akun',['profile','help']]
+    ];
+    let active='home';
+    function mark(tab){
+        active=tab;
+        const quick=document.querySelector('.day-nav [data-tab="'+tab+'"]');
+        for(const b of document.querySelectorAll('.day-nav button,#member-menu [data-tab]')){
+            if(b.dataset.tab===tab||(!quick&&b.id==='all-menu'))b.setAttribute('aria-current','page');
+            else b.removeAttribute('aria-current');
+        }
+    }
+    function openMenu(){
+        for(const [tag,id] of [['b','sidebar-avatar'],['strong','sidebar-user-name'],['small','sidebar-user-wa']])
+            drawer.querySelector('.menu-account '+tag).textContent=el(id).textContent.trim();
+        links.replaceChildren();
+        for(const [title,tabs] of groups){
+            const section=document.createElement('section'),heading=document.createElement('h3');
+            heading.textContent=title;section.append(heading);
+            for(const tab of tabs){
+                const source=document.querySelector('#desktop-nav '+(tab==='agenda'?'[onclick="showAgenda()"]':'[data-tab="'+tab+'"]'));
+                if(!source||source.hidden||source.classList.contains('hidden'))continue;
+                const b=document.createElement('button');
+                b.dataset.tab=tab;b.append(portalSymbol(tab),source.textContent.trim());
+                b.onclick=()=>{drawer.close();source.click()};
+                section.append(b);
+            }
+            if(section.childElementCount>1)links.append(section);
+        }
+        mark(active);drawer.showModal();drawer.scrollTop=0;
+    }
+    el('open-menu').onclick=el('all-menu').onclick=openMenu;
+    drawer.querySelector('.menu-top button').onclick=()=>drawer.close();
+    drawer.onclick=e=>{if(e.target===drawer&&e.clientX>drawer.getBoundingClientRect().right)drawer.close()};
+    matchMedia('(min-width:1024px)').addEventListener('change',e=>{if(e.matches)drawer.close()});
+    document.addEventListener('portal-tab',e=>mark(e.detail));
+    mark(document.querySelector('.dashboard-tab:not(.hidden)')?.id.slice(4)||'home');
+}
+
+// Keep core navigation readable when the external icon font is unavailable.
+function portalSymbol(name){
+    const paths={
+        home:'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10',
+        promil:'M12 21v-9Q3 12 3 4q9 0 9 8Zm0 5q0-9 9-9 0 9-9 9Z',
+        pregnancy:'M3 11C0 4 8 1 12 6c4-5 12-2 9 5M5 15l7 6 7-6M2 12h6l2-3 3 6 2-3h7',
+        agenda:'M4 5h16v16H4ZM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
+        phone:'M5 3h4l1 5-2 2q2 4 6 6l2-2 5 1v4q0 3-4 2A20 20 0 0 1 3 7q-1-4 2-4Z',
+        menu:'M3 5h18M3 12h18M3 19h18',
+        tools:'M5 3h14v18H5ZM8 7h8M9 12h.1m5.9 0h.1M9 16h.1m5.9 0h.1',
+        articles:'M4 3h16v18H4ZM8 7h8M8 11h8M8 15h4',
+        ebooks:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+        products:'M4 8h16l1 13H3ZM9 10V6a3 3 0 0 1 6 0v4',
+        records:'M3 5v5h5M3 10a9 9 0 1 1 1 7m8-10v5l3 2',
+        favorites:'M12 21 4 13C-2 6 7 0 12 6c5-6 14 0 8 7Z',
+        profile:'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 7 0 0 1 16 0Z',
+        help:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0ZM9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',
+        'weight-scale':'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM7 9q5-5 10 0M12 12l2-4',
+        'shoe-prints':'M5 5c-2 2-2 6 0 8h4V7Q8 2 5 5Zm0 11h4v3H5Zm10-5h4q4-8-1-9-4 0-3 9Zm0 3h4v3h-4Z',
+        'suitcase-medical':'M3 7h18v14H3ZM9 7V3h6v4m-3 4v6m-3-3h6'
+    };
+    const alias={'calendar-days':'agenda',heart:'favorites','book-open':'ebooks'};
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('class','portal-symbol');
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',paths[alias[name]||name]);svg.append(path);
+    return svg;
 }

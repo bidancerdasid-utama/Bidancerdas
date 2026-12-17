@@ -10,6 +10,7 @@
         }
 
         function switchTab(tabName) {
+            document.dispatchEvent(new CustomEvent("portal-tab",{detail:tabName}));
             document.querySelectorAll('.dashboard-tab').forEach(el => el.classList.add('hidden'));
             const targetTab = document.getElementById(`tab-${tabName}`);
             if (targetTab) targetTab.classList.remove('hidden');
