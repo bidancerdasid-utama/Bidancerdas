@@ -37,12 +37,16 @@ call('pregnancy',dict(profile,key='pg-body',value=dict(cm=0,kg=60)),422)
 call('pregnancy',dict(profile,key='pg-move-1700000002000',value=dict(day='2023-11-14',count=2,start=1700000000000,minutes=1,taps=[1700000000002,1700000000001],note='')),422)
 call('pregnancy',dict(diary,op='delete',rev=revDiary))
 pgrev=call('pregnancy',profile)['rev']
+assert call('me')['hasPregnancyDate'] is True
+assert call('me',session=other)['hasPregnancyDate'] is False
+call('profile',dict(audience='invalid-phase'),422)
 assert call('pregnancy',session=other)['items']=={}
 assert 'pg-profile' not in call('promil')['items']
 call('promil',profile,422)
 call('pregnancy',entry,422)
 call('pregnancy',dict(profile,op='delete',rev=pgrev),409,session=other)
 call('pregnancy',dict(profile,op='delete',rev=pgrev))
+assert call('me')['hasPregnancyDate'] is False
 call('pregnancy',dict(profile,value=dict(date='2025-02-29',basis='hpl')),422)
 call('pregnancy',dict(profile,key='pg-weight-2024-01-01',value=dict(kg=-1)),422)
 call('pregnancy',dict(profile,key='pg-bag',value=[1,1]),422)

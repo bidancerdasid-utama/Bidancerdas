@@ -107,7 +107,7 @@ $profile['favorites']=json_decode($prefs['favorites']??'[]',true);
 if($a==='profile'){
     $name=trim($b['name']??'');
     $segment=$b['audience']??'';
-    check(strlen($name)<=100&&in_array($segment,['',...AUDIENCES],true));
+    check(strlen($name)<=100&&in_array($segment,['',...AUDIENCES,...CHILD_PHASES],true));
     query('INSERT INTO profiles(member,display_name,audience) VALUES(?,?,?) ON DUPLICATE KEY UPDATE display_name=?,audience=?',[$id,$name,$segment,$name,$segment]);
     done();
 }
@@ -157,6 +157,10 @@ check(in_array($a,['me','login'],true),'Menu tidak tersedia',404);
 foreach (['hpl','gizi','imunisasi','kontraksi','baca'] as $kind) {
     $rows=query('SELECT payload,created FROM history WHERE member=? AND kind=? ORDER BY id DESC LIMIT 100',[$id,$kind])->fetchAll();
     $profile['history'][$kind]=array_map(fn($row)=>['time'=>$row['created'],'data'=>json_decode($row['payload'],true)],$rows);
+}
+// Only expose the presence of a reference date for the signed-in member.
+if(in_array($profile['audience'],['Program Hamil','Pasangan Muda',''],true)&&(settings()['tool_pregnancy']??1)){
+    $profile['hasPregnancyDate']=(bool)query("SELECT 1 FROM member_promil WHERE member=? AND entry_key='pg-profile'",[$id])->fetchColumn();
 }
 $profile['progress']=[];
 foreach(query("SELECT payload FROM history WHERE member=? AND kind='baca' ORDER BY id DESC",[$id]) as $row) {

@@ -248,3 +248,15 @@ button:nth-child(5)>.mood-face{fill:#e8dcfa}
  #pg-editor form>.pm-primary{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 4px white}
  #pg-editor :is(input,textarea,select){scroll-margin-bottom:82px}
 }
+.mobile-due progress{appearance:none;-webkit-appearance:none;border:0;border-radius:10px;overflow:hidden;background:#d9eeeb}
+.mobile-due progress::-webkit-progress-bar{background:#d9eeeb;border-radius:10px}
+.mobile-due progress::-webkit-progress-value{background:#077f76;border-radius:10px}
+.mobile-due progress::-moz-progress-bar{background:#077f76;border-radius:10px}
+@media(max-width:760px){
+ #pg-body .pg-safety{padding:6px 8px;gap:6px}
+ #pg-body .pg-safety details{flex:1 1 110px;min-width:0}
+ #pg-body .pg-safety details[open]{flex-basis:100%}
+ #pg-body .pg-safety summary{min-height:44px;line-height:1.3;align-content:center}
+ #pg-body .pg-safety button{flex:0 1 auto;padding:6px 8px}
+ #pg-body .pg-safety strong{font-size:14px}
+}

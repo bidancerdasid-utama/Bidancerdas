@@ -22,6 +22,7 @@ with sync_playwright() as w:
     p.get_by_text('Rani',exact=True).first.wait_for(state='attached')
     assert p.inner_text("#sidebar-avatar")=="R"
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert p.inner_text('#all-menu').strip()=='Menu'
     p.click('#open-menu')
     assert p.locator('#member-menu h3').all_text_contents()==['Utama','Perjalanan Ibu','Edukasi','Rekomendasi','Aktivitas Saya','Akun']
     assert p.get_attribute('#member-menu [aria-current]','data-tab')=='home'
@@ -328,6 +329,7 @@ with sync_playwright() as w:
     p.locator("#pg-status",has_text="Perubahan tersimpan.").wait_for()
     p.set_viewport_size({'width':320,'height':744})
     assert p.is_visible('.mobile-due')
+    assert p.inner_text('#all-menu').strip()=='Menu'
     p.click('#open-menu')
     assert p.get_attribute('#member-menu [aria-current]','data-tab')=='pregnancy'
     p.click('#member-menu .menu-top button')
@@ -441,6 +443,46 @@ with sync_playwright() as w:
     assert 'Estimasi dari riwayat' in p.inner_text('#pm-result')
     assert p.locator('.pm-dial .pm-tick-day').count()==28
     p.screenshot(path=os.environ['SHOP']+'/auto.png')
+    p.click('#desktop-nav [data-tab=home]')
+    p.click('#phase-suggestion button:first-of-type')
+    assert p.input_value('#personalForm select')=='Ibu Hamil'
+    p.click('#personalForm button:text-is("Nanti")')
+    assert p.is_visible('#pm-summary')
+    p.click('#phase-suggestion button:first-of-type')
+    p.click('#personalForm .cta')
+    p.wait_for_selector('#pg-summary button')
+    assert not p.is_visible('#pm-summary') and not p.is_visible('#phase-suggestion')
+    assert '24 minggu 1 hari' in p.inner_text('#pg-summary')
+    p.set_viewport_size({'width':360,'height':800})
+    p.screenshot(path=os.environ['SHOP']+'/phase-pregnant.png')
+    p.click('#planner button:text-is("+ Tambah")')
+    p.fill('#task-form [name=title]','ANC · Uji sinkron')
+    p.click('#task-form .cta')
+    p.locator('#pg-summary p',has_text='Kontrol berikutnya').wait_for()
+    p.locator('#tasks label',has_text='Uji sinkron').locator('input').check()
+    p.locator('#pg-summary p',has_text='Belum ada jadwal').wait_for()
+    p.click('#pg-summary button:text-is("Jurnal hari ini")')
+    p.wait_for_selector('.daily-faces')
+    p.click('.day-nav [data-tab=home]')
+    for phase in ['Nifas dan Menyusui','Ibu dengan Bayi','Ibu dengan Balita','Ibu dengan Bayi dan Balita','Program Hamil']:
+        p.click('#phase')
+        p.select_option('#personalForm select',label=phase)
+        with p.expect_navigation(wait_until='networkidle'):
+            p.click('#personalForm .cta')
+        assert p.inner_text('#phase').startswith(phase)
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if phase=='Program Hamil':
+            assert '36.51' in p.inner_text('#pm-summary')
+        else:
+            assert p.is_visible('#phase-cards') and not p.is_visible('#pm-summary')
+            if phase=='Nifas dan Menyusui':
+                p.click('#phase-cards button:text-is("Menyusui")')
+                assert 'Payudara' in p.inner_text('#title')
+                p.keyboard.press('Escape')
+            if phase=='Ibu dengan Bayi':
+                p.fill('#phase-cards input','2026-01-01')
+                assert 'Usia si kecil' in p.inner_text('#phase-cards')
+    print('PASS phase personalization and preserved histories')
     print('PASS instant calculator, interactive legend, history fallback, cycle dial')
     print('PASS Promil cycles, diary, checklist, budgeting and mobile navigation')
     assert not errors,errors

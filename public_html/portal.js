@@ -54,7 +54,7 @@ function dashboard(){
         return;
     }
     if(!el('dashboard-view'))return location.reload();
-    const topics={'Nifas dan Menyusui':/nifas|menyusui|\basi\b/i,'Pasangan atau Pendamping':/pasangan|keluarga|persalinan/i,'Program Hamil':/hamil|promil|subur/i,'Ibu Hamil':/hamil|persalinan/i,'Ibu dengan Bayi dan Balita':/bayi|balita|anak/i,'Pasangan Muda':/persiapan|pasangan|keluarga/i,'Bidan dan Tenaga Kesehatan':/persalinan|imunisasi/i};
+    const topics={'Ibu dengan Bayi':/bayi|imunisasi|menyusui|mpasi/i,'Ibu dengan Balita':/balita|tumbuh kembang|anak|mpasi/i,'Nifas dan Menyusui':/nifas|menyusui|\basi\b/i,'Pasangan atau Pendamping':/pasangan|keluarga|persalinan/i,'Program Hamil':/hamil|promil|subur/i,'Ibu Hamil':/hamil|persalinan/i,'Ibu dengan Bayi dan Balita':/bayi|balita|anak/i,'Pasangan Muda':/persiapan|pasangan|keluarga/i,'Bidan dan Tenaga Kesehatan':/persalinan|imunisasi/i};
     const score=x=>!user.audience?0:x.audience===user.audience?2:!x.audience&&topics[user.audience]?.test(x.category+' '+(x.title||x.name))?1:0;
     for(const rows of Object.values(catalog))rows.sort((a,b)=>score(b)-score(a));
     el('landing-view').classList.add('hidden');
@@ -71,10 +71,10 @@ function dashboard(){
     personalize();
     if(!user.name&&!user.audience)editProfile();
 }
-function editProfile(){
+function editProfile(phase=user.audience){
     const form=el('personalForm');
     form.elements.name.value=user.name;
-    form.elements.audience.value=user.audience;
+    form.elements.audience.value=phase;
     form.onsubmit=async e=>{
         e.preventDefault();
         try{await api('profile',Object.fromEntries(new FormData(form)));location.reload()}catch(e){report(e)}
@@ -227,12 +227,74 @@ api('me').then(result=>{user=result;dashboard();if(user.history)document.dispatc
 });
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 
+function openGrowth(){
+    switchTab('tools');switchGrowthMode('baby');
+    el('growth-tab-baby').scrollIntoView({block:'center'});
+}
+function phaseSuggestion(hasDate){
+    const panel=el('phase-suggestion');
+    panel.replaceChildren();panel.hidden=true;
+    if(!hasDate||!el('pg-summary')||!['Program Hamil','Pasangan Muda',''].includes(user.audience))return;
+    panel.hidden=false;
+    const action=node('button','Atur Beranda Ibu Hamil');
+    action.onclick=()=>editProfile('Ibu Hamil');
+    const later=node('button','Nanti');
+    later.onclick=()=>panel.hidden=true;
+    panel.append(node('strong','Tanggal kehamilan sudah tersimpan'),node('p','Ingin melihat usia kehamilan dan jadwal kontrol di Beranda?'),action,later);
+}
+function phaseCards(){
+    phaseSuggestion(user.hasPregnancyDate);
+    const panel=el('phase-cards'),phase=user.audience;
+    panel.replaceChildren();panel.hidden=true;
+    const baby=phase==='Ibu dengan Bayi',toddler=phase==='Ibu dengan Balita';
+    const postpartum=phase==='Nifas dan Menyusui';
+    if(!baby&&!toddler&&!postpartum&&phase!=='Ibu dengan Bayi dan Balita')return;
+    panel.hidden=false;
+    panel.append(node('h2',postpartum?'Pemulihan dan menyusui':toddler?'Aktivitas balita':'Perkembangan si kecil'));
+    const links=node('div','','phase-links');panel.append(links);
+    function link(label,action){
+        const b=node('button',label);b.onclick=action;links.append(b);
+    }
+    function reading(label,pattern){
+        const article=catalog.articles.find(x=>pattern.test(x.title));
+        if(article)link(label,()=>read(article.title,article.content));
+    }
+    if(postpartum){
+        reading('Pemulihan ibu',/nifas|baby blues|pemulihan/i);
+        reading('Menyusui',/payudara|pelekatan|produksi asi|teknik menyusui/i);
+        link('Jadwalkan kontrol nifas',()=>{openTask(true);el('task-form').elements.title.value='Kontrol nifas'});
+    }else{
+        if(!toddler)link('Perkembangan bayi',openGrowth);
+        if(!el('baby-dob').closest('[hidden]'))link('Jadwal imunisasi',()=>{
+            switchTab('tools');el('baby-dob').scrollIntoView({block:'center'});
+        });
+        reading('Tumbuh kembang',/tumbuh kembang|perkembangan anak|stimulasi bicara|stunting/i);
+        reading('MPASI',/mpasi/i);
+        link(toddler?'Tambah aktivitas':'Catat kunjungan',()=>openTask(true));
+        const label=node('label','Tanggal lahir anak'),date=node('input',''),result=node('p','');
+        date.type='date';date.max=dateKey(new Date());date.min='2000-01-01';
+        result.setAttribute('role','status');
+        date.onchange=()=>{
+            result.textContent='';
+            if(!date.value||!date.reportValidity())return;
+            const start=new Date(date.value+'T12:00:00'),now=new Date();
+            let months=(now.getFullYear()-start.getFullYear())*12+now.getMonth()-start.getMonth();
+            const end=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+            if(now.getDate()<Math.min(start.getDate(),end))months--;
+            result.textContent='Usia si kecil hari ini · '+(months?((months>=12?Math.floor(months/12)+' tahun ':'')+months%12+' bulan'):'Belum satu bulan');
+        };
+        label.append(date);panel.append(label,result,node('small','Tanggal ini hanya untuk menghitung usia, tidak disimpan.'));
+    }
+    link('Lihat agenda',()=>showAgenda());
+}
 function personalize(){
     const options={
         'Program Hamil':['Siapkan pertanyaan dan catat jadwal konsultasi promil.','Bacaan promil','articles'],
         'Ibu Hamil':['Hitung perkiraan lahir atau siapkan jadwal kontrol berikutnya.','Buka tools kehamilan','tools'],
         'Pasangan Muda':['Susun rencana persiapan kehamilan bersama pasangan.','Tambah rencana'],
         'Nifas dan Menyusui':['Atur kunjungan nifas dan temukan bacaan seputar menyusui.','Bacaan untuk ibu','articles'],
+        'Ibu dengan Bayi':['Lihat perkembangan si kecil dan siapkan jadwal imunisasi.','Perkembangan bayi','baby'],
+        'Ibu dengan Balita':['Temukan bacaan tentang pertumbuhan dan aktivitas si kecil.','Bacaan untuk balita','articles'],
         'Ibu dengan Bayi dan Balita':['Lihat jadwal imunisasi dan catat kunjungan si kecil.','Buka tools anak','tools'],
         'Pasangan atau Pendamping':['Catat hal yang bisa kamu bantu saat kunjungan berikutnya.','Tambah kegiatan'],
         'Bidan dan Tenaga Kesehatan':['Pilih bahan edukasi untuk sesi pendampingan berikutnya.','Buka perpustakaan','ebooks']
@@ -244,12 +306,14 @@ function personalize(){
     el('focus-link').textContent=label;
     el('focus-link').onclick=()=>{
         if(!tab)return openTask(true);
+        if(tab==='baby')return openGrowth();
         switchTab(tab);
         if(tab==='tools'){
             const field=el(user.audience==='Ibu Hamil'?'hpht-input':'baby-dob');
             if(field?.offsetWidth)field.scrollIntoView({block:'center'});
         }
     };
+    phaseCards();
     loadDay(new Date());
     el('agenda-date').onchange=e=>loadDay(e.target.value?new Date(e.target.value+'T12:00:00'):new Date());
     el('task-form').onsubmit=async e=>{
@@ -260,6 +324,7 @@ function personalize(){
         submit.disabled=true;
         try{
             await api('agenda',{op:'add',...data});
+            if(data.title.trim().startsWith('ANC · '))document.dispatchEvent(new Event('anc-changed'));
             el('task-dialog').close();
             showAgenda(new Date(data.day+'T12:00:00'));
         }catch(err){report(err)}finally{submit.disabled=false}
@@ -318,7 +383,10 @@ async function loadDay(date){
             remove.setAttribute('aria-label','Hapus '+item.title);
             async function update(op){
                 input.disabled=remove.disabled=true;
-                try{await api('agenda',{op,task:Number(item.id),day,completed:input.checked})}
+                try{
+                    await api('agenda',{op,task:Number(item.id),day,completed:input.checked});
+                    if(item.title.startsWith('ANC · '))document.dispatchEvent(new Event('anc-changed'));
+                }
                 catch(err){report(err)}
                 if(el('agenda-date').value===day)loadDay(date);
             }

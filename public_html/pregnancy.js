@@ -1,7 +1,8 @@
-function openPregnancy(){
+function openPregnancy(){openPregnancyTab(0)}
+function openPregnancyTab(tab){
     switchTab('pregnancy');
     el('page-title').textContent='Ruang Kehamilan';
-    pregnancy.open();
+    pregnancy.open(tab);
 }
 const pregnancy=(()=>{
     const {today,box,button,line,bar,metric,chart,long}=wellness;
@@ -23,11 +24,27 @@ const pregnancy=(()=>{
     }
     function summary(){
         const home=el('pg-summary');
-        if(!home||user.audience!=='Ibu Hamil')return;
+        if(!home)return;
+        if(user.audience!=='Ibu Hamil'){
+            const hasDate=!!val('pg-profile');
+            if(hasDate!==user.hasPregnancyDate)phaseSuggestion(hasDate);
+            user.hasPregnancyDate=hasDate;return;
+        }
         home.hidden=false;home.replaceChildren();
         const a=age();
         home.append(node('h2','Ruang Kehamilan'),node('p',a?a.label+' · Perkiraan lahir '+long(a.hpl):'Lengkapi tanggal untuk melihat usia kehamilan.'));
-        button(home,'Buka Ruang Kehamilan',openPregnancy,'pm-primary');
+        el('focus-copy').textContent=a?'Ikuti perkembangan si kecil dan siapkan kontrol berikutnya.':'Isi tanggal acuan untuk memulai perjalanan kehamilan.';
+        el('focus-link').textContent='Buka Ruang Kehamilan';
+        el('focus-link').onclick=openPregnancy;
+        const links=box(home,'phase-links');
+        button(links,'Perkembangan si kecil',openPregnancy);
+        button(links,'Jurnal hari ini',()=>openPregnancyTab(5));
+        button(links,'Jadwal kontrol',()=>openPregnancyTab(1));
+        const visit=node('p','Memuat jadwal kontrol…');home.append(visit);
+        api('agenda',{op:'anc'}).then(({items:tasks})=>{
+            const next=upcoming(tasks);
+            visit.textContent=next?'Kontrol berikutnya · '+long(next.day_date):'Belum ada jadwal kontrol berikutnya.';
+        }).catch(()=>visit.textContent='Jadwal belum dapat dimuat. Buka Kontrol untuk mencoba lagi.');
     }
     async function load(){
         const turn=++pageLoad;
@@ -242,11 +259,14 @@ const pregnancy=(()=>{
         }).prepend(icon('book'));
         if(!article&&!book)button(c,'Buka perpustakaan',()=>switchTab('ebooks'));
     }
+    function upcoming(tasks){
+        return tasks.filter(x=>!Number(x.completed)&&x.day_date>=today()).pop();
+    }
     async function nextVisit(parent){
         const c=card(parent,'Kontrol berikutnya','pg-next');
         try{
             const {items:tasks}=await api('agenda',{op:'anc'});
-            const next=tasks.filter(x=>!Number(x.completed)&&x.day_date>=today()).pop();
+            const next=upcoming(tasks);
             if(next){
                 const days=diff(next.day_date,today());
                 c.append(node('strong',days?days+' hari lagi':'Hari ini'));
@@ -266,6 +286,10 @@ const pregnancy=(()=>{
         }
         const grid=box(root,'well-grid overview-grid'),left=box(grid,'well-stack'),right=box(grid,'well-stack');
         nextVisit(right);
+        if(t&&['Program Hamil','Pasangan Muda',''].includes(user.audience)){
+            const prompt=card(right,'Beranda masih memakai fase '+(user.audience||'umum'));
+            button(prompt,'Atur Beranda Ibu Hamil',()=>editProfile('Ibu Hamil'));
+        }
         const setup=node('details','','pm-card date-setup');
         setup.open=!t;setup.append(node('summary',t?'Ubah tanggal acuan':'Tanggal acuan'));
         (t?right:left).append(setup);
@@ -364,7 +388,7 @@ const pregnancy=(()=>{
             note(cal,'Pilih tanggal untuk mengisi jadwal. Terlewat berarti belum ditandai selesai.');
             const completed=new Set([...tasks.filter(x=>+x.completed).map(x=>x.day_date),...visits.map(k=>k.slice(9))]);
             if(trimester(weeks(today())))line(list,'Hari kontrol tercatat',[1,2,3].map(t=>'TM '+t+' · '+[...completed].filter(d=>trimester(weeks(d))===t).length).join(' / '));
-            const next=tasks.filter(x=>!Number(x.completed)&&x.day_date>=today()).pop();
+            const next=upcoming(tasks);
             if(next)cal.prepend(node('strong','Kontrol terdekat · '+long(next.day_date)+' · '+diff(next.day_date,today())+' hari lagi','pg-badge'));
             if(!tasks.length)note(list,'Jadwal pertama akan muncul di sini.');
             for(const x of tasks.reverse()){
@@ -965,8 +989,8 @@ const pregnancy=(()=>{
         }
         const alert=box(root,'pg-safety');
         const detail=node('details','');
-        detail.append(node('summary','Tanda bahaya · Kapan harus segera mencari pertolongan?'));
-        note(detail,'Jika terjadi perdarahan, ketuban keluar, nyeri perut hebat, kejang, sakit kepala berat atau gerakan bayi berubah, segera hubungi tenaga kesehatan atau ke IGD.');
+        detail.append(node('summary','Tanda bahaya'));
+        note(detail,'Kapan harus segera mencari pertolongan? Jika terjadi perdarahan, ketuban keluar, nyeri perut hebat, kejang, sakit kepala berat atau gerakan bayi berubah, segera hubungi tenaga kesehatan atau ke IGD.');
         alert.append(detail);
         button(alert,'Kontak darurat',emergency).prepend(portalSymbol('phone'));
 
@@ -978,6 +1002,7 @@ const pregnancy=(()=>{
         button(foot,'Laporan bulanan / PDF',reportPicker).prepend(icon('file-pdf'));
     }
     const init=()=>{if(user?.history&&user.audience==='Ibu Hamil')load()};
+    document.addEventListener('anc-changed',()=>{if(items)summary()});
     document.addEventListener('member-ready',init);init();
-    return {async open(){if(busy||root.querySelector('form[data-dirty]'))return;nav.replaceChildren();root.replaceChildren();status.textContent='Memuat…';if(await load())select(0)}};
+    return {async open(target=0){if(busy||root.querySelector('form[data-dirty]'))return;nav.replaceChildren();root.replaceChildren();status.textContent='Memuat…';if(await load())select(target)}};
 })();

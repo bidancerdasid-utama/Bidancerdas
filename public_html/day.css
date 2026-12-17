@@ -86,3 +86,30 @@ html:has(#member-menu[open]){overflow:hidden}
 .portal-symbol{display:inline-block;flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 #pg-nav .portal-symbol{vertical-align:middle;margin-right:5px;width:16px;height:16px}
 @media(max-width:760px){#pg-nav .portal-symbol{margin:0}}
+
+#phase-suggestion,#phase-cards{padding:18px;border-radius:18px;background:linear-gradient(115deg,#e2f7f2,#fff9f1);color:#15354a;border:1px solid #d5eae6}
+#phase-cards h2{font-size:18px;font-weight:750}
+#phase-suggestion p,#phase-cards small{font-size:14px;color:#395568}
+#phase-suggestion button,#tab-home .phase-links button{min-height:44px;padding:9px 13px;font-weight:700;background:white;color:#07665d;border-radius:12px;font-size:14px}
+#phase-suggestion button{margin:10px 6px 0 0}
+#phase-suggestion button:first-of-type{background:#086c65;color:white}
+.phase-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#tab-home #pg-summary .phase-links button{background:#e2f6f3}
+#phase-cards label{display:block;margin:16px 0 6px;font-size:14px;font-weight:700}
+#phase-cards input{display:block;min-height:44px;font-size:16px;margin-top:4px;background:white;border:1px solid #b8d6cf;border-radius:10px;padding:7px;max-width:100%}
+@media(max-width:1023px){
+ #dashboard-view main,#dashboard-view header,#member-menu{box-sizing:border-box;padding-inline:clamp(12px,3.7vw,16px)!important}
+ #dashboard-view main,.dashboard-tab,.day-grid>*{min-width:0;max-width:100%}
+ #dashboard-view .day-nav{box-sizing:border-box;max-width:100%;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+ #dashboard-view .day-nav button{padding-inline:0;overflow-wrap:anywhere;text-align:center;line-height:1.25}
+ #member-menu{width:min(89vw,348px)}
+ #member-menu h3{margin:10px 10px 2px}
+ #member-menu nav button{padding:8px 10px}
+ .menu-account{padding:12px}
+ #member-menu .menu-top{padding:6px 4px}
+ #dashboard-view main>.dashboard-tab>.sunrise{margin-top:0}
+ #dashboard-view main>.dashboard-tab>#phase-suggestion:not([hidden])+.sunrise{margin-top:12px}
+ #phase-suggestion,#phase-cards{padding:14px}
+ .phase-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .phase-links button:last-child:nth-child(odd){grid-column:1/-1}
+}

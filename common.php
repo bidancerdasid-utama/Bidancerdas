@@ -37,6 +37,7 @@ function passwordHash(string $password): string {
     return password_hash($password,PASSWORD_DEFAULT);
 }
 
+const CHILD_PHASES=['Ibu dengan Bayi','Ibu dengan Balita'];
 const AUDIENCES=['Program Hamil','Ibu Hamil','Ibu dengan Bayi dan Balita','Pasangan Muda','Nifas dan Menyusui','Pasangan atau Pendamping','Bidan dan Tenaga Kesehatan'];
 const TOOLS=['pregnancy'=>'Ruang Kehamilan','promil'=>'Ruang Promil','hpl'=>'Kalkulator HPL','gizi'=>'Gizi dan diet','kontraksi'=>'Timer kontraksi','imunisasi'=>'Imunisasi'];
 function settings(): array {

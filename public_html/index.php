@@ -48,8 +48,8 @@ foreach ($catalog['ebooks'] as &$book) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=290">
-<?php if($active&&(($c['tool_promil']??1)||($c['tool_pregnancy']??1))): ?><link rel="stylesheet" href="promil.css?v=230"><?php if($c["tool_pregnancy"]??1): ?><link rel="stylesheet" href="pregnancy.css?v=290"><?php endif;?><?php endif;?><style>
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=296">
+<?php if($active&&(($c['tool_promil']??1)||($c['tool_pregnancy']??1))): ?><link rel="stylesheet" href="promil.css?v=230"><?php if($c["tool_pregnancy"]??1): ?><link rel="stylesheet" href="pregnancy.css?v=296"><?php endif;?><?php endif;?><style>
 [hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
 :root{--rgb:<?=implode(" ",$rgb)?>;--brand:<?=preg_match('/^#[0-9a-f]{6}$/iD',$c['theme'])?$c['theme']:'#0D9488'?>}
@@ -464,6 +464,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 
 
                 <section id="tab-home" class="dashboard-tab space-y-6">
+<div id="phase-suggestion" hidden></div>
 <div class="sunrise">
     <svg aria-hidden="true" viewBox="0 0 400 240" preserveAspectRatio="xMaxYMax slice">
       <circle cx="276" cy="110" r="92" fill="#ffffff18"/>
@@ -481,6 +482,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 </div>
 <?php if($c['tool_promil']??1): ?><div id="pm-summary" hidden></div><?php endif;?>
 <?php if($c['tool_pregnancy']??1): ?><div id="pg-summary" hidden></div><?php endif;?>
+<div id="phase-cards" hidden></div>
 <div class="day-grid">
     <section class="panel" id="planner" tabindex="-1">
         <div class="day-row"><h2>Agenda saya</h2><button onclick="openTask()">+ Tambah</button></div>
@@ -878,7 +880,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
  <?php if($c['tool_promil']??1): ?><button onclick="goPromil()" data-tab="promil" class="mobile-nav-item"><i class="fa-solid fa-seedling"></i>Promil</button><?php endif;?>
  <?php if($c['tool_pregnancy']??1): ?><button onclick="openPregnancy()" data-tab="pregnancy" class="mobile-nav-item"><i class="fa-solid fa-heart-pulse"></i>Kehamilan</button><?php endif;?>
  <button onclick="showAgenda()" data-tab="agenda" class="mobile-nav-item"><i class="fa-solid fa-calendar-days"></i>Agenda</button>
- <button id="all-menu" aria-haspopup="dialog" aria-controls="member-menu"><i class="fa-solid fa-bars"></i>Semua Menu</button>
+ <button id="all-menu" aria-haspopup="dialog" aria-controls="member-menu"><i class="fa-solid fa-bars"></i>Menu</button>
 </nav>
     </div><dialog id="task-dialog"><form id="task-form" class="space-y-4">
 <h2 class="font-bold text-lg">Tambah kegiatan</h2>
@@ -886,8 +888,8 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <label>Kegiatan<input required maxlength="100" name="title" placeholder="Misalnya, siapkan pertanyaan untuk bidan"></label>
 <button class="cta">Simpan agenda</button><button type="button" onclick="el('task-dialog').close()">Batal</button>
 </form></dialog><dialog id="renew"><button onclick="this.closest('dialog').close()">Tutup</button></dialog><dialog id="personal"><form id="personalForm"><h2 class="font-bold text-lg">Apa fokusmu saat ini?</h2>
-<label>Nama panggilan<input name="name" maxlength="80"></label><label>Pilih fase atau peran<select name="audience"><option value="">Semua</option><?php foreach(AUDIENCES as $v):?><option><?=$v?></option><?php endforeach;?></select></label>
-<p>Opsional. Pilihan ini mengatur pintasan dan urutan bacaan. Kamu bisa mengubahnya kapan saja.</p><button class="cta">Simpan</button><button type="button" onclick="el('personal').close()">Nanti</button></form></dialog><?php endif;?>
+<label>Nama panggilan<input name="name" maxlength="80"></label><label>Pilih fase atau peran<select name="audience"><option value="">Semua</option><?php foreach([...AUDIENCES,...CHILD_PHASES] as $v):?><option><?=$v?></option><?php endforeach;?></select></label>
+<p>Opsional. Fase mengatur Beranda dan bacaan. Kamu tetap bisa membuka ruangan lain. Mengubah fase tidak menghapus riwayat.</p><button class="cta">Simpan</button><button type="button" onclick="el('personal').close()">Nanti</button></form></dialog><?php endif;?>
 <dialog id="auth"><form id="entry" class="space-y-4">
 <h2 id="mode" class="font-bold text-xl"></h2><p id="hint"></p>
 <input name="login" required autocomplete="username" placeholder="Email atau nama pengguna">
@@ -901,4 +903,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=290"></script><script defer src="portal.js?v=290"></script><?php if($active&&(($c["tool_promil"]??1)||($c["tool_pregnancy"]??1))): ?><script defer src="wellness.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=280"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="bump.js?v=280"></script><script defer src="pregnancy.js?v=290"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=290"></script><script defer src="portal.js?v=296"></script><?php if($active&&(($c["tool_promil"]??1)||($c["tool_pregnancy"]??1))): ?><script defer src="wellness.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=280"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="bump.js?v=280"></script><script defer src="pregnancy.js?v=296"></script><?php endif;?></body></html>
