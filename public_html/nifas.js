@@ -148,9 +148,6 @@ const nifas=(()=>{
         const match=[/nifas/i,/payudara|pelekatan/i,/baby blues/i,/nifas/i,/setelah melahirkan|menyusui/i][stage];
         const article=catalog.articles.find(x=>match.test(x.title));
         if(article)button(tips,article.title,()=>read(article.title,article.content));
-        const source=add(tips,'a','Panduan kontrol pascapersalinan · NHS');
-        source.href='https://www.nhs.uk/baby/support-and-services/your-6-week-postnatal-check/';
-        source.target='_blank';source.rel='noopener noreferrer';
     }
     function entry(kind,day=today(),locked=false){
         const labels=fields[kind],k='nf-'+kind+'-'+day;
