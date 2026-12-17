@@ -48,7 +48,7 @@ foreach ($catalog['ebooks'] as &$book) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="portal.css"><style>
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=21"><style>
 [hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
 :root{--rgb:<?=implode(" ",$rgb)?>;--brand:<?=preg_match('/^#[0-9a-f]{6}$/iD',$c['theme'])?$c['theme']:'#0D9488'?>}
@@ -417,8 +417,9 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                 <button onclick="switchTab('products')" data-tab="products" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition">
                     <i class="fa-solid fa-bag-shopping w-5 text-center"></i> Produk Rekomendasi
                 </button>
-<?php foreach(['records'=>'Riwayat Saya','favorites'=>'Favorit Saya','help'=>'Bantuan'] as $key=>$label): ?>
-<button class="nav-item" data-tab="<?=$key?>" onclick="switchTab('<?=$key?>')"><?=$label?></button>
+<button class="nav-item" onclick="showAgenda()"><i class="fa-solid fa-calendar-days"></i>Agenda saya</button>
+<?php foreach(['records' =>'Riwayat Saya','favorites'=>'Favorit Saya','help'=>'Bantuan'] as $key=>$label): ?>
+<button class="nav-item" data-tab="<?=$key?>" onclick="switchTab('<?=$key?>')"><i class="fa-solid fa-<?= ['records'=>'clock-rotate-left','favorites'=>'heart','help'=>'circle-question'][$key] ?>"></i><?=$label?></button>
 <?php endforeach; ?>                <button onclick="switchTab('profile')" data-tab="profile" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition">
                     <i class="fa-solid fa-user w-5 text-center"></i> Profil & Langganan
                 </button>
@@ -468,99 +469,42 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 
 
                 <section id="tab-home" class="dashboard-tab space-y-6">
-
-                    <div class="rounded-3xl bg-gradient-to-r from-tosca-600 via-tosca-500 to-softblue-600 p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-                        <div class="grid lg:grid-cols-12 gap-6 items-center relative z-10">
-                            <div class="lg:col-span-8">
-                                <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-semibold mb-3">
-<?=$name?>
-                                </span>
-                                <h1 class="font-display font-extrabold text-2xl sm:text-3xl">
-                                    Halo, <span id="welcome-user-name">Bunda</span>!
-                                </h1>
-                                <p class="text-tosca-50 text-sm sm:text-base mt-2 leading-relaxed">
-Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
-                                </p>
-                                <div class="mt-5 flex flex-wrap gap-3">
-                                    <button onclick="switchTab('tools')" class="px-4 py-2.5 rounded-xl bg-white text-tosca-700 font-bold text-xs sm:text-sm hover:bg-tosca-50 transition shadow-sm">
-                                        <i class="fa-solid fa-calculator mr-1.5"></i> Buka Tools Ibu & Anak
-                                    </button>
-                                    <button onclick="switchTab('ebooks')" class="px-4 py-2.5 rounded-xl bg-tosca-800/40 hover:bg-tosca-800/60 text-white border border-white/30 font-bold text-xs sm:text-sm transition">
-                                        <i class="fa-solid fa-gift mr-1.5"></i> Buka Perpustakaan
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="lg:col-span-4 hidden sm:block">
-                                <div class="rounded-2xl overflow-hidden border-2 border-white/40 shadow-xl aspect-[4/3]">
-                                    <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80" alt="Ibu dan Buah Hati" class="w-full h-full object-cover">
-                                </div>
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-heart-pulse absolute -right-6 -bottom-6 text-[160px] text-white/10 pointer-events-none"></i>
-                    </div>
-
-
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div onclick="switchTab('tools')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 hover:border-tosca-400 hover:shadow-md transition overflow-hidden group">
-                            <div class="h-24 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=400&q=80" alt="Kalkulator HPL" class="w-full h-full object-cover group-hover:scale-105 transition">
-                                <div class="absolute inset-0 bg-tosca-900/20"></div>
-                                <div class="absolute bottom-2 left-3 w-8 h-8 rounded-lg bg-tosca-600 text-white flex items-center justify-center text-sm shadow">
-                                    <i class="fa-solid fa-baby-carriage"></i>
-                                </div>
-                            </div>
-                            <div class="p-4">
-                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Tools Ibu & Anak</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">HPL, gizi, kontraksi & imunisasi</p>
-                            </div>
-                        </div>
-
-                        <div onclick="switchTab('articles')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 hover:border-softblue-400 hover:shadow-md transition overflow-hidden group">
-                            <div class="h-24 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1491013516836-7db643ee125a?auto=format&fit=crop&w=400&q=80" alt="Artikel Edukasi" class="w-full h-full object-cover group-hover:scale-105 transition">
-                                <div class="absolute inset-0 bg-softblue-900/20"></div>
-                                <div class="absolute bottom-2 left-3 w-8 h-8 rounded-lg bg-softblue-600 text-white flex items-center justify-center text-sm shadow">
-                                    <i class="fa-solid fa-book-medical"></i>
-                                </div>
-                            </div>
-                            <div class="p-4">
-                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Artikel Edukasi</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Panduan lengkap ibu & anak</p>
-                            </div>
-                        </div>
-
-                        <div onclick="switchTab('ebooks')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 hover:border-amber-400 hover:shadow-md transition overflow-hidden group">
-                            <div class="h-24 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=400&q=80" alt="E-Book Bidan" class="w-full h-full object-cover group-hover:scale-105 transition">
-                                <div class="absolute inset-0 bg-amber-900/20"></div>
-                                <div class="absolute bottom-2 left-3 w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm shadow">
-                                    <i class="fa-solid fa-file-pdf"></i>
-                                </div>
-                            </div>
-                            <div class="p-4">
-                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">E-Book Bidan</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Koleksi bacaan</p>
-                            </div>
-                        </div>
-
-                        <div onclick="switchTab('products')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 hover:border-emerald-400 hover:shadow-md transition overflow-hidden group">
-                            <div class="h-24 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=400&q=80" alt="Produk Rekomendasi" class="w-full h-full object-cover group-hover:scale-105 transition">
-                                <div class="absolute inset-0 bg-emerald-900/20"></div>
-                                <div class="absolute bottom-2 left-3 w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shadow">
-                                    <i class="fa-solid fa-bag-shopping"></i>
-                                </div>
-                            </div>
-                            <div class="p-4">
-                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Produk Rekomendasi</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Pilihan untuk ibu & anak</p>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div class="grid lg:grid-cols-3 gap-6">
-                        <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/80">
+<div class="sunrise">
+    <svg aria-hidden="true" viewBox="0 0 400 240" preserveAspectRatio="xMaxYMax slice">
+      <circle cx="276" cy="110" r="92" fill="#ffffff18"/>
+      <circle cx="276" cy="110" r="65" fill="#ffffff22"/>
+      <circle cx="276" cy="110" r="46" fill="#ffdf9a"/>
+      <path d="M165 82q12 -8 21 4q7 -15 23 -13M220 50q9 -5 14 2q4 -9 13 -8" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      <path fill="#b3e9de" d="M0 210Q80 65 220 145T400 96V240H0Z"/>
+      <path fill="#46c4b6" d="M0 195Q120 240 230 155T400 125V240H0Z"/>
+      <path fill="#137d91" d="M0 160Q100 112 240 190T400 162V240H0Z"/>
+      <path fill="#095e72" d="M0 225Q148 260 280 188T400 170V240H0Z"/>
+    </svg>
+    <div><button onclick="editProfile()" id="phase" title="Ubah fase"></button>
+    <h1>Halo, <span id="welcome-user-name"></span>!</h1>
+    <p id="focus-copy"></p><button id="focus-link"></button></div>
+</div>
+<div class="day-grid">
+    <section class="panel" id="planner" tabindex="-1">
+        <div class="day-row"><h2>Agenda saya</h2><button onclick="openTask()">+ Tambah</button></div>
+        <div class="day-row"><label class="pick-day"><span id="pretty-day"></span><input type="date" id="agenda-date" min="2000-01-01" max="2099-12-31" aria-label="Tanggal agenda"></label>
+        <button onclick="loadDay(new Date())">Hari ini</button></div>
+        <div id="week"></div>
+        <div id="day-status" role="status"></div><div id="tasks"></div>
+    </section>
+    <div class="day-side">
+        <div class="panel day-row"><div><h2>Progres agenda</h2><p id="day-count"></p></div><b id="ring"></b></div>
+        <div class="panel"><h2>Catatan tools terakhir</h2><p id="latest"></p>
+        <button onclick="switchTab('records')">Buka riwayat →</button></div>
+        <div class="panel"><h2>Bacaan saya</h2><p id="reading"></p><button onclick="switchTab('ebooks')">Buka perpustakaan →</button></div>
+    </div>
+</div>
+<div class="shortcuts">
+<?php foreach(['tools'=>['calculator','Tools Ibu & Anak'],'articles'=>['newspaper','Artikel Edukasi'],'ebooks'=>['book-open','E-Book'],'products'=>['bag-shopping','Produk']] as $key=>[$icon,$label]): ?>
+<button onclick="switchTab('<?=$key?>')"><i class="fa-solid fa-<?=$icon?>"></i><?=$label?></button>
+<?php endforeach; ?>
+</div>
+<div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/80">
                             <div class="flex items-center justify-between mb-4">
                                 <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Pilihan untuk Anda</h3>
                                 <button onclick="switchTab('articles')" class="text-xs font-bold text-tosca-600 hover:underline">Lihat Artikel Edukasi  →</button>
@@ -570,9 +514,7 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                             </div>
                         </div>
 
-<div class="panel"><h3 class="font-bold">Catatan terakhir</h3><p id="latest"></p><button class="cta" onclick="switchTab('profile')">Riwayat &amp; Langganan</button></div>                    </div>
-                </div>
-            </section>
+</section>
 
 
             <section id="tab-tools" class="dashboard-tab hidden space-y-6">
@@ -900,7 +842,7 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
         </div>
 
 
-        <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-30 grid grid-cols-6 items-center h-16 px-0.5 shadow-lg">
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-30 grid items-center h-16 day-nav px-0.5 shadow-lg">
             <button onclick="switchTab('home')" data-tab="home" class="mobile-nav-item flex flex-col items-center justify-center w-full h-full text-tosca-600 active:scale-95 transition">
                 <i class="fa-solid fa-house-medical text-sm"></i>
                 <span class="text-[10px] font-bold mt-1">Beranda</span>
@@ -909,26 +851,21 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
                 <i class="fa-solid fa-calculator text-sm"></i>
                 <span class="text-[10px] font-semibold mt-1">Tools</span>
             </button>
-            <button onclick="switchTab('articles')" data-tab="articles" class="mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-500 active:scale-95 transition">
-                <i class="fa-solid fa-newspaper text-sm"></i>
-                <span class="text-[10px] font-semibold mt-1">Artikel</span>
-            </button>
-            <button onclick="switchTab('ebooks')" data-tab="ebooks" class="mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-500 active:scale-95 transition">
-                <i class="fa-solid fa-book-open text-sm"></i>
-                <span class="text-[10px] font-semibold mt-1">E-Book</span>
-            </button>
-            <button onclick="switchTab('products')" data-tab="products" class="mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-500 active:scale-95 transition">
-                <i class="fa-solid fa-bag-shopping text-sm"></i>
-                <span class="text-[10px] font-semibold mt-1">Produk</span>
-            </button>
+<button class="add-day" onclick="openTask(true)">+<small>Tambah</small></button>
+<button class="agenda-nav" onclick="showAgenda()"><i class="fa-solid fa-calendar-days"></i>Agenda</button>
             <button onclick="switchTab('profile')" data-tab="profile" class="mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-500 active:scale-95 transition">
                 <i class="fa-solid fa-stethoscope text-sm"></i>
                 <span class="text-[10px] font-semibold mt-1">Profil</span>
             </button>
         </nav>
-    </div><dialog id="renew"><button onclick="this.closest('dialog').close()">Tutup</button></dialog><dialog id="personal"><form id="personalForm"><h2 class="font-bold text-lg">Sesuaikan beranda</h2>
-<label>Nama panggilan<input name="name" maxlength="80"></label><label>Pilih topik prioritas<select name="audience"><option value="">Semua</option><?php foreach(AUDIENCES as $v):?><option><?=$v?></option><?php endforeach;?></select></label>
-<p>Opsional. Pilihan ini disimpan di profil agar bacaan yang relevan muncul lebih dulu.</p><button class="cta">Simpan</button><button type="button" onclick="el('personal').close()">Nanti</button></form></dialog><?php endif;?>
+    </div><dialog id="task-dialog"><form id="task-form" class="space-y-4">
+<h2 class="font-bold text-lg">Tambah kegiatan</h2>
+<label>Tanggal<input type="date" required min="2000-01-01" max="2099-12-31" name="day"></label>
+<label>Kegiatan<input required maxlength="100" name="title" placeholder="Misalnya, siapkan pertanyaan untuk bidan"></label>
+<button class="cta">Simpan agenda</button><button type="button" onclick="el('task-dialog').close()">Batal</button>
+</form></dialog><dialog id="renew"><button onclick="this.closest('dialog').close()">Tutup</button></dialog><dialog id="personal"><form id="personalForm"><h2 class="font-bold text-lg">Apa fokusmu saat ini?</h2>
+<label>Nama panggilan<input name="name" maxlength="80"></label><label>Pilih fase atau peran<select name="audience"><option value="">Semua</option><?php foreach(AUDIENCES as $v):?><option><?=$v?></option><?php endforeach;?></select></label>
+<p>Opsional. Pilihan ini mengatur pintasan dan urutan bacaan. Kamu bisa mengubahnya kapan saja.</p><button class="cta">Simpan</button><button type="button" onclick="el('personal').close()">Nanti</button></form></dialog><?php endif;?>
 <dialog id="auth"><form id="entry" class="space-y-4">
 <h2 id="mode" class="font-bold text-xl"></h2><p id="hint"></p>
 <input name="login" required autocomplete="username" placeholder="Email atau nama pengguna">
@@ -942,4 +879,4 @@ Cek HPL, catat kontraksi, atau lanjutkan bacaan terakhir.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=2"></script><script defer src="portal.js?v=2"></script></body></html>
+<script defer src="tools.js?v=2"></script><script defer src="portal.js?v=21"></script></body></html>

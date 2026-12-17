@@ -21,6 +21,14 @@ assert not call('me',n=2)['history']['hpl']
 other=requests.Client(trust_env=False)
 call("login",dict(account,login='other'),session=other)
 assert not call('me',session=other)['history']['hpl']
+day=dict(day='2026-12-17')
+task=call('agenda',dict(day,op='add',title='private'))['items'][0]
+call('agenda',dict(day,op='remove',task=task['id']),session=other)
+assert not call('agenda',day,session=other)['items']
+assert call('agenda',day)['items']==[task]
+assert not call('agenda',dict(day,op='remove',task=task['id']))['items']
+call('agenda',dict(day='2026-02-30'),422)
+call('agenda',dict(day,op='add',title='  '),422)
 call('logout')
 call('save',dict(kind='gizi'),401)
 print('PASS closed registration, separate users, two databases, premium gate, logout')

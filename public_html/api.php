@@ -66,6 +66,29 @@ if(!activeMember($id)){
     check(in_array($a,['login','me'],true),'Akses belum aktif',403);
     done(['locked'=>true,'login'=>$m['login']]);
 }
+if ($a==='agenda') {
+    $day=$b['day']??'';
+    check(is_string($day) && preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D',$day,$parts)===1 &&
+        checkdate((int)$parts[2],(int)$parts[3],(int)$parts[1]),'Tanggal tidak valid');
+    $op=$b['op']??'list';
+    if ($op==='add') {
+        check(is_string($b['title']??null));
+        $title=trim($b['title']);
+        check(preg_match('/^.{1,100}$/uD',$title)===1,'Isi kegiatan hingga 100 karakter');
+        query('INSERT INTO member_agenda(member,day_date,title) VALUES(?,?,?)',[$id,$day,$title]);
+    } elseif ($op==='set'||$op==='remove') {
+        $task=$b['task']??null;
+        check(is_int($task)&&$task>0);
+        if ($op==='remove') {
+            query('DELETE FROM member_agenda WHERE member=? AND day_date=? AND id=?',[$id,$day,$task]);
+        } else {
+            check(is_bool($b['completed']??null));
+            query('UPDATE member_agenda SET completed=? WHERE member=? AND day_date=? AND id=?',
+                [(int)$b['completed'],$id,$day,$task]);
+        }
+    } else check($op==='list');
+    done(['items'=>query('SELECT id,title,completed FROM member_agenda WHERE member=? AND day_date=? ORDER BY id',[$id,$day])->fetchAll(PDO::FETCH_ASSOC)]);
+}
 $prefs=query('SELECT * FROM profiles WHERE member=?',[$id])->fetch()?:[];
 $profile['name']=$prefs['display_name']??'';
 $profile['audience']=$prefs['audience']??'';

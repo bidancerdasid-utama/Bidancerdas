@@ -54,7 +54,7 @@ function dashboard(){
         return;
     }
     if(!el('dashboard-view'))return location.reload();
-    const topics={'Program Hamil':/hamil|promil|subur/i,'Ibu Hamil':/hamil|persalinan/i,'Ibu dengan Bayi dan Balita':/bayi|balita|anak/i,'Pasangan Muda':/persiapan|pasangan|keluarga/i,'Bidan dan Tenaga Kesehatan':/persalinan|imunisasi/i};
+    const topics={'Nifas dan Menyusui':/nifas|menyusui|\basi\b/i,'Pasangan atau Pendamping':/pasangan|keluarga|persalinan/i,'Program Hamil':/hamil|promil|subur/i,'Ibu Hamil':/hamil|persalinan/i,'Ibu dengan Bayi dan Balita':/bayi|balita|anak/i,'Pasangan Muda':/persiapan|pasangan|keluarga/i,'Bidan dan Tenaga Kesehatan':/persalinan|imunisasi/i};
     const score=x=>!user.audience?0:x.audience===user.audience?2:!x.audience&&topics[user.audience]?.test(x.category+' '+(x.title||x.name))?1:0;
     for(const rows of Object.values(catalog))rows.sort((a,b)=>score(b)-score(a));
     el('landing-view').classList.add('hidden');
@@ -68,6 +68,7 @@ function dashboard(){
     historyView();
     switchTab('home');
     renderFavorites();
+    personalize();
     if(!user.name&&!user.audience)editProfile();
 }
 function editProfile(){
@@ -182,11 +183,15 @@ function historyView(){
     for(const [kind,rows] of Object.entries(user.history))for(const {time,data} of rows){
         const info=kind==='baca'?catalog.ebooks.find(x=>x.id===data.book)?.title+' '+data.percent+'%':
             kind==='kontraksi'?formatSecondsMMSS(data.seconds):data.summary;
-        records.push({time,text:new Date(time.replace(' ','T')+'Z').toLocaleString('id-ID')+' · '+kind+' · '+info});
+        records.push({kind,time,text:new Date(time.replace(' ','T')+'Z').toLocaleString('id-ID')+' · '+kind+' · '+info});
     }
     records.sort((a,b)=>b.time.localeCompare(a.time));
     el('records').replaceChildren(...records.map(x=>node('p',x.text)));
-    el('latest').textContent=records[0]?.text||'Hasil perhitungan akan tampil di sini.';
+    if(!records.length)el('records').textContent='Catatan dari tools dan bacaan akan muncul di sini.';
+    const last=user.history.baca[0]?.data;
+    const book=catalog.ebooks.find(x=>x.id===last?.book);
+    el('reading').textContent=book?book.title+' · '+last.percent+'%':'Pilih buku dan simpan progres bacamu.';
+    el('latest').textContent=records.find(x=>x.kind!=='baca')?.text||'Hasil perhitungan akan tampil di sini.';
     const logs=user.history.kontraksi.map(x=>x.data).sort((a,b)=>b.start-a.start);
     el('contraction-count-badge').textContent=logs.length+' catatan';
     el('contraction-history-list').replaceChildren(...logs.map(x=>node('p',new Date(x.start).toLocaleString('id-ID')+' · '+formatSecondsMMSS(x.seconds))));
@@ -221,3 +226,112 @@ api('me').then(result=>{user=result;dashboard()}).catch(e=>{
     if(el('dashboard-view'))location.reload();else report(e)
 });
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+
+function personalize(){
+    const options={
+        'Program Hamil':['Siapkan pertanyaan dan catat jadwal konsultasi promil.','Bacaan promil','articles'],
+        'Ibu Hamil':['Hitung perkiraan lahir atau siapkan jadwal kontrol berikutnya.','Buka tools kehamilan','tools'],
+        'Pasangan Muda':['Susun rencana persiapan kehamilan bersama pasangan.','Tambah rencana'],
+        'Nifas dan Menyusui':['Atur kunjungan nifas dan temukan bacaan seputar menyusui.','Bacaan untuk ibu','articles'],
+        'Ibu dengan Bayi dan Balita':['Lihat jadwal imunisasi dan catat kunjungan si kecil.','Buka tools anak','tools'],
+        'Pasangan atau Pendamping':['Catat hal yang bisa kamu bantu saat kunjungan berikutnya.','Tambah kegiatan'],
+        'Bidan dan Tenaga Kesehatan':['Pilih bahan edukasi untuk sesi pendampingan berikutnya.','Buka perpustakaan','ebooks']
+    };
+    const [copy,label,tab]=options[user.audience]||['Susun agenda dan pilih bacaan untuk hari ini.','Tambah kegiatan'];
+    el('sidebar-avatar').textContent=Array.from(el('welcome-user-name').textContent.trim())[0]?.toUpperCase()||'B';
+    el('phase').textContent=(user.audience||'Pilih fase')+' · Ubah';
+    el('focus-copy').textContent=copy;
+    el('focus-link').textContent=label;
+    el('focus-link').onclick=()=>{
+        if(!tab)return openTask(true);
+        switchTab(tab);
+        if(tab==='tools'){
+            const field=el(user.audience==='Ibu Hamil'?'hpht-input':'baby-dob');
+            if(field?.offsetWidth)field.scrollIntoView({block:'center'});
+        }
+    };
+    loadDay(new Date());
+    el('agenda-date').onchange=e=>loadDay(e.target.value?new Date(e.target.value+'T12:00:00'):new Date());
+    el('task-form').onsubmit=async e=>{
+        e.preventDefault();
+        const form=e.target;
+        const data=Object.fromEntries(new FormData(form));
+        const submit=form.querySelector('.cta');
+        submit.disabled=true;
+        try{
+            await api('agenda',{op:'add',...data});
+            el('task-dialog').close();
+            showAgenda(new Date(data.day+'T12:00:00'));
+        }catch(err){report(err)}finally{submit.disabled=false}
+    };
+}
+function dateKey(date){
+    return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function showAgenda(date=new Date()){
+    switchTab('home');
+    loadDay(date);
+    el('planner').focus({preventScroll:true});
+    el('planner').scrollIntoView({behavior:'instant'});
+}
+function openTask(today=false){
+    const form=el('task-form');
+    form.reset();
+    form.elements.day.value=today?dateKey(new Date()):el('agenda-date').value;
+    el('task-dialog').showModal();
+    form.elements.title.focus();
+}
+let dayRequest=0;
+async function loadDay(date){
+    const day=dateKey(date);
+    if(!/^20\d\d-/.test(day))return loadDay(new Date());
+    const ticket=++dayRequest;
+    el('agenda-date').value=day;
+    el('pretty-day').textContent=date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+    el('week').replaceChildren();
+    for(let i=0;i<7;i++){
+        const d=new Date(date);
+        d.setDate(date.getDate()-(date.getDay()+6)%7+i);
+        const button=node('button',d.toLocaleDateString('id-ID',{weekday:'short'}));
+        button.append(node('strong',d.getDate()));
+        button.setAttribute('aria-pressed',dateKey(d)===day);
+        button.onclick=()=>loadDay(d);
+        el('week').append(button);
+    }
+    el('tasks').replaceChildren();
+    el('day-status').textContent='Memuat agenda…';
+    drawProgress([]);
+    try{
+        const {items}=await api('agenda',{day});
+        if(ticket!==dayRequest)return;
+        drawProgress(items);
+        el('day-status').textContent=items.length?'':'Belum ada kegiatan. Pilih Tambah untuk mulai.';
+        for(const item of items){
+            const row=node('div','','day-row task-row');
+            const label=node('label','');
+            const input=node('input','');
+            input.type='checkbox';
+            input.checked=!!Number(item.completed);
+            label.append(input,node('span',item.title));
+            const remove=node('button','Hapus');
+            remove.setAttribute('aria-label','Hapus '+item.title);
+            async function update(op){
+                input.disabled=remove.disabled=true;
+                try{await api('agenda',{op,task:Number(item.id),day,completed:input.checked})}
+                catch(err){report(err)}
+                if(el('agenda-date').value===day)loadDay(date);
+            }
+            input.onchange=()=>update('set');
+            remove.onclick=()=>{if(confirm('Hapus kegiatan ini?'))update('remove')};
+            row.append(label,remove);
+            el('tasks').append(row);
+        }
+    }catch(err){if(ticket===dayRequest)el('day-status').textContent=err.message}
+}
+function drawProgress(items){
+    const count=items.filter(x=>Number(x.completed)).length;
+    const percent=items.length?Math.round(count/items.length*100):0;
+    el('ring').textContent=percent+'%';
+    el('ring').style.setProperty('--fill',percent+'%');
+    el('day-count').textContent=items.length?count+' dari '+items.length+' selesai':'Belum ada kegiatan';
+}
