@@ -112,6 +112,8 @@ function validateEntry(string $key,array $v):void {
         foreach($sym as $n)check(is_int($n)&&$n>=0&&$n<6);
     }
 }
+$children=$a==='children';
+if($children)require __DIR__.'/children.php';
 if($nifas)require __DIR__.'/nifas.php';
 $op=$b['op']??'list';
 if($op==='list'){
@@ -119,7 +121,8 @@ if($op==='list'){
     $filter=match($a){
         'pregnancy'=>"LIKE 'pg-%'",
         'nifas'=>"LIKE 'nf-%'",
-        default=>"NOT LIKE 'pg-%' AND entry_key NOT LIKE 'nf-%'"
+        'children'=>"LIKE 'kd-%'",
+        default=>"NOT LIKE 'kd-%' AND entry_key NOT LIKE 'pg-%' AND entry_key NOT LIKE 'nf-%'"
     };
     foreach(query("SELECT entry_key,payload,revision FROM member_promil WHERE member=? AND entry_key $filter",[$id]) as $row){
         $items[$row['entry_key']]=['value'=>json_decode($row['payload'],true),'rev'=>$row['revision']];
@@ -135,7 +138,15 @@ if($op==='list'){
         $_SESSION['timerScope']??=bin2hex(random_bytes(16));
         done(['items'=>(object)$items,'visits'=>$visits,'timerScope'=>$_SESSION['timerScope']]);
     }
+    if($children)done(['items'=>(object)$items,'selected'=>$_SESSION['selectedChild'][$id]??'']);
     done(['items'=>(object)$items,'balance'=>$balance,'planRev'=>$planRev]);
+}
+if($children&&$op==='focus'){
+    $selected=$b['child']??null;
+    check(is_string($selected)&&preg_match('/^[0-9a-f]{16}$/D',$selected));
+    check((bool)query('SELECT 1 FROM member_promil WHERE member=? AND entry_key=?',[$id,'kd-'.$selected.'-profile'])->fetchColumn());
+    $_SESSION['selectedChild'][$id]=$selected;
+    done();
 }
 $key=$b['key']??null;
 $rev=$b['rev']??null;
@@ -149,16 +160,30 @@ if($pregnancy&&$op==='balance'){
     foreach(['target','saved'] as $field)$plan[$field]=$b['value'][$field]??null;
     $b['value']=$plan;
     $op='save';
-}else check(str_starts_with($key,'pg-')===$pregnancy&&str_starts_with($key,'nf-')===$nifas);
+}else check(str_starts_with($key,'kd-')===$children&&str_starts_with($key,'pg-')===$pregnancy&&str_starts_with($key,'nf-')===$nifas);
 $birth=$nifas&&$key==='nf-birth';
 if($birth)check($op==='save'&&($b['confirmed']??null)===true,'Konfirmasi tanggal persalinan terlebih dahulu.');
 $conflict='Catatan berubah di perangkat lain. Muat ulang halaman.';
 if($op==='delete'){
+    if($children)checkChild($key,[],true,$id);
     check($rev!==''&&query('DELETE FROM member_promil WHERE member=? AND entry_key=? AND revision=?',[$id,$key,$rev])->rowCount()===1,$conflict,409);
     done();
 }
 check($op==='save'&&is_array($b['value']??null));
-if($nifas)checkNifas($key,$b['value']);
+if($children){
+    db()->beginTransaction();
+    checkChild($key,$b['value'],false,$id);
+    if(isset($b['stopTimer'])){
+        check(preg_match('/^kd-[a-f0-9]{16}-sleep-[a-f0-9]{12}$/D',$key)&&$rev===''&&is_string($b['stopTimer']));
+        $timer=substr($key,0,20).'timer';
+        $row=query('SELECT payload,revision FROM member_promil WHERE member=? AND entry_key=? FOR UPDATE',[$id,$timer])->fetch();
+        check($row&&$row['revision']===$b['stopTimer'],$conflict,409);
+        $start=json_decode($row['payload'],true);
+        check($start['start']===$b['value']['start']&&$start['day']===$b['value']['day']);
+        query('DELETE FROM member_promil WHERE member=? AND entry_key=?',[$id,$timer]);
+    }
+}
+elseif($nifas)checkNifas($key,$b['value']);
 else validateEntry($key,$b['value']);
 $json=json_encode($b['value'],JSON_THROW_ON_ERROR);
 $next=bin2hex(random_bytes(16));
@@ -176,5 +201,9 @@ if($rev===''){
 if($birth){
     query("INSERT INTO profiles(member,audience) VALUES(?,'Nifas dan Menyusui') ON DUPLICATE KEY UPDATE audience='Nifas dan Menyusui'",[$id]);
     db()->commit();
+}
+if($children){
+    db()->commit();
+    if(str_ends_with($key,'-profile'))$_SESSION['selectedChild'][$id]=substr($key,3,16);
 }
 done(['rev'=>$next]);

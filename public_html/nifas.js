@@ -151,6 +151,7 @@ const nifas=(()=>{
         const age=day?Math.round((Date.parse(today())-Date.parse(day))/86400000):null;
         const c=card(root,day?'Perjalanan Ibu':'Mulai dari tanggal persalinan','nf-soft');
         if(day&&age>=0){
+            button(c,'Buat profil anak dari tanggal ini',()=>kids.open('new',day));
             line(c,'Persalinan',long(day));line(c,'Hari nifas','Hari ke-'+(age+1));
             line(c,'Usia bayi',age+' hari');
             const progress=add(c,'progress');progress.max=42;progress.value=Math.min(age+1,42);

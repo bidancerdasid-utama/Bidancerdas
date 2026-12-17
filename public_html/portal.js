@@ -83,7 +83,7 @@ function editProfile(phase=user.audience){
     const select=form.elements.audience;
     const options=node('div','','phase-picker');
     form.querySelector('.phase-picker')?.remove();select.parentElement.before(options);
-    for(const title of ['Program Hamil','Ibu Hamil','Nifas dan Menyusui','Ibu dengan Bayi','Ibu dengan Balita']){
+    for(const title of ['Program Hamil','Ibu Hamil','Nifas dan Menyusui','Ibu dengan Bayi','Ibu dengan Balita','Jelajahi Aplikasi']){
         homeButton(options,title,()=>{select.value=title;select.onchange()});
     }
     select.onchange=()=>[...options.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===select.value)));
@@ -334,18 +334,18 @@ function phaseNavigation(){
 
     const grid=el('home-grid');grid.replaceChildren();
     const menu=el('member-menu');menu.replaceChildren();
-    const shortcuts=['promil','pregnancy','nifas','tools','articles','ebooks','agenda','products','features'];
-    const labels=['Promil','Kehamilan','Nifas & ASI','Alat Ibu','Artikel','E-Book','Agenda','Produk','Semua Fitur'];
+    const shortcuts=['promil','pregnancy','nifas','children','play','tools','articles','ebooks','features'];
+    const labels=['Promil','Kehamilan','Nifas & ASI','Si Kecil','Stimulasi','Alat Ibu','Artikel','E-Book','Semua Fitur'];
     const source=tab=>document.querySelector('#desktop-nav '+(tab==='agenda'?'[onclick="showAgenda()"]':'[data-tab="'+tab+'"]'));
     for(const [i,tab] of shortcuts.entries()){
         const link=source(tab);
         if(tab!=='features'&&(!link||link.hidden||link.classList.contains('hidden')))continue;
         const b=homeButton(grid,labels[i],()=>link?link.click():switchTab('features'));
         b.dataset.tab=tab;
-        b.prepend(node('span','','home-icon icon-'+i));
+        b.prepend(node('span','','home-icon icon-'+[0,1,2,'baby','play',3,4,5,8][i]));
     }
     for(const [title,tabs] of [
-        ['Perjalanan Ibu',['promil','pregnancy','nifas']],['Edukasi',['tools','articles','ebooks']],
+        ['Perjalanan Ibu',['promil','pregnancy','nifas']],['Si Kecil',['children','play']],['Edukasi',['tools','articles','ebooks']],
         ['Rekomendasi',['products']],['Aktivitas Saya',['agenda','records','favorites']],['Akun',['profile','help']]
     ]){
         const section=node('section','');section.append(node('h3',title));
@@ -391,6 +391,9 @@ function quickNote(){
     }else if(user.audience==='Nifas dan Menyusui'&&el('tab-nifas')){
         for(const [i,label] of [[2,'Mulai menyusui'],[3,'Catat ASI perah'],[1,'Catat pemulihan'],[5,'Isi jurnal'],[4,'Jadwal kontrol']])
             add(label,()=>nifas.open(i,true));
+    }
+    if(user.audience.startsWith('Ibu dengan')){
+        for(const [k,t] of [['growth','Pertumbuhan'],['meal','MPASI'],['sleep','Tidur'],['journal','Jurnal anak']])add(t,()=>kids.open(k));
     }
     add('Tambah kegiatan',()=>openTask(true));
     dialog.showModal();
@@ -439,6 +442,13 @@ function personalize(){
         }
     };
     phaseCards();phaseNavigation();
+    if(user.audience.startsWith('Ibu dengan')){
+        journey('Ruang Si Kecil','Temani tumbuhnya','Tambah profil atau langsung pilih permainan.');
+        el('focus-link').textContent='Buka Ruang Si Kecil';
+        el('focus-link').onclick=()=>kids.open();
+        dailyActions([['Stimulasi hari ini',()=>kids.open('play')],['Catat pertumbuhan',()=>kids.open('growth')]]);
+        document.dispatchEvent(new Event('child-home'));
+    }
     if(user.audience==='Nifas dan Menyusui'&&el('tab-nifas')){
         el('focus-copy').textContent='Catat pemulihan, sesi menyusui dan jadwal kontrol Ibu.';
         el('focus-link').textContent='Buka Ruang Nifas';
@@ -573,7 +583,7 @@ function portalSymbol(name){
         'shoe-prints':'M5 5c-2 2-2 6 0 8h4V7Q8 2 5 5Zm0 11h4v3H5Zm10-5h4q4-8-1-9-4 0-3 9Zm0 3h4v3h-4Z',
         'suitcase-medical':'M3 7h18v14H3ZM9 7V3h6v4m-3 4v6m-3-3h6'
     };
-    const alias={'calendar-days':'agenda',heart:'favorites','book-open':'ebooks'};
+    const alias={children:'nifas',play:'favorites','calendar-days':'agenda',heart:'favorites','book-open':'ebooks'};
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
     svg.setAttribute('class','portal-symbol');

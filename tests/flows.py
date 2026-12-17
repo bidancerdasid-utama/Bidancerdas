@@ -21,6 +21,20 @@ assert not call('me',n=2)['history']['hpl']
 other=requests.Client(trust_env=False)
 call("login",dict(account,login='other'),session=other)
 assert not call('me',session=other)['history']['hpl']
+prefix='kd-'+'a'*16+'-'
+newchild=dict(op='save',key=prefix+'profile',rev='',value=dict(name='Aira',day='2024-02-29',sex='',weeks='',weight='',height='',head='',note=''))
+call('children',dict(newchild,value=dict(newchild['value'],day='2025-02-29')),422)
+childrev=call('children',newchild)['rev']
+call('children',newchild,409)
+assert not call('children',session=other)['items']
+assert newchild['key'] not in call('promil')['items']
+call('promil',dict(newchild,rev=childrev,op='delete'),422)
+call('children',dict(newchild,rev=childrev,op='delete'),422)
+entry=dict(op='save',key=prefix+'journal-'+'b'*12,rev='',value=dict(day='2024-02-29',title='test',note=''))
+call('children',entry,404,session=other)
+call('children',dict(entry,value=dict(entry['value'],day='2024-01-01')),422)
+call('children',entry)
+print('PASS child validation, revision guards, account and module isolation')
 call('nifas',dict(op='save',key='nf-birth',value=dict(day='2024-01-01'),rev=''),422)
 milk=dict(op='save',key='nf-milk-'+'a'*24,rev='',value=dict(start=1700000000000,ml=100,place='Kulkas',used=[]))
 rev=call('nifas',milk)['rev']
