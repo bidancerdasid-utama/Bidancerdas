@@ -94,7 +94,50 @@ with sync_playwright() as w:
     p.set_viewport_size({'width':390,'height':844})
     p.screenshot(path=os.environ['SHOP']+'/pm-mobile.png')
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    press('Jurnal')
+    def instant(start,now,n):
+        return p.evaluate('a=>pmCycle([a[0]],a[1],false,a[2])',[start,now,n])
+    assert instant('2026-09-01','2026-12-17',28)['day']==108
+    assert 'ov' not in instant('2026-09-01','2026-12-17',28)
+    assert 'ov' not in instant('2026-12-01','2026-12-17',25)
+    assert instant('2026-11-29','2026-12-17',28)['first']=='2026-12-07'
+    assert instant('2026-11-29','2026-12-17',28)['ov']=='2026-12-12'
+    assert instant('2026-12-25','2026-12-28',28)['next']=='2027-01-22'
+    p.click('.pm-legend .subur')
+    p.fill('#pm-form [name=bleed]','1')
+    p.select_option('#pm-form [name=pattern]','yes')
+    p.click('#pm-form .pm-primary')
+    assert 'panjang siklus' in p.inner_text('#pm-warning')
+    p.fill('#pm-form [name=lengthDays]','28')
+    p.select_option('#pm-form [name=pattern]','no')
+    p.click('#pm-form .pm-primary')
+    assert not p.locator('#pm-result').count()
+    p.select_option('#pm-form [name=pattern]','yes')
+    p.click('#pm-form .pm-primary')
+    p.wait_for_selector('.pm-estimates')
+    assert p.locator('.pm-dial .pm-tick-day').count()==28
+    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    p.screenshot(path=os.environ['SHOP']+'/instant.png')
+    p.click('.pm-legend .ov')
+    assert p.locator('.pm-days .ov[aria-pressed=true]').count()==1
+    p.click('.pm-legend .next')
+    assert p.locator('.pm-days .next[aria-pressed=true]').count()==1
+    p.click('.pm-legend .current')
+    assert p.locator('.pm-days [aria-current=date][aria-pressed=true]').count()==1
+    p.click('.pm-legend .haid')
+    assert p.evaluate("document.activeElement.id")=='pm-periods'
+    p.locator('.pm-tick-day').nth(12).click()
+    assert p.locator('.pm-days [aria-pressed=true]').count()==1
+    press('Tutup simulasi')
+    assert not p.locator('#pm-result').count()
+    p.check('.pm-tick input')
+    p.get_by_text('Prediksi disembunyikan',exact=True).wait_for()
+    p.click('.pm-legend .subur')
+    assert not p.locator('#pm-modal[open]').count()
+    p.uncheck('.pm-tick input')
+    p.wait_for_selector('#pm-reason .pm-primary')
+    p.click('.pm-legend .dot')
+    p.wait_for_selector('#pm-content input[type=date]')
+
     press('Isi jurnal')
     p.fill('#pm-form [name=temp]','36.51')
     p.fill('#pm-form textarea','<b>private</b>')
@@ -128,6 +171,22 @@ with sync_playwright() as w:
     p.fill('.pm-month input','2024-02')
     p.wait_for_selector('.pm-days button:nth-of-type(29)')
     assert p.locator('.pm-days button').count()==29
+    p.evaluate('''async ()=>{
+        const data=await api('promil');
+        const keys=Object.keys(data.items).filter(k=>k.startsWith('period-'));
+        if(keys.length!==1)throw Error('simulation persisted');
+        for(const n of [28,56,84]){
+            const d=new Date();d.setDate(d.getDate()-n);
+            await api('promil',{op:'save',key:'period-'+dateKey(d),rev:'',value:{end:''}});
+        }
+    }''')
+    p.reload(wait_until='networkidle')
+    p.click('#focus-link')
+    p.wait_for_selector('#pm-result')
+    assert 'Estimasi dari riwayat' in p.inner_text('#pm-result')
+    assert p.locator('.pm-dial .pm-tick-day').count()==28
+    p.screenshot(path=os.environ['SHOP']+'/auto.png')
+    print('PASS instant calculator, interactive legend, history fallback, cycle dial')
     print('PASS Promil cycles, diary, checklist, budgeting and mobile navigation')
     assert not errors,errors
     import subprocess

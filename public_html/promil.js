@@ -1,17 +1,17 @@
 'use strict';
 // Dates represent local calendar days. UTC arithmetic avoids daylight-saving shifts.
-function pmCycle(starts,today,irregular){
+function pmCycle(starts,today,irregular,manual=null){
     const stamp=s=>Date.parse(s+'T00:00:00Z')/86400000;
     const plus=(s,n)=>new Date((stamp(s)+n)*86400000).toISOString().slice(0,10);
     const recent=starts.filter(s=>s<=today).sort().slice(-7);
     const last=recent.at(-1);
     const lengths=recent.slice(1).map((s,i)=>stamp(s)-stamp(recent[i]));
-    const mean=lengths.length?Math.round(lengths.reduce((a,b)=>a+b)/lengths.length):null;
+    const mean=lengths.length?Math.round(lengths.reduce((a,b)=>a+b)/lengths.length):manual;
     const result={day:last?stamp(today)-stamp(last)+1:null,mean};
     if(irregular||lengths.some(n=>n<26||n>32))
-        return {...result,reason:'Mode catatan. Estimasi disembunyikan untuk siklus tidak teratur atau di luar rentang fitur.'};
-    if(lengths.length<3)return {...result,reason:'Catat empat tanggal mulai haid untuk melihat estimasi dari tiga siklus lengkap.'};
-    if(result.day>mean)return {...result,reason:'Perkiraan siklus sudah berlalu. Tambahkan tanggal haid baru jika sudah terjadi.'};
+        return {...result,blocked:true,reason:'Mode catatan. Estimasi disembunyikan untuk siklus tidak teratur atau di luar rentang fitur.'};
+    if(lengths.length<3&&(!last||!Number.isInteger(manual)||manual<26||manual>32))return {...result,reason:'Hitung sekarang jika panjang siklus diketahui. Estimasi otomatis tersedia setelah empat tanggal mulai haid.'};
+    if(result.day>mean)return {...result,reason:'Siklus perkiraan sudah lewat. Gunakan tanggal mulai haid terbaru jika sudah terjadi.'};
     // Cycle day 1 is the start date. Calendar assumption: ovulation on cycle day length minus 14.
     return {...result,next:plus(last,mean),ov:plus(last,mean-15),first:plus(last,mean-20)};
 }
@@ -88,10 +88,11 @@ const promil=(()=>{
         root().inert=true;
         try{
             const r=await api('promil',{op:value===null?'delete':'save',key,rev,value});
+            if(key==='irregular'||key.startsWith('period-')){preview=null;highlight=''}
             if(value===null)delete items[key];
             else items[key]={value,rev:r.rev};
             if(dialog.open)dialog.close();
-            el('pm-status').textContent=value===null?'Catatan dihapus.':'Tersimpan.';
+            el('pm-status').textContent=value===null?'Catatan dihapus.':preview?'Catatan tersimpan. Simulasi tetap sementara.':'Tersimpan.';
             summary();render();
         }catch(err){
             el('pm-status').textContent=err.message;
@@ -164,8 +165,127 @@ const promil=(()=>{
         form.elements.start.readOnly=!!start;
         form.elements.end.value=val('period-'+start)?.end||'';
     }
+    // Quick estimates stay in memory and never create period records.
+    let preview=null,highlight='';
+    function focusAt(target){
+        target.tabIndex=-1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'center',behavior:'instant'});
+    }
+    function jumpTo(day,key){
+        selected=day;month=day.slice(0,7);highlight=key;
+        render();
+        focusAt(el('pm-result'));
+    }
+    function calculate(){
+        const latest=entries('period-')[0];
+        const start=preview?.start||latest?.slice(7)||'';
+        const end=latest&&val(latest).end;
+        const form=modal('Hitung masa subur',
+            '<p>Hitungan sementara. Riwayat haid tidak berubah.</p>'+
+            dateInput('start','Hari pertama haid terakhir')+
+            '<div class="pm-pair"><label>Lama haid (hari)<input name="bleed" type="number" min="1" max="32" required></label>'+
+            '<label>Panjang siklus (hari)<input name="lengthDays" type="number" min="1" placeholder="Jika tahu"></label></div>'+
+            '<p>Hitung dari hari pertama haid sampai sehari sebelum haid berikutnya. Kosongkan jika belum tahu.</p>'+
+            '<label>Pola siklus<select name="pattern" required><option value="">Pilih kondisi</option><option value="yes">Teratur</option><option value="no">Tidak teratur</option><option value="unknown">Belum tahu</option></select></label>'+
+            '<p id="pm-warning" role="alert"></p>',data=>{
+                const warn=msg=>{el('pm-warning').textContent=msg};
+                const n=Number(data.lengthDays),bleed=Number(data.bleed);
+                if(data.pattern!=='yes'||!n){
+                    preview=null;el('pm-status').textContent='';render();
+                    return warn('Estimasi perlu siklus teratur dan panjang siklus yang diketahui. Gunakan jurnal untuk mencatat perubahan.');
+                }
+                if(!Number.isInteger(n)||n<26||n>32)return warn('Kalkulator ini hanya menampilkan estimasi untuk siklus 26 sampai 32 hari.');
+                const current=cycle();
+                if(current.blocked||current.ov)return warn('Gunakan ringkasan dari riwayat atau periksa pengaturan siklus.');
+                if(latest&&data.start<latest.slice(7))return warn('Ada catatan haid yang lebih baru. Gunakan tanggal terakhir.');
+                const result=pmCycle([data.start],today(),false,n);
+                if(!result.ov)return warn(result.reason);
+                if(bleed>result.day)return warn('Isi jumlah hari haid yang sudah berlangsung hingga hari ini.');
+                if(bleed>=n-19)return warn('Durasi haid bertumpuk dengan rentang perkiraan. Periksa kembali data atau konsultasikan dengan tenaga kesehatan.');
+                preview={...result,start:data.start,bleed};
+                el('pm-status').textContent='Simulasi ini tidak disimpan ke riwayat.';
+                el('pm-modal').close();
+                jumpTo(result.first,'subur');
+            });
+        form.querySelector('.pm-primary').textContent='Hitung masa subur';
+        form.elements.start.value=start;
+        form.elements.bleed.value=preview?.bleed||(end?Math.round((date(end)-date(start))/86400000)+1:'');
+        form.elements.lengthDays.value=preview?.mean||'';
+        if(preview)form.elements.pattern.value='yes';
+        form.elements.start.onchange=()=>{form.elements.bleed.value=''};
+    }
+    function showMarker(key,c){
+        if(key==='haid')return focusAt(el('pm-periods'));
+        if(key==='dot')return goPromil(1);
+        if(key==='current'){
+            selected=today();month=selected.slice(0,7);highlight='';render();
+            return focusAt(root().querySelector('[aria-current=date]'));
+        }
+        if(!c.ov){
+            if(c.blocked)return focusAt(el('pm-reason'));
+            return calculate();
+        }
+        jumpTo(({subur:c.first,ov:c.ov,next:c.next})[key],key);
+    }
+    function forecast(c){
+        const panel=box(root(),'pm-card pm-result');
+        panel.id='pm-result';
+        const head=box(panel,'pm-row');
+        head.append(node('h3',preview?'Estimasi sementara':'Estimasi dari riwayat'));
+        if(preview){
+            button(head,'Ubah hitungan',calculate);
+            button(head,'Tutup simulasi',()=>{preview=null;highlight='';el('pm-status').textContent='';selected=today();month=selected.slice(0,7);render()});
+        }
+        const tiles=box(panel,'pm-estimates');
+        for(const [kind,label,info] of [
+            ['subur','Perkiraan masa subur',long(c.first)+' sampai '+long(c.ov)],
+            ['ov','Est. ovulasi',long(c.ov)],
+            ['next','Est. haid berikutnya',long(c.next)]
+        ]){
+            const tile=button(tiles,label,()=>showMarker(kind,c),kind);
+            tile.append(node('strong',info));tile.setAttribute('aria-pressed',highlight===kind);
+        }
+        panel.append(node('p',(c.ov<today()?'Rentang subur perkiraan sudah lewat. ':'')+
+            'Estimasi tidak memastikan ovulasi. Jangan gunakan untuk kontrasepsi.'));
+    }
+    function ring(side,c){
+        const latest=entries('period-')[0];
+        const bleed=preview?.bleed||(latest&&val(latest).end?Math.round((date(val(latest).end)-date(latest.slice(7)))/86400000)+1:1);
+        const dial=box(side,'pm-dial');
+        const day=button(dial,'Hari siklus',()=>showMarker('current',c),'pm-center');
+        day.append(node('strong',c.day));day.ariaLabel='Hari siklus '+c.day+', lihat hari ini';
+        for(let i=1;i<=c.mean;i++){
+            const kind=i<=bleed?'haid':i===c.mean-14?'ov':i>=c.mean-19&&i<c.mean-14?'subur':'';
+            const start=preview?.start||latest.slice(7);
+            const d=date(start);d.setDate(d.getDate()+i-1);
+            const tick=button(dial,'',()=>{
+                selected=dateKey(d);month=selected.slice(0,7);render();
+                focusAt(root().querySelector('.pm-days [aria-pressed=true]'));
+            },'pm-tick-day '+kind);
+            tick.ariaLabel='Hari ke-'+i+', '+long(dateKey(d));
+            tick.style.setProperty('--angle',(i-1)*360/c.mean+'deg');
+            if(i===c.day)tick.classList.add('pm-now');
+            dial.append(tick);
+        }
+        const nav=box(side,'pm-legend');
+        for(const [kind,label] of [['subur','Masa subur'],['ov','Ovulasi'],['next','Haid berikutnya']])
+            button(nav,label,()=>showMarker(kind,c),kind);
+        line(side,preview?'Panjang siklus input':'Rata-rata siklus',c.mean+' hari');
+        if(preview)line(side,'Lama haid',bleed+' hari');
+    }
     function calendar(){
-        const c=cycle();
+        const actual=cycle();
+        if(actual.blocked||actual.ov||preview?.next<=today())preview=null;
+        const c=preview||actual;
+        if(c.ov)forecast(c);
+        else{
+            const intro=box(root(),'pm-card pm-intro');
+            intro.id='pm-reason';
+            intro.append(node('h3',c.blocked?'Prediksi disembunyikan':'Kapan perkiraan masa suburku?'),node('p',c.reason));
+            if(!c.blocked)button(intro,'Hitung masa subur',calculate,'pm-primary');
+            else intro.classList.add('pm-note');
+        }
         const periods=entries('period-');
         const grid=box(root(),'pm-grid');
         const card=box(grid);
@@ -194,7 +314,8 @@ const promil=(()=>{
         for(let i=1;i<=31;i++){
             const d=month+'-'+String(i).padStart(2,'0');
             if(dateKey(date(d))!==d)break;
-            const kind=periods.some(k=>k.slice(7)<=d&&d<=(val(k).end||k.slice(7)))?'haid':
+            const simulated=preview&&d>=preview.start&&Math.round((date(d)-date(preview.start))/86400000)<preview.bleed;
+            const kind=simulated||periods.some(k=>k.slice(7)!==preview?.start&&k.slice(7)<=d&&d<=(val(k).end||k.slice(7)))?'haid':
                 d===c.next?'next':d===c.ov?'ov':d>=c.first&&d<c.ov?'subur':'';
             const cell=button(days,i,()=>{selected=d;render()},kind);
             cell.setAttribute('aria-pressed',selected===d);
@@ -203,7 +324,7 @@ const promil=(()=>{
             cell.ariaLabel=long(d)+' '+({haid:'haid',next:'estimasi haid',ov:'estimasi ovulasi',subur:'estimasi subur'}[kind]||'')+(val('log-'+d)?' jurnal':'');
         }
         const legend=box(card,'pm-legend');
-        for(const [key,label] of Object.entries({haid:'Haid',subur:'Est. subur',ov:'Est. ovulasi',next:'Est. haid',current:'Hari ini',dot:'Jurnal'}))legend.append(node('span',label,key));
+        for(const [key,label] of Object.entries({haid:'Haid',subur:'Est. subur',ov:'Est. ovulasi',next:'Est. haid',current:'Hari ini',dot:'Jurnal'}))button(legend,label,()=>showMarker(key,c),key);
         const actions=box(card,'pm-row');
         actions.append(node('strong',long(selected)));
         button(actions,'Hari ini',()=>{selected=today();month=selected.slice(0,7);render()});
@@ -213,21 +334,21 @@ const promil=(()=>{
             button(card,'Isi jurnal',()=>logDay(selected));
         }else card.append(node('p','Pilih hari ini atau tanggal sebelumnya untuk mencatat.'));
         const side=box(grid,'pm-card','Ringkasan siklus');
-        line(side,'Hari siklus',c.day||'Belum ada');
-        line(side,'Rata-rata',c.mean?c.mean+' hari':'Belum ada');
-        if(c.ov){
-            line(side,'Perkiraan subur',fmt(c.first)+' sampai '+fmt(c.ov));
-            line(side,'Est. ovulasi',long(c.ov));
-            line(side,'Est. haid berikutnya',long(c.next));
-        }else side.append(node('p',c.reason,'pm-hint'));
+        if(c.ov)ring(side,c);
+        else{
+            line(side,'Hari siklus',c.day||'Belum ada');
+            line(side,'Rata-rata',c.mean?c.mean+' hari':'Belum ada');
+            if(c.blocked)side.append(node('p',c.reason,'pm-hint'));
+        }
         const label=node('label','', 'pm-tick'),toggle=node('input','');
         toggle.type='checkbox';toggle.checked=!!val('irregular')?.on;
         toggle.onchange=()=>store('irregular',{on:toggle.checked});
         label.append(toggle,'Siklus tidak teratur / sembunyikan prediksi');side.append(label);
-        side.append(node('p','Estimasi dari 3 sampai 6 siklus terakhir, hanya jika semuanya 26 sampai 32 hari. Asumsi hari ovulasi = rata-rata panjang siklus dikurangi 14 hari. Jendela mencakup lima hari sebelumnya dan hari estimasi.','pm-muted'),
+        side.append(node('p','Estimasi memakai input sementara atau 3 sampai 6 siklus lengkap terakhir (26 sampai 32 hari). Asumsi hari ovulasi = rata-rata panjang siklus dikurangi 14 hari. Jendela mencakup lima hari sebelumnya dan hari estimasi.','pm-muted'),
             node('p','Kalender tidak memastikan ovulasi. Jangan gunakan untuk kontrasepsi.','pm-hint'));
         button(side,'Jadwalkan konsultasi',()=>openTask(true));
         const list=box(root(),'pm-card','Riwayat haid');
+        list.id='pm-periods';
         if(!periods.length)list.append(node('p','Mulai dari hari pertama haid terakhir yang kamu ingat.'));
         periods.forEach((k,i)=>{
             const s=k.slice(7),end=val(k).end;

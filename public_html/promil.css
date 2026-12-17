@@ -74,3 +74,31 @@
 #tab-promil .pm-month input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
 .pm-month input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .pm-month:focus-within{outline:2px solid #08746e}
+
+/* Cycle estimates and calendar controls */
+#tab-promil .pm-legend button{font-size:13px;padding:8px 10px;border:1px solid #d2e1e6;min-height:40px}
+#tab-promil .pm-legend button:after{content:' ›';font-weight:800}
+#tab-promil .pm-intro{background:linear-gradient(100deg,#f0fbf8,#fff);position:relative;padding-right:225px}
+#tab-promil .pm-intro .pm-primary{position:absolute;right:20px;top:50%;transform:translateY(-50%)}
+#pm-warning:not(:empty){color:#8b2549;padding:12px;background:#fff1f5;margin-bottom:12px;border-radius:10px}
+.pm-estimates{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:14px}
+#tab-promil .pm-estimates button{text-align:left;font-weight:500;font-size:14px;min-width:0}
+.pm-estimates strong{display:block;font-size:16px}
+.pm-estimates [aria-pressed=true]{outline:2px solid #1c485d;outline-offset:2px}
+.pm-dial{width:194px;height:194px;position:relative;margin:16px auto}
+#tab-promil .pm-dial>.pm-tick-day{padding:0;min-height:0;position:absolute;left:calc(50% - 6px);top:2px;width:12px;height:19px;transform-origin:6px 95px;transform:rotate(var(--angle));background:#e0ebef;border-radius:6px}
+.pm-dial .pm-now{outline:3px solid #236fc9;outline-offset:1px}
+#tab-promil .pm-center{position:absolute;inset:29px;border-radius:50%;background:#f1fbf9;color:#075c58}
+.pm-center strong{display:block;font-size:38px;line-height:1.2}
+.pm-dial+.pm-legend{justify-content:center}
+#pm-result,#pm-reason,#pm-periods{scroll-margin:100px 0}
+@media(max-width:800px){
+ #tab-promil .pm-intro{padding:16px}
+ #tab-promil .pm-intro .pm-primary{position:static;transform:none;margin-top:12px;width:100%}
+ .pm-estimates{grid-template-columns:1fr 1fr}
+ .pm-estimates button:first-child{grid-column:1/-1}
+ #tab-promil .pm-estimates button{padding:10px;font-size:13px}
+ .pm-estimates strong{font-size:14px}
+}
+
+#tab-promil .pm-intro.pm-note{padding-right:16px}
