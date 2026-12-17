@@ -7,7 +7,7 @@ const kids=(()=>{
  const names={growth:'Pertumbuhan',skill:'Perkembangan',shot:'Imunisasi',meal:'MPASI',sleep:'Tidur',journal:'Jurnal anak',moment:'Momen pertama',play:'Stimulasi',report:'Laporan PDF'};
  const labels={name:'Nama panggilan',day:'Tanggal',sex:'Jenis kelamin',weeks:'Usia kehamilan saat lahir (minggu penuh)',weight:'Berat (kg)',height:'Panjang / tinggi (cm)',head:'Lingkar kepala (cm)',note:'Catatan',title:'Judul',texture:'Tekstur',portion:'Porsi',response:'Respons anak',status:'Status',start:'Mulai',end:'Bangun'};
  const measures=['weight','height','head'];
- let data={},child='',page='',group=null,category='',equipment='',favorite=false,clock,busy=false,ticket=0;
+ let data={},child='',page='',group=null,category='',equipment='',favorite=false,visibleGames=6,clock,busy=false,ticket=0;
  const base=()=> 'kd-'+child+'-',val=k=>data[k]?.value,profile=()=>val(base()+'profile');
  const profiles=()=>Object.keys(data).filter(k=>k.endsWith('-profile')).sort();
  const keys=k=>Object.keys(data).filter(x=>x.startsWith(base()+k+'-')).sort((a,b)=>val(b).day.localeCompare(val(a).day)||b.localeCompare(a));
@@ -47,13 +47,58 @@ const kids=(()=>{
     }catch(e){root.textContent='Data belum dapat dimuat.';btn(root,'Coba lagi',()=>open(k,birth));report(e)}
  }
  function resetPlay(){
-    category=equipment='';favorite=false;group=null;
-    if(profile()){
-        const m=months(adjusted(profile()));
-        if(m>=0&&m<=36)group=Math.min(11,Math.floor(m/3));
+    category=equipment='';favorite=false;visibleGames=6;group=suggestedBand(profile());
+ }
+ function suggestedBand(p){
+    if(!p)return null;
+    const m=months(adjusted(p));
+    return m>=0&&m<=36?Math.min(11,Math.floor(m/3)):null;
+ }
+ function gamesFor(band){return childGames.filter(g=>g.band===band)}
+ function art(g){return node('span','','play-art play-area-'+(g.id%6))}
+ function development(c,p){
+    const band=suggestedBand(p);
+    add(c,'p','Catat apa yang anak lakukan sendiri, kapan ia meminta bantuan dan perubahan sejak terakhir bermain. Jika ada kemampuan yang hilang atau Ibu khawatir, segera konsultasikan dengan tenaga kesehatan.');
+    if(band===null)return;
+    add(c,'small','Pilih hal yang ingin diamati. Ini contoh untuk mengobrol dengan tenaga kesehatan, bukan tes atau daftar kelulusan.');
+    const prompts=[
+        'Ke arah mana ia menoleh atau menggerakkan tangan saat disapa?',
+        'Apa yang ia lakukan saat mainan didekatkan ke tangannya?',
+        'Bagaimana ia membalas suara atau mengikuti benda yang bergerak?',
+        'Bagaimana ia mencari mainan atau mengajak bermain lagi?',
+        'Bagaimana ia memberi tahu Ibu tentang benda yang diinginkan?',
+        'Gerakan atau bunyi apa yang ia tiru dari orang di rumah?',
+        'Apa yang ia lakukan saat diajak mengikuti arahan sederhana?',
+        'Bagaimana ia menggunakan isyarat atau kata saat memilih permainan?',
+        'Bagaimana ia bermain pura-pura dan menyampaikan keinginannya?',
+        'Bagaimana ia bergantian atau menyelesaikan masalah kecil?',
+        'Apa yang ia ceritakan saat melihat gambar bersama?',
+        'Bagaimana ia mengurutkan kegiatan dan mengajak orang lain bermain?'
+    ];
+    add(c,'strong',prompts[band]);
+    const grid=add(c,'div','','kd-grid');
+    for(const game of gamesFor(band).slice(0,6)){
+        const b=btn(grid,game.area,()=>edit('skill','',{title:game.area,note:''}));
+        b.prepend(art(game));
     }
  }
- function go(k){page=k;render();window.scrollTo(0,0)}
+ function meals(c,p){
+    const m=months(p.day);
+    const [heading,text]=p.weeks&&+p.weeks<37&&m<24?
+      ['Riwayat lahir prematur','Bahas kesiapan, waktu mulai dan tekstur MPASI bersama dokter anak. Usia kalender saja belum cukup untuk menentukan kesiapan.']:
+      m<6?['Persiapan MPASI','MPASI umumnya dimulai sekitar usia 6 bulan. Gunakan waktu ini untuk menyiapkan alat makan dan berdiskusi dengan tenaga kesehatan.']:
+      m<9?['6 sampai 8 bulan','Mulai dengan sedikit makanan lumat kental. Tingkatkan tekstur bertahap sesuai kemampuan. Tawarkan makan utama 2 sampai 3 kali sehari.']:
+      m<12?['9 sampai 11 bulan','Coba makanan lembut yang dicincang halus dan tingkatkan tekstur sesuai kemampuan. Tawarkan makan utama 3 sampai 4 kali sehari.']:
+      m<24?['12 sampai 23 bulan','Sesuaikan tekstur dan potongan makanan keluarga agar mudah dikunyah. Tawarkan makan utama 3 sampai 4 kali sehari.']:
+      ['Makan bersama keluarga','Ajak anak ikut makan bersama dan catat makanan yang mulai disukai serta tekstur yang masih sulit.'];
+    add(c,'strong',heading);add(c,'p',text);
+    if(m>=6&&m<24)add(c,'p','Lanjutkan ASI bila menyusui. Tawarkan makanan beragam, termasuk sumber protein seperti telur matang atau ikan tanpa duri. Ikuti tanda lapar dan kenyang, hindari memaksa.');
+    const help=add(c,'details');add(help,'summary','Cara menyajikan dengan aman');
+    add(help,'p','Cuci tangan dan alat makan. Dampingi anak duduk tegak saat makan. Sesuaikan ukuran, bentuk dan kelembutan makanan. Hindari kacang utuh, anggur utuh dan potongan keras atau lengket.');
+    add(help,'small','Acuan: Kemenkes RI, Juknis Pemantauan Praktik MP-ASI Anak 6 sampai 23 Bulan, WHO Infant and young child feeding, CDC Choking Hazards.');
+    btn(c,'Rencanakan menu di Agenda',()=>plan('MPASI'));
+ }
+ function go(k){page=k;render();window.scrollTo({top:0,behavior:'instant'})}
  async function change(fn){
     if(busy)return;
     busy=root.inert=dialog.inert=true;
@@ -172,16 +217,13 @@ const kids=(()=>{
     if(page==='play'){games();if(p)history('play');return}
     const c=card(root,names[page]);
     if(page==='growth')charts(c,p);
-    if(page==='skill'){
-        add(c,'p','Catat hal baru yang terlihat saat bermain. Jika kemampuan yang sebelumnya ada menghilang atau Ibu khawatir, segera konsultasikan dengan tenaga kesehatan.');
-        if(group!==null)for(const game of childGames.slice(group*6,group*6+6))btn(c,game.area+' · '+game.title,()=>edit('skill','',{title:game.area+' · '+game.title,note:'Yang saya amati: '}));
-    }
+    if(page==='skill')development(c,p);
     if(page==='shot'){
         add(c,'p','Gunakan jadwal dari Buku KIA atau petugas imunisasi. Pengingat tampil di Agenda.');
         btn(c,'Jadwalkan imunisasi',()=>plan('Imunisasi'));
         if(!el('baby-dob').closest('[hidden]'))btn(c,'Lihat acuan jadwal',()=>{switchTab('tools');el('baby-dob').value=p.day;el('baby-dob').scrollIntoView({block:'center'})});
     }
-    if(page==='meal')btn(c,'Rencanakan menu di Agenda',()=>plan('MPASI'));
+    if(page==='meal')meals(c,p);
     if(page==='sleep')sleep(c);
     if(page==='moment'){
         add(c,'p','Foto tersimpan terenkripsi hanya di browser ini. Simpan foto asli dan ingat sandi album.');
@@ -248,35 +290,64 @@ const kids=(()=>{
     const p=profile(),filter=card(root,'Bermain bersama'),favorites=val(base()+'fav')?.ids||[];
     const ages=field(filter,'age','Usia permainan',['',...Array.from({length:12},(_,i)=>i*3+' sampai '+(i===11?'36':'sebelum '+(i+1)*3)+' bulan')]);
     ages.selectedIndex=group===null?0:group+1;
-    ages.onchange=()=>{group=ages.selectedIndex?ages.selectedIndex-1:null;category=equipment='';favorite=false;render()};
+    ages.onchange=()=>{group=ages.selectedIndex?ages.selectedIndex-1:null;category=equipment='';favorite=false;visibleGames=6;go('play')};
     add(filter,'small','Dampingi selama bermain. Gunakan benda besar, bersih, utuh, tanpa bagian kecil. Ikuti respons anak, berhenti jika lelah atau tidak nyaman. Tidak ada target yang harus dicapai.');
-    if(p&&group!==null&&group!==Math.min(11,Math.floor(months(adjusted(p))/3)))add(filter,'strong','Menjelajahi usia lain. Sesuaikan dengan kesiapan anak.');
+    if(p&&group!==null&&group!==suggestedBand(p))add(filter,'strong','Menjelajahi usia lain. Sesuaikan dengan kesiapan anak.');
     if(group===null){add(filter,'p','Pilih usia untuk menjelajah kegiatan dari lahir hingga 36 bulan.');return}
-    const list=childGames.slice(group*6,group*6+6);
+    const list=gamesFor(group);
     const n=Math.floor(Date.parse(today())/86400000);
-    const week=add(filter,'details');add(week,'summary','7 hari bermain');
-    for(let i=0;i<7;i++){
-        const d=plus(today(),i);
-        btn(week,wellness.long(d)+' · '+list[(n+i)%6].title,()=>detail(list[(n+i)%6]));
-    }
     const all=card(root,'Pilihan hari ini');
-    add(all,'small','Satu ide untuk dicoba. Ulangi kegiatan favorit kapan saja.');
-    btn(all,list[n%6].title,()=>detail(list[n%6]),true);
-    const selectors=card(root,'Semua permainan');
-    add(selectors,'small','Usia adalah panduan. Pilih sesuai kemampuan anak. Acuan umum: Buku KIA 2024 dan UNICEF Parenting.');
-    field(selectors,'area','Kemampuan',['',...new Set(list.map(g=>g.area))],category).onchange=e=>{category=e.target.value;render()};
-    field(selectors,'equipment','Alat',['',...new Set(list.map(g=>g.tool))],equipment).onchange=e=>{equipment=e.target.value;render()};
-    if(p)btn(selectors,favorite?'Lihat semua':'Favorit saja',()=>{favorite=!favorite;render()});
-    const grid=add(root,'div','','kd-list');
-    for(const g of list){
-        if(category&&category!==g.area||equipment&&equipment!==g.tool||favorite&&!favorites.includes(g.id))continue;
-        const a=card(grid,g.title);add(a,'small',g.area+' · '+g.tool);btn(a,'Cara bermain',()=>detail(g));
+    const pick=list[n%list.length];
+    const start=btn(all,pick.title,()=>detail(pick),true);
+    start.prepend(art(pick));start.classList.add('play-start');
+    add(all,'small',pick.area+' · '+pick.tool);
+    const week=add(all,'details');add(week,'summary','7 hari bermain');
+    for(let i=0;i<7;i++){
+        const d=plus(today(),i),game=list[(n+i)%list.length];
+        btn(week,wellness.long(d)+' · '+game.title,()=>detail(game));
     }
-    if(!grid.children.length)add(grid,'p','Tidak ada permainan dengan pilihan ini.');
+    const selectors=card(root,'Pilih permainan');
+    const filters=add(selectors,'div','','play-filters');
+    const area=field(filters,'area','Kemampuan',['',...new Set(list.map(g=>g.area))],category);
+    const tool=field(filters,'equipment','Alat',['',...new Set(list.map(g=>g.tool))],equipment);
+    area.options[0].text='Semua kemampuan';tool.options[0].text='Semua alat';
+    const fav=p?btn(selectors,favorite?'Lihat semua':'Favorit saja',()=>{
+        favorite=!favorite;fav.textContent=favorite?'Lihat semua':'Favorit saja';draw();
+    }):null;
+    const count=add(selectors,'small');count.setAttribute('role','status');
+    const grid=add(root,'div','','kd-list');
+    const more=btn(root,'Lihat permainan lainnya',()=>draw(grid.children.length));
+    area.onchange=()=>{category=area.value;draw()};
+    tool.onchange=()=>{equipment=tool.value;draw()};
+    function draw(offset=0,limit=6){
+        visibleGames=offset+limit;
+        if(!offset)grid.replaceChildren();
+        const matches=list.filter(g=>(!category||category===g.area)&&(!equipment||equipment===g.tool)&&(!favorite||favorites.includes(g.id)));
+        count.textContent=matches.length+' dari '+list.length+' permainan untuk kelompok usia ini';
+        for(const g of matches.slice(offset,visibleGames)){
+            const a=card(grid,g.title);
+            a.classList.add('play-item');a.prepend(art(g));
+            add(a,'small',g.area+' · '+g.tool);
+            btn(a,'Cara bermain',()=>detail(g));
+        }
+        more.hidden=grid.children.length>=matches.length;
+        if(!matches.length)add(grid,'p','Belum ada permainan dengan pilihan ini. Coba ubah filter.');
+    }
+    draw(0,visibleGames);
+    add(root,'small','Acuan umum untuk bermain bersama: Buku KIA 2024 dan UNICEF Parenting. Pilih sesuai kesiapan anak.');
     function detail(g){
         modal(g.title);
         const a=card(dialog,g.area+' · '+g.tool);
-        add(a,'p',g.steps);add(a,'small','Beri jeda. Perhatikan suara, gerak atau ekspresinya. Ikuti minatnya dan jangan memaksa.');
+        a.prepend(art(g));add(a,'p',g.steps);
+        add(a,'strong','Apa yang bisa diamati?');
+        add(a,'p',[
+            'Gerakan apa yang ia mulai sendiri? Beri ruang untuk bergerak tanpa menarik atau memaksa.',
+            'Bagaimana ia memakai jari atau telapak tangannya? Tunggu sebelum menawarkan bantuan.',
+            'Apakah ia membalas dengan tatapan, suara, isyarat atau kata? Beri waktu untuk merespons.',
+            'Apa yang membuatnya penasaran? Amati saat ia mencoba lagi atau memilih cara lain.',
+            'Ekspresi apa yang muncul saat bergiliran? Berhenti sejenak bila ia berpaling.',
+            'Bagaimana ia menunjukkan pilihan atau meminta bantuan? Hormati jika ia ingin berhenti.'
+        ][g.id%6]);
         if(!p){btn(a,'Tambah profil untuk menyimpan',()=>{dialog.close();edit('profile')});return}
         const saved=favorites.includes(g.id);
         btn(a,saved?'Hapus dari favorit':'Simpan favorit',()=>change(()=>write(base()+'fav',{ids:saved?favorites.filter(i=>i!==g.id):[...favorites,g.id]})));

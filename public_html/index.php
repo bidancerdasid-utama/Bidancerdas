@@ -76,7 +76,7 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
             animation: pulse-soft 2.5s infinite ease-in-out;
         }
    </style>
-<?php if($active): ?><link rel="stylesheet" href="children.css?v=320"><?php endif;?>
+<?php if($active): ?><link rel="stylesheet" href="children.css?v=321"><?php endif;?>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-tosca-100 selection:text-tosca-900 overflow-x-hidden">
 
@@ -911,4 +911,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=320"></script><script defer src="portal.js?v=320"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=280"></script><script defer src="child-who.js?v=320"></script><script defer src="child-play.js?v=320"></script><script defer src="children.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=320"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=320"></script><script defer src="portal.js?v=320"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=280"></script><script defer src="child-who.js?v=320"></script><script defer src="child-play.js?v=321"></script><script defer src="children.js?v=321"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=320"></script><?php endif;?></body></html>

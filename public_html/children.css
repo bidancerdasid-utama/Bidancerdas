@@ -41,3 +41,13 @@
 #kid-space .kd-banner small{letter-spacing:.06em;font-size:12px;font-weight:700;color:#973451}
 #kid-space .kd-banner h2{margin-top:4px}
 #kid-space .kd-card button{margin:2px}
+.play-art{display:block;width:60px;height:60px;flex:none;border-radius:50%;background:white url(play-areas.webp) no-repeat 0 0/300% 200%}
+.play-area-1{background-position:50% 0}.play-area-2{background-position:100% 0}
+.play-area-3{background-position:0 100%}.play-area-4{background-position:50% 100%}.play-area-5{background-position:100% 100%}
+.play-start{display:flex;gap:12px;align-items:center;text-align:left}
+#kid-dialog .play-art{width:90px;height:90px;margin:auto}
+#kid-space .play-item{grid-template-columns:60px minmax(0,1fr);align-items:center;gap:4px 12px}
+.play-item .play-art{grid-row:1/3}
+.play-item button{grid-column:1/-1}
+.play-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
+.play-filters label{min-width:0}

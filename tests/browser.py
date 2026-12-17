@@ -33,7 +33,26 @@ with sync_playwright() as w:
         p.wait_for_selector('#kid-dialog',state='hidden')
     p.click('#home-grid [data-tab=play]')
     p.select_option('#kid-space [name=age]',index=1)
+    assert p.evaluate('''() => new Set(childGames.map(x=>x.title)).size===360 &&
+        childGames.every((g,i)=>g.id===i && g.tool && (i>=72||g.band===Math.floor(i/6))) &&
+        Array.from({length:12},(_,i)=>childGames.filter(g=>g.band===i)).every(list=>
+            list.length===30 && new Set(list.map(g=>g.area)).size===6 &&
+            list.every(g=>list.filter(x=>x.area===g.area).length===5))''')
+    for index in range(1,13):
+        p.select_option('#kid-space [name=age]',index=index)
+        assert '30 dari 30' in p.inner_text('#kid-space')
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     assert p.locator('#kid-space .kd-list section').count()==6
+    kid('Lihat permainan lainnya')
+    assert p.locator('#kid-space .kd-list section').count()==12
+    for i in range(3): kid('Lihat permainan lainnya')
+    assert p.locator('#kid-space .kd-list section').count()==30
+    assert not p.is_visible('#kid-space button:text-is("Lihat permainan lainnya")')
+    p.select_option('#kid-space [name=area]',index=2)
+    assert p.locator('#kid-space .kd-list section').count()==5
+    p.select_option('#kid-space [name=age]',index=1)
+    p.wait_for_function('window.scrollY===0')
+    p.screenshot(path=os.environ['SHOP']+'/play.png')
     p.locator('#kid-space .kd-list button').first.click()
     p.click('#kid-dialog button:text-is("Tambah profil untuk menyimpan")')
     p.fill('#kid-dialog [name=name]','Aira')
@@ -73,6 +92,8 @@ with sync_playwright() as w:
     kid('‹ Ringkasan')
     for k in ['MPASI','Imunisasi','Jurnal anak','Momen pertama','Perkembangan']:
         p.click('#kid-space .kd-grid button:has-text("'+k+'")')
+        if k=='MPASI': assert '6 sampai 8 bulan' in p.inner_text('#kid-space')
+        if k=='Perkembangan': assert 'Bagaimana ia membalas suara' in p.inner_text('#kid-space')
         kid('Tambah catatan')
         p.fill('#kid-dialog [name=title]','Contoh '+k)
         savekid()
@@ -87,7 +108,7 @@ with sync_playwright() as w:
     p.click('#home-grid [data-tab=children]')
     p.wait_for_selector('#kid-space .kd-grid')
     assert 'Aira' in p.inner_text('#kid-space .kd-banner')
-    assert p.evaluate("childGames.length===72 && childGames.every(x=>x.steps&&x.title&&x.area)")
+    assert p.evaluate("childGames.length===360 && childGames.every(x=>x.steps&&x.title&&x.area)")
     assert not errors,errors
     print('PASS direct play, multi-child, favorites, charts, sleep, diary, meals, vaccines and moments')
     p.click('.day-nav [data-tab=home]')
