@@ -193,3 +193,28 @@
  #tab-home .sunrise .phase-art{right:5%}
 }
 @media(min-width:1024px){#tab-home .home-options #home-grid{grid-template-columns:repeat(auto-fit,minmax(95px,1fr))}}
+/* Shared navigation and phase choices */
+#desktop-nav .nav-group{margin:16px 10px 5px;color:#52677b;font-size:12px;font-weight:700}
+#desktop-nav .nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:9px 11px;border-radius:12px;color:#18394c;font-size:14px;font-weight:600}
+#desktop-nav .nav-item:hover{background:#eff9f7}
+#desktop-nav .nav-item[aria-current]{color:white;background:#076f66}
+#desktop-nav{scroll-padding-block:12px}
+#personal{width:min(94vw,480px);max-height:90dvh;overflow:auto}
+#personalForm :is(.phase-picker,.phase-extra){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#personalForm [data-phase]{position:relative;min-height:52px;border-radius:12px;padding:8px 6px;font-size:14px;font-weight:650;line-height:1.3;background:#edf8f6;color:#04665e}
+#personalForm [aria-pressed=true]{color:white;background:#066b63;box-shadow:inset 0 0 0 2px #044941}
+#personalForm details{margin:6px 0 14px;padding-bottom:4px}
+#personalForm summary{color:#065f58;cursor:pointer;font-weight:600}
+#personalForm button{min-height:44px}
+#personalForm button[type=button]:last-child:not([data-phase]){padding-inline:14px}
+#dashboard-view :is(button,summary):focus-visible,#personal button:focus-visible{outline:3px solid #2e72c0;outline-offset:2px}
+@media(max-width:1023px){
+ #dashboard-view .day-nav button[aria-current]{background:#e1f5ef;color:#045f58;border-radius:14px}
+ #dashboard-view .day-nav button[aria-current] svg{stroke-width:2.5}
+}
+#quick-options h3{grid-column:1/-1;font-weight:700;margin-top:8px}
+@media(min-width:1024px) and (max-width:1250px){
+ #tab-home .home-options #home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tab-home #home-grid button{display:flex;align-items:center;gap:6px;padding:8px;text-align:left}
+ #tab-home #home-grid .home-icon{width:54px;margin:0;flex:none}
+}

@@ -26,24 +26,6 @@
             const pageTitle = document.getElementById('page-title');
             if (pageTitle && titles[tabName]) pageTitle.textContent = titles[tabName];
 
-            document.querySelectorAll('.nav-item').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.className = 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-tosca-600 text-white shadow-sm';
-                } else {
-                    btn.className = 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition';
-                }
-            });
-
-            document.querySelectorAll('.mobile-nav-item').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.classList.remove('text-slate-500');
-                    btn.classList.add('text-tosca-600');
-                } else {
-                    btn.classList.remove('text-tosca-600');
-                    btn.classList.add('text-slate-500');
-                }
-            });
-
             window.scrollTo({ top: 0, behavior: 'smooth' });
 }
         function setArticleCategory(cat) {

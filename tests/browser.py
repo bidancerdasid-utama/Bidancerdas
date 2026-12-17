@@ -17,6 +17,8 @@ with sync_playwright() as w:
     p.click('#entry button.cta')
     p.wait_for_selector('#tab-home')
     p.fill('#personalForm [name=name]','Rani')
+    assert p.locator('#personalForm [data-phase]:visible').count()==6 and not p.is_visible('#personalForm select')
+    p.screenshot(path=os.environ['SHOP']+'/onboard.png')
     p.click('.phase-picker button:text-is("Ibu Hamil")')
     assert p.input_value('#personalForm select')=='Ibu Hamil'
     p.click('#personalForm .cta')
@@ -32,6 +34,9 @@ with sync_playwright() as w:
         p.click('#kid-dialog button:text-is("Simpan")')
         p.wait_for_selector('#kid-dialog',state='hidden')
     p.click('#home-grid [data-tab=play]')
+    p.wait_for_selector('#kid-space [name=age]')
+    assert p.get_attribute('#desktop-nav [aria-current]','data-tab')=='play'
+    assert p.get_attribute('.day-nav [aria-current]','data-tab')=='features'
     p.select_option('#kid-space [name=age]',index=1)
     assert p.evaluate('''() => new Set(childGames.map(x=>x.title)).size===360 &&
         childGames.every((g,i)=>g.id===i && g.tool && (i>=72||g.band===Math.floor(i/6))) &&
@@ -74,6 +79,9 @@ with sync_playwright() as w:
     p.click('#kid-space .kd-grid button:first-child')
     kid('Tambah catatan')
     p.fill('#kid-dialog [name=weight]','8.2')
+    p.keyboard.press('Escape')
+    assert errors.pop()=='Tutup tanpa menyimpan catatan anak?'
+    assert p.input_value('#kid-dialog [name=weight]')=='8.2' and p.is_visible('#kid-dialog')
     savekid()
     p.wait_for_selector('.kd-chart circle')
     kid('‹ Ringkasan')
@@ -116,7 +124,14 @@ with sync_playwright() as w:
         p.set_viewport_size(dict(width=width,height=844))
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.screenshot(path=os.environ['SHOP']+'/home'+str(width)+'.png')
+    for width in [768,1024,1280,1440]:
+        p.set_viewport_size(dict(width=width,height=800))
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert p.is_visible('#desktop-nav')==(width>=1024)
+        assert p.is_visible('.day-nav')==(width<1024)
+    p.set_viewport_size(dict(width=390,height=844))
     p.click('#all-menu')
+    assert p.locator('#desktop-nav .nav-group').all_text_contents()==p.locator('#member-menu h3').all_text_contents()
     assert p.locator('#member-menu h3').all_text_contents()==['Perjalanan Ibu','Si Kecil','Edukasi','Rekomendasi','Aktivitas Saya','Akun']
     p.screenshot(path=os.environ['SHOP']+'/features.png')
     p.click("#member-menu [data-tab=promil]")
@@ -128,6 +143,7 @@ with sync_playwright() as w:
     p.click('#home-grid [data-tab=pregnancy]')
     p.wait_for_selector('#pg-nav button')
     p.click('.day-nav [data-tab=agenda]')
+    assert p.get_attribute('#desktop-nav [aria-current]','data-tab')=='agenda'
     p.click('#planner button:text-is("+ Tambah")')
     p.fill("#task-form [name=title]","Rencana kontrol")
     p.click("#task-form .cta")
@@ -513,7 +529,7 @@ with sync_playwright() as w:
     p.set_viewport_size({'width':1366,'height':820})
     p.click('#desktop-nav [data-tab=home]')
     p.click('#phase')
-    p.select_option('#personalForm select',label='Program Hamil')
+    p.click('#personalForm [data-phase="Program Hamil"]')
     p.click('#personalForm .cta')
     p.wait_for_selector('#pm-summary strong')
     assert '36.51' in p.inner_text('#pm-summary') and '1 dari 16' in p.inner_text('#pm-summary')
@@ -562,7 +578,8 @@ with sync_playwright() as w:
     p.click('.day-nav [data-tab=home]')
     for phase in ['Nifas dan Menyusui','Ibu dengan Bayi','Ibu dengan Balita','Ibu dengan Bayi dan Balita','Program Hamil']:
         p.click('#phase')
-        p.select_option('#personalForm select',label=phase)
+        if phase=='Ibu dengan Bayi dan Balita': p.click('#personalForm summary')
+        p.locator('#personalForm [data-phase="'+phase+'"]').click()
         with p.expect_navigation(wait_until='networkidle'):
             p.click('#personalForm .cta')
         assert p.inner_text('#phase').startswith(phase)
@@ -578,8 +595,14 @@ with sync_playwright() as w:
                 assert 'Payudara' in p.inner_text('#title')
                 p.keyboard.press('Escape')
             if phase=='Ibu dengan Bayi':
-                p.fill('#phase-cards input','2026-01-01')
-                assert 'Usia si kecil' in p.inner_text('#phase-cards')
+                assert not p.locator('#phase-cards input').count()
+                p.wait_for_selector('#journey-stat:has-text("Aira")')
+                p.click('#write-today')
+                p.click('#quick-options button:text-is("Jurnal anak")')
+                p.wait_for_selector('#kid-dialog [name=title]')
+                assert 'Aira' in p.inner_text('#kid-dialog')
+                p.keyboard.press('Escape')
+                p.click('.day-nav [data-tab=home]')
     print('PASS phase personalization and preserved histories')
     p.click('#write-today')
     p.click('#quick-options button:text-is("Vitamin")')

@@ -82,13 +82,24 @@ function editProfile(phase=user.audience){
     };
     const select=form.elements.audience;
     const options=node('div','','phase-picker');
-    form.querySelector('.phase-picker')?.remove();select.parentElement.before(options);
-    for(const title of ['Program Hamil','Ibu Hamil','Nifas dan Menyusui','Ibu dengan Bayi','Ibu dengan Balita','Jelajahi Aplikasi']){
-        homeButton(options,title,()=>{select.value=title;select.onchange()});
+    form.querySelectorAll('.phase-picker,details').forEach(n=>n.remove());select.parentElement.before(options);
+    const main=['Program Hamil','Ibu Hamil','Nifas dan Menyusui','Ibu dengan Bayi','Ibu dengan Balita','Jelajahi Aplikasi'];
+    const more=node('details','');
+    more.append(node('summary','Pilihan lainnya'));
+    options.after(more);
+    const extra=node('div','','phase-extra');
+    more.append(extra);
+    for(const title of [...main,...Array.from(select.options,o=>o.value).filter(t=>t&&!main.includes(t))]){
+        const b=homeButton(main.includes(title)?options:extra,title,()=>{select.value=title;select.onchange()});
+        b.dataset.phase=title;
     }
-    select.onchange=()=>[...options.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===select.value)));
+    select.onchange=()=>{
+        for(const b of form.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',String(b.dataset.phase===select.value));
+        more.open=!!select.value&&!main.includes(select.value);
+    };
     select.onchange();
     el('personal').showModal();
+    el('personal').scrollTop=0;
 }
 const links=new Map();
 function renderFavorites(){
@@ -278,26 +289,12 @@ function phaseCards(){
         reading('Menyusui',/payudara|pelekatan|produksi asi|teknik menyusui/i);
         link('Jadwalkan kontrol nifas',()=>{if(el('tab-nifas'))return nifas.open(4);openTask(true);el('task-form').elements.title.value='Kontrol nifas'});
     }else{
-        if(!toddler)link('Perkembangan bayi',openGrowth);
-        if(!el('baby-dob').closest('[hidden]'))link('Jadwal imunisasi',()=>{
-            switchTab('tools');el('baby-dob').scrollIntoView({block:'center'});
-        });
+        link('Catatan perkembangan',()=>kids.open('skill'));
+        link('Imunisasi',()=>kids.open('shot'));
+        link('Jurnal MPASI',()=>kids.open('meal'));
         reading('Tumbuh kembang',/tumbuh kembang|perkembangan anak|stimulasi bicara|stunting/i);
         reading('MPASI',/mpasi/i);
         link(toddler?'Tambah aktivitas':'Catat kunjungan',()=>openTask(true));
-        const label=node('label','Tanggal lahir anak'),date=node('input',''),result=node('p','');
-        date.type='date';date.max=dateKey(new Date());date.min='2000-01-01';
-        result.setAttribute('role','status');
-        date.onchange=()=>{
-            result.textContent='';
-            if(!date.value||!date.reportValidity())return;
-            const start=new Date(date.value+'T12:00:00'),now=new Date();
-            let months=(now.getFullYear()-start.getFullYear())*12+now.getMonth()-start.getMonth();
-            const end=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
-            if(now.getDate()<Math.min(start.getDate(),end))months--;
-            result.textContent='Usia si kecil hari ini · '+(months?((months>=12?Math.floor(months/12)+' tahun ':'')+months%12+' bulan'):'Belum satu bulan');
-        };
-        label.append(date);panel.append(label,result,node('small','Tanggal ini hanya untuk menghitung usia, tidak disimpan.'));
     }
     link('Lihat agenda',()=>showAgenda());
 }
@@ -336,7 +333,14 @@ function phaseNavigation(){
     const menu=el('member-menu');menu.replaceChildren();
     const shortcuts=['promil','pregnancy','nifas','children','play','tools','articles','ebooks','features'];
     const labels=['Promil','Kehamilan','Nifas & ASI','Si Kecil','Stimulasi','Alat Ibu','Artikel','E-Book','Semua Fitur'];
-    const source=tab=>document.querySelector('#desktop-nav '+(tab==='agenda'?'[onclick="showAgenda()"]':'[data-tab="'+tab+'"]'));
+    const source=tab=>document.querySelector('#desktop-nav [data-tab="'+tab+'"]');
+    const desktop=el('desktop-nav');
+    desktop.querySelectorAll('.nav-group').forEach(n=>n.remove());
+    for(const item of desktop.querySelectorAll('[data-tab]')){
+        if(item.querySelector('.portal-symbol'))continue;
+        item.querySelector('i')?.remove();
+        item.prepend(portalSymbol(item.dataset.tab));
+    }
     for(const [i,tab] of shortcuts.entries()){
         const link=source(tab);
         if(tab!=='features'&&(!link||link.hidden||link.classList.contains('hidden')))continue;
@@ -352,6 +356,7 @@ function phaseNavigation(){
         for(const tab of tabs){
             const link=source(tab);
             if(!link||link.hidden||link.classList.contains('hidden'))continue;
+            if(section.childElementCount===1)link.before(node('h3',title,'nav-group'));
             const b=homeButton(section,link.textContent.trim(),()=>link.click());
             b.dataset.tab=tab;b.prepend(portalSymbol(tab));
         }
@@ -392,11 +397,16 @@ function quickNote(){
         for(const [i,label] of [[2,'Mulai menyusui'],[3,'Catat ASI perah'],[1,'Catat pemulihan'],[5,'Isi jurnal'],[4,'Jadwal kontrol']])
             add(label,()=>nifas.open(i,true));
     }
-    if(user.audience.startsWith('Ibu dengan')){
-        for(const [k,t] of [['growth','Pertumbuhan'],['meal','MPASI'],['sleep','Tidur'],['journal','Jurnal anak']])add(t,()=>kids.open(k));
+    if(user.audience.startsWith('Ibu dengan')||!el('tab-children').classList.contains('hidden')){
+        options.append(node('h3','Catatan anak'));
+        for(const [k,t] of [['growth','Pertumbuhan'],['meal','MPASI'],['sleep','Tidur'],['journal','Jurnal anak']])add(t,()=>kids.open(k,'',true));
+    }
+    if(!options.childElementCount){
+        add('Pilih fokus Beranda',()=>editProfile());
+        add('Lihat semua fitur',()=>switchTab('features'));
     }
     add('Tambah kegiatan',()=>openTask(true));
-    dialog.showModal();
+    dialog.showModal();dialog.scrollTop=0;
 }
 let agendaTicket=0;
 async function upcomingHome(){
@@ -429,7 +439,7 @@ function personalize(){
     };
     const [copy,label,tab]=options[user.audience]||['Susun agenda dan pilih bacaan untuk hari ini.','Tambah kegiatan'];
     el('sidebar-avatar').textContent=Array.from(el('welcome-user-name').textContent.trim())[0]?.toUpperCase()||'B';
-    el('phase').textContent=(user.audience||'Pilih fase')+' · Ubah';
+    el('phase').textContent=user.audience?user.audience+' · Ubah':'Pilih fokus Beranda';
     el('focus-copy').textContent=copy;
     el('focus-link').textContent=label;
     el('focus-link').onclick=()=>{
@@ -447,7 +457,7 @@ function personalize(){
         el('focus-link').textContent='Buka Ruang Si Kecil';
         el('focus-link').onclick=()=>kids.open();
         dailyActions([['Stimulasi hari ini',()=>kids.open('play')],['Catat pertumbuhan',()=>kids.open('growth')]]);
-        document.dispatchEvent(new Event('child-home'));
+
     }
     if(user.audience==='Nifas dan Menyusui'&&el('tab-nifas')){
         el('focus-copy').textContent='Catat pemulihan, sesi menyusui dan jadwal kontrol Ibu.';
@@ -543,15 +553,19 @@ function drawProgress(items){
     el('day-count').textContent=items.length?count+' dari '+items.length+' selesai':'Belum ada kegiatan';
 }
 
+function markDestination(tab){
+    const main=['home','profile','agenda'].includes(tab)?tab:'features';
+    for(const b of document.querySelectorAll('.day-nav [data-tab],#desktop-nav [data-tab]')){
+        if(b.dataset.tab===(b.closest('.day-nav')?main:tab))b.setAttribute('aria-current','page');
+        else b.removeAttribute('aria-current');
+    }
+}
 // Mobile navigation uses the same destinations and permissions as the sidebar.
 if(el('member-menu')){
     for(const b of document.querySelectorAll('.day-nav [data-tab]'))b.prepend(portalSymbol(b.dataset.tab==='features'?'menu':b.dataset.tab));
     document.addEventListener('portal-tab',e=>{
         const tab=e.detail;
-        for(const b of document.querySelectorAll('.day-nav [data-tab]')){
-            if(b.dataset.tab===tab)b.setAttribute('aria-current','page');
-            else b.removeAttribute('aria-current');
-        }
+        markDestination(tab);
         if(tab==='home'&&user?.history){
             upcomingHome();
             if(user.audience==='Nifas dan Menyusui'&&el('tab-nifas'))refreshNursing();

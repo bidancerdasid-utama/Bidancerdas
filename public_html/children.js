@@ -37,14 +37,15 @@ const kids=(()=>{
     focus();return true;
  }
  document.addEventListener('member-ready',()=>{if(user.audience.startsWith('Ibu dengan'))load().catch(report)});
- async function open(k='',birth=''){
+ async function open(k='',birth='',quick=false){
     if(busy)return;
     try{
         switchTab('children');root.replaceChildren();add(root,'p','Memuat…');
         if(!await load())return;
         page=k==='new'?'':k;resetPlay();render();
         if(k==='new')edit('profile','',{day:birth});
-    }catch(e){root.textContent='Data belum dapat dimuat.';btn(root,'Coba lagi',()=>open(k,birth));report(e)}
+        else if(quick&&profile()&&['growth','meal','journal'].includes(k))edit(k);
+    }catch(e){root.textContent='Data belum dapat dimuat.';btn(root,'Coba lagi',()=>open(k,birth,quick));report(e)}
  }
  function resetPlay(){
     category=equipment='';favorite=false;visibleGames=6;group=suggestedBand(profile());
@@ -119,15 +120,22 @@ const kids=(()=>{
     if(['text','textarea'].includes(type))a.maxLength=k==='name'?40:k==='title'?100:500;
     a.value=v;a.required=required;return a;
  }
+ let edited=false;
+ function mayClose(){return !busy&&(!edited||confirm('Tutup tanpa menyimpan catatan anak?'))}
+ window.addEventListener('beforeunload',e=>{
+    if(busy||(edited&&dialog.open)){e.preventDefault();e.returnValue=''}
+ });
  function modal(title){
-    dialog.replaceChildren();const h=row(dialog);add(h,'h2',title);btn(h,'Tutup',()=>dialog.close());
+    edited=false;
+    dialog.replaceChildren();const h=row(dialog);add(h,'h2',title);btn(h,'Tutup',()=>{if(mayClose())dialog.close()});
     dialog.showModal();dialog.scrollTop=0;
  }
- dialog.oncancel=e=>{if(busy)e.preventDefault()};
+ dialog.oncancel=e=>{if(!mayClose())e.preventDefault()};
  function edit(k,key='',seed={}){
     const v=val(key)||seed,isProfile=k==='profile';
     modal(isProfile?(key?'Ubah profil':'Tambah anak'):names[k]+' · '+profile().name);
     const f=add(dialog,'form');
+    f.oninput=()=>{edited=true};
     if(isProfile)field(f,'name',labels.name,'text',v.name,true);
     const day=field(f,'day',isProfile?'Tanggal lahir':'Tanggal','date',v.day||(isProfile?'':today()),true);
     if(!isProfile)day.min=profile().day;
@@ -183,6 +191,7 @@ const kids=(()=>{
  }
  function render(){
     clearInterval(clock);root.replaceChildren();
+    markDestination(page==='play'?'play':'children');
     el('page-title').textContent=page==='play'?'Stimulasi Anak':'Ruang Si Kecil';
     const p=profile(),hero=add(root,'div','','kd-banner'),copy=add(hero,'div');
     add(copy,'small',names[page]||'RUANG SI KECIL');add(copy,'h2',p?p.name+' · '+age(p):'Temani si kecil tumbuh');
@@ -192,7 +201,7 @@ const kids=(()=>{
     if(page)btn(bar,'‹ Ringkasan',()=>go(''));
     if(p){
         const s=add(bar,'select');s.setAttribute('aria-label','Pilih anak');
-        for(const key of profiles())add(s,'option',val(key).name+' · '+val(key).day).value=key.split('-')[1];
+        for(const key of profiles())add(s,'option',val(key).name+' · '+wellness.long(val(key).day)).value=key.split('-')[1];
         s.value=child;s.onchange=()=>change(async()=>{
             const next=s.value;s.value=child;
             await api('children',{op:'focus',child:next});
@@ -209,7 +218,7 @@ const kids=(()=>{
         const r=add(root,'div','','kd-grid');
         for(const [k,t] of Object.entries(names)){
             const b=btn(r,t,()=>go(k));b.prepend(portalSymbol(({growth:'weight-scale',skill:'checklist',shot:'agenda',meal:'favorites',sleep:'home',journal:'ebooks',moment:'nifas',play:'shoe-prints',report:'articles'})[k]));
-            if(k!=='report')add(b,'small',val(base()+'timer')&&k==='sleep'?'Timer aktif':val(keys(k)[0])?.day||'Buka ›');
+            if(k!=='report')add(b,'small',val(base()+'timer')&&k==='sleep'?'Timer aktif':keys(k).length?wellness.long(val(keys(k)[0]).day):'Buka ›');
         }
         return;
     }
