@@ -22,6 +22,18 @@ other=requests.Client(trust_env=False)
 call("login",dict(account,login='other'),session=other)
 assert not call('me',session=other)['history']['hpl']
 entry=dict(key='period-2024-02-29',rev='',value={'end':'2024-03-01'},op='save')
+profile=dict(entry,key='pg-profile',value=dict(date='2024-02-29',basis='hpht'))
+pgrev=call('pregnancy',profile)['rev']
+assert call('pregnancy',session=other)['items']=={}
+assert 'pg-profile' not in call('promil')['items']
+call('promil',profile,422)
+call('pregnancy',entry,422)
+call('pregnancy',dict(profile,op='delete',rev=pgrev),409,session=other)
+call('pregnancy',dict(profile,op='delete',rev=pgrev))
+call('pregnancy',dict(profile,value=dict(date='2025-02-29',basis='hpl')),422)
+call('pregnancy',dict(profile,key='pg-weight-2024-01-01',value=dict(kg=-1)),422)
+call('pregnancy',dict(profile,key='pg-bag',value=[1,1]),422)
+call('pregnancy',dict(profile,key='pg-move-1234567890123',value=dict(day='2024-01-01',count=0)),422)
 rev=call('promil',entry)['rev']
 assert call('promil',session=other)['items']=={}
 call('promil',dict(entry,op='delete',rev=rev),409,session=other)
@@ -79,3 +91,4 @@ call("book",dict(id=5),403)
 assert call("me")["locked"]
 print('PASS expired subscription')
 call('promil',{},403)
+call('pregnancy',{},403)

@@ -40,6 +40,9 @@ assert api('me').json()['until']==until
 assert post('members','grant',id=id,reference='manual2',amount=49000).status_code==303
 assert api('me').json()['until']>until
 assert post('tools','save',imunisasi=1).status_code==303
+assert api('pregnancy').status_code==403 and api('promil').status_code==403
+assert post('tools','save',imunisasi=1,pregnancy=1).status_code==303
+assert api('pregnancy').status_code==200 and api('promil').status_code==403
 assert api('save',kind='gizi',data=dict(summary='abc')).status_code==403
 assert post('tools','save',hpl=1,gizi=1,imunisasi=1,kontraksi=1).status_code==303
 assert api('favorites',items=['articles:101']).status_code==200

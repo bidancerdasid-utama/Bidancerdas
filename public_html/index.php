@@ -49,7 +49,7 @@ foreach ($catalog['ebooks'] as &$book) {
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=21">
-<?php if($active&&($c['tool_promil']??1)): ?><link rel="stylesheet" href="promil.css?v=221"><?php endif;?><style>
+<?php if($active&&(($c['tool_promil']??1)||($c['tool_pregnancy']??1))): ?><link rel="stylesheet" href="promil.css?v=230"><?php endif;?><style>
 [hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
 :root{--rgb:<?=implode(" ",$rgb)?>;--brand:<?=preg_match('/^#[0-9a-f]{6}$/iD',$c['theme'])?$c['theme']:'#0D9488'?>}
@@ -407,6 +407,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                     <i class="fa-solid fa-house-medical w-5 text-center"></i> Beranda
                 </button>
 <?php if($c['tool_promil']??1): ?><button onclick="goPromil()" data-tab="promil" class="nav-item"><i class="fa-solid fa-seedling"></i>Ruang Promil</button><?php endif;?>
+<?php if($c['tool_pregnancy']??1): ?><button onclick="openPregnancy()" data-tab="pregnancy" class="nav-item"><i class="fa-solid fa-heart-pulse"></i>Ruang Kehamilan</button><?php endif;?>
                 <button onclick="switchTab('tools')" data-tab="tools" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition">
                     <i class="fa-solid fa-calculator w-5 text-center"></i> Tools Ibu & Anak
                 </button>
@@ -487,6 +488,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
     <p id="focus-copy"></p><button id="focus-link"></button></div>
 </div>
 <?php if($c['tool_promil']??1): ?><div id="pm-summary" hidden></div><?php endif;?>
+<?php if($c['tool_pregnancy']??1): ?><div id="pg-summary" hidden></div><?php endif;?>
 <div class="day-grid">
     <section class="panel" id="planner" tabindex="-1">
         <div class="day-row"><h2>Agenda saya</h2><button onclick="openTask()">+ Tambah</button></div>
@@ -539,6 +541,15 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
     <dialog id="pm-modal"><form id="pm-form" autocomplete="off"></form></dialog>
 </section>
 <?php endif;?>
+<?php if($c['tool_pregnancy']??1): ?>
+<section class="dashboard-tab hidden" id="tab-pregnancy">
+ <div class="pm-banner"><div><small>RUANG KEHAMILAN</small><h2>Perjalanan kehamilan</h2><p id="pg-sub"></p></div>
+ <svg aria-hidden="true" viewBox="0 0 170 140"><circle cx="85" cy="70" r="63" fill="#fff7ed"/>
+ <path fill="#ef8eab" d="M85 116C-34 29 64 5 85 47C106 5 204 29 85 116"/>
+ <path stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" d="M42 68h26l9-17 15 36 10-19h26"/></svg></div>
+ <div id="pg-nav"></div><p id="pg-status" role="status"></p><div id="pg-body"></div>
+
+</section><?php endif;?>
             <section id="tab-tools" class="dashboard-tab hidden space-y-6">
                 <div>
                     <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Tools Kesehatan Ibu & Buah Hati</h2>
@@ -546,6 +557,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                 </div>
 
 
+<?php if($c['tool_pregnancy']??1): ?><button class="cta" onclick="openPregnancy()">Ruang Kehamilan</button><?php endif;?>
                 <?php if($c['tool_promil']??1): ?><button class="cta" onclick="goPromil()">Ruang Promil · Siklus, jurnal &amp; persiapan</button><?php endif;?>
                 <div class="grid lg:grid-cols-2 gap-6">
 
@@ -902,4 +914,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=2"></script><script defer src="portal.js?v=22"></script><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=221"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=2"></script><script defer src="portal.js?v=230"></script><?php if($active&&(($c["tool_promil"]??1)||($c["tool_pregnancy"]??1))): ?><script defer src="wellness.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=230"></script><?php endif;?></body></html>

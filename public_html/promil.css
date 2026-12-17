@@ -1,48 +1,48 @@
-#tab-promil,#pm-summary{color:#163347;line-height:1.55;overflow-wrap:anywhere}
-#pm-summary,.pm-card{padding:22px;background:white;border:1px solid #dae8ed;border-radius:22px;box-shadow:0 5px 20px #12365c06;min-width:0}
-#pm-summary{background:linear-gradient(110deg,#fff2f5,white);border-color:#f5dce3}
+:is(#tab-promil,#tab-pregnancy),:is(#pm-summary,#pg-summary){color:#163347;line-height:1.55;overflow-wrap:anywhere}
+:is(#pm-summary,#pg-summary),.pm-card{padding:22px;background:white;border:1px solid #dae8ed;border-radius:22px;box-shadow:0 5px 20px #12365c06;min-width:0}
+:is(#pm-summary,#pg-summary){background:linear-gradient(110deg,#fff2f5,white);border-color:#f5dce3}
 .pm-banner{position:relative;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#ffe1ea,#fff0ea 55%,#daefe8);border-radius:24px;padding:20px 30px;overflow:hidden}
 .pm-banner small{color:#9c2955;font-weight:800;letter-spacing:.16em}
 .pm-banner svg{width:175px;margin:-10px 4% -22px;flex:none}
 .pm-banner h2{font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.03em}
-.pm-card h3,#pm-summary h2,#pm-form h2{font-size:19px;font-weight:800;letter-spacing:-.02em}
-.pm-card p,#pm-summary p,.pm-privacy{margin-top:12px;font-size:14px;color:#475e70}
-#pm-content,.pm-grid,.pm-pair,.pm-tiles,#pm-nav{display:grid;gap:16px;align-items:start}
+.pm-card h3,:is(#pm-summary,#pg-summary) h2,#pm-form h2{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.pm-card p,:is(#pm-summary,#pg-summary) p,.pm-privacy{margin-top:12px;font-size:14px;color:#475e70}
+:is(#pm-content,#pg-body),.pm-grid,.pm-pair,.pm-tiles,:is(#pm-nav,#pg-nav){display:grid;gap:16px;align-items:start}
 .pm-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
 .pm-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
-.pm-tiles,#pm-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
-#tab-promil button,#pm-summary button{padding:10px 14px;min-height:44px;border-radius:13px;color:#086860;font-weight:700;font-size:15px}
-#pm-nav{background:#e3efef;padding:5px;border-radius:18px}
-#pm-nav button[aria-pressed=true],#tab-promil .pm-primary,#pm-summary .pm-primary{background:#076c67;color:white;box-shadow:0 4px 9px #115b5b20}
-#tab-promil button:hover,#pm-summary button:hover{box-shadow:inset 0 0 0 2px #62b5a7}
-#pm-summary .pm-tiles button{background:#ffe4eb;color:#863658;text-align:left}
-#pm-summary .pm-tiles button:nth-child(even){background:#d8f5ee;color:#0b5c59}
-#pm-summary .pm-tiles button:last-child{background:#e1efff;color:#205880}
+.pm-tiles,:is(#pm-nav,#pg-nav){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+:is(#tab-promil,#tab-pregnancy) button,:is(#pm-summary,#pg-summary) button{padding:10px 14px;min-height:44px;border-radius:13px;color:#086860;font-weight:700;font-size:15px}
+:is(#pm-nav,#pg-nav){background:#e3efef;padding:5px;border-radius:18px}
+:is(#pm-nav,#pg-nav) button[aria-pressed=true],:is(#tab-promil,#tab-pregnancy) .pm-primary,:is(#pm-summary,#pg-summary) .pm-primary{background:#076c67;color:white;box-shadow:0 4px 9px #115b5b20}
+:is(#tab-promil,#tab-pregnancy) button:hover,:is(#pm-summary,#pg-summary) button:hover{box-shadow:inset 0 0 0 2px #62b5a7}
+:is(#pm-summary,#pg-summary) .pm-tiles button{background:#ffe4eb;color:#863658;text-align:left}
+:is(#pm-summary,#pg-summary) .pm-tiles button:nth-child(even){background:#d8f5ee;color:#0b5c59}
+:is(#pm-summary,#pg-summary) .pm-tiles button:last-child{background:#e1efff;color:#205880}
 .pm-tiles strong{display:block;font-size:17px}
-#pm-status{min-height:24px;font-size:14px;color:#11665b}
+:is(#pm-status,#pg-status){min-height:24px;font-size:14px;color:#11665b}
 .pm-row,.pm-line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .pm-line{padding:12px 0;border-bottom:1px solid #eff3f6}
 .pm-line strong{color:#09655e}
-#tab-promil .pm-delete{color:#a63356}
+:is(#tab-promil,#tab-pregnancy) .pm-delete{color:#a63356}
 .pm-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;margin:15px 0;color:#485e70}
-#tab-promil .pm-days button{position:relative;padding:0;background:#f4f7fa;color:#253e52;min-height:42px}
-#tab-promil .haid{background:#ffd6e2!important;color:#862246!important}
-#tab-promil .ov{background:#077069!important;color:white!important}
-#tab-promil .subur{background:#b9f2df!important;color:#12574f!important}
-#tab-promil .next{background:#eadfff!important;color:#552e94!important}
-#tab-promil .pm-days [aria-pressed=true]{outline:2px solid #273c56;outline-offset:1px}
-#tab-promil .current,#tab-promil .pm-days [aria-current=date]{box-shadow:inset 0 -4px #2985df}
+:is(#tab-promil,#tab-pregnancy) .pm-days button{position:relative;padding:0;background:#f4f7fa;color:#253e52;min-height:42px}
+:is(#tab-promil,#tab-pregnancy) .haid{background:#ffd6e2!important;color:#862246!important}
+:is(#tab-promil,#tab-pregnancy) .ov{background:#077069!important;color:white!important}
+:is(#tab-promil,#tab-pregnancy) .subur{background:#b9f2df!important;color:#12574f!important}
+:is(#tab-promil,#tab-pregnancy) .next{background:#eadfff!important;color:#552e94!important}
+:is(#tab-promil,#tab-pregnancy) .pm-days [aria-pressed=true]{outline:2px solid #273c56;outline-offset:1px}
+:is(#tab-promil,#tab-pregnancy) .current,:is(#tab-promil,#tab-pregnancy) .pm-days [aria-current=date]{box-shadow:inset 0 -4px #2985df}
 .logged:after,.dot:before{content:"";display:inline-block;border-radius:50%;background:#cd507b;width:7px;height:7px}
 .logged:after{position:absolute;top:4px;right:4px}
 .pm-legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .pm-legend span{padding:4px 8px;border-radius:8px;font-size:13px;font-weight:600}
 .dot:before{margin-right:5px}
 .pm-hint{padding:12px;background:#fff3ea;border-radius:14px;margin:10px 0;font-size:14px}
-#tab-promil label,#tab-promil legend{display:block;font-size:15px;font-weight:600;margin:12px 0}
-#tab-promil input,#tab-promil textarea,#tab-promil select{padding:10px;border:1px solid #bad2da;background:white;border-radius:12px;width:100%;min-width:0;margin:4px 0;font-size:16px;font-weight:400}
-#tab-promil .pm-row input{width:auto}
-#tab-promil .pm-tick{display:flex;align-items:center;gap:10px;cursor:pointer}
-#tab-promil input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:#107973}
+:is(#tab-promil,#tab-pregnancy) label,:is(#tab-promil,#tab-pregnancy) legend{display:block;font-size:15px;font-weight:600;margin:12px 0}
+:is(#tab-promil,#tab-pregnancy) input,:is(#tab-promil,#tab-pregnancy) textarea,:is(#tab-promil,#tab-pregnancy) select{padding:10px;border:1px solid #bad2da;background:white;border-radius:12px;width:100%;min-width:0;margin:4px 0;font-size:16px;font-weight:400}
+:is(#tab-promil,#tab-pregnancy) .pm-row input{width:auto}
+:is(#tab-promil,#tab-pregnancy) .pm-tick{display:flex;align-items:center;gap:10px;cursor:pointer}
+:is(#tab-promil,#tab-pregnancy) input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:#107973}
 .pm-tick input:checked+span{color:#186a61;text-decoration:line-through}
 .pm-card progress{width:100%;accent-color:#107973;height:14px}
 .pm-chart{background:repeating-linear-gradient(white,white 24%,#e5eff4 25%);margin:12px 0}
@@ -60,45 +60,116 @@
  .pm-banner>div{z-index:1;width:73%}
  .pm-banner svg{position:absolute;width:33%;bottom:0;right:-10px;margin:0}
  .pm-banner p{font-size:14px}
- #pm-summary,.pm-card{padding:14px;border-radius:17px}
- #pm-nav{gap:1px}
- #tab-promil #pm-nav button{font-size:13px;padding:8px 1px;overflow-wrap:normal}
- #tab-promil .pm-days button{min-height:38px;border-radius:10px}
+ :is(#pm-summary,#pg-summary),.pm-card{padding:14px;border-radius:17px}
+ :is(#pm-nav,#pg-nav){gap:1px}
+ :is(#tab-promil,#tab-pregnancy) :is(#pm-nav,#pg-nav) button{font-size:13px;padding:8px 1px;overflow-wrap:normal}
+ :is(#tab-promil,#tab-pregnancy) .pm-days button{min-height:38px;border-radius:10px}
  .pm-days{gap:4px;font-size:13px}
- #pm-summary .pm-tiles button{font-size:13px;padding:10px}
+ :is(#pm-summary,#pg-summary) .pm-tiles button{font-size:13px;padding:10px}
  .pm-tiles strong{font-size:15px}
  .pm-card h3{font-size:17px}
 }
-@media(max-width:375px){#pm-nav{grid-template-columns:1fr 1fr}}
+@media(max-width:375px){:is(#pm-nav,#pg-nav){grid-template-columns:1fr 1fr}}
 .pm-month{position:relative;text-decoration:underline dotted #86b4b1;text-underline-offset:5px}
-#tab-promil .pm-month input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+:is(#tab-promil,#tab-pregnancy) .pm-month input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
 .pm-month input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .pm-month:focus-within{outline:2px solid #08746e}
 
 /* Cycle estimates and calendar controls */
-#tab-promil .pm-legend button{font-size:13px;padding:8px 10px;border:1px solid #d2e1e6;min-height:40px}
-#tab-promil .pm-legend button:after{content:' ›';font-weight:800}
-#tab-promil .pm-intro{background:linear-gradient(100deg,#f0fbf8,#fff);position:relative;padding-right:225px}
-#tab-promil .pm-intro .pm-primary{position:absolute;right:20px;top:50%;transform:translateY(-50%)}
+:is(#tab-promil,#tab-pregnancy) .pm-legend button{font-size:13px;padding:8px 10px;border:1px solid #d2e1e6;min-height:40px}
+:is(#tab-promil,#tab-pregnancy) .pm-legend button:after{content:' ›';font-weight:800}
+:is(#tab-promil,#tab-pregnancy) .pm-intro{background:linear-gradient(100deg,#f0fbf8,#fff);position:relative;padding-right:225px}
+:is(#tab-promil,#tab-pregnancy) .pm-intro .pm-primary{position:absolute;right:20px;top:50%;transform:translateY(-50%)}
 #pm-warning:not(:empty){color:#8b2549;padding:12px;background:#fff1f5;margin-bottom:12px;border-radius:10px}
 .pm-estimates{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:14px}
-#tab-promil .pm-estimates button{text-align:left;font-weight:500;font-size:14px;min-width:0}
+:is(#tab-promil,#tab-pregnancy) .pm-estimates button{text-align:left;font-weight:500;font-size:14px;min-width:0}
 .pm-estimates strong{display:block;font-size:16px}
 .pm-estimates [aria-pressed=true]{outline:2px solid #1c485d;outline-offset:2px}
 .pm-dial{width:194px;height:194px;position:relative;margin:16px auto}
-#tab-promil .pm-dial>.pm-tick-day{padding:0;min-height:0;position:absolute;left:calc(50% - 6px);top:2px;width:12px;height:19px;transform-origin:6px 95px;transform:rotate(var(--angle));background:#e0ebef;border-radius:6px}
+:is(#tab-promil,#tab-pregnancy) .pm-dial>.pm-tick-day{padding:0;min-height:0;position:absolute;left:calc(50% - 6px);top:2px;width:12px;height:19px;transform-origin:6px 95px;transform:rotate(var(--angle));background:#e0ebef;border-radius:6px}
 .pm-dial .pm-now{outline:3px solid #236fc9;outline-offset:1px}
-#tab-promil .pm-center{position:absolute;inset:29px;border-radius:50%;background:#f1fbf9;color:#075c58}
+:is(#tab-promil,#tab-pregnancy) .pm-center{position:absolute;inset:29px;border-radius:50%;background:#f1fbf9;color:#075c58}
 .pm-center strong{display:block;font-size:38px;line-height:1.2}
 .pm-dial+.pm-legend{justify-content:center}
 #pm-result,#pm-reason,#pm-periods{scroll-margin:100px 0}
 @media(max-width:800px){
- #tab-promil .pm-intro{padding:16px}
- #tab-promil .pm-intro .pm-primary{position:static;transform:none;margin-top:12px;width:100%}
+ :is(#tab-promil,#tab-pregnancy) .pm-intro{padding:16px}
+ :is(#tab-promil,#tab-pregnancy) .pm-intro .pm-primary{position:static;transform:none;margin-top:12px;width:100%}
  .pm-estimates{grid-template-columns:1fr 1fr}
  .pm-estimates button:first-child{grid-column:1/-1}
- #tab-promil .pm-estimates button{padding:10px;font-size:13px}
+ :is(#tab-promil,#tab-pregnancy) .pm-estimates button{padding:10px;font-size:13px}
  .pm-estimates strong{font-size:14px}
 }
 
-#tab-promil .pm-intro.pm-note{padding-right:16px}
+:is(#tab-promil,#tab-pregnancy) .pm-intro.pm-note{padding-right:16px}
+
+/* Shared journal, budget and pregnancy cards */
+:is(#pm-nav,#pg-nav){grid-template-columns:repeat(5,minmax(0,1fr))}
+.well-grid,.well-stack,.well-stats,.well-core,.well-metric,.well-mini{display:grid;gap:16px;min-width:0}
+.well-grid{grid-template-columns:minmax(0,1.8fr) minmax(315px,1fr);align-items:start}
+.well-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.well-stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.well-metric{background:white;border:1px solid #dce9ee;border-radius:18px;padding:16px;gap:5px;align-content:start}
+.well-metric span,.well-metric small{font-size:13px;color:#496577}
+.well-metric strong,.well-core strong,#well-report h2{font-size:20px;font-weight:800;line-height:1.25}
+.well-metric i,.well-group i,.well-options i{margin-right:7px;color:#0c7c71}
+.well-metric:nth-child(2n) i{color:#bd4f77}
+.well-chips,.well-tags,.well-lead{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.well-lead{gap:22px}
+.well-lead>div:not(.well-donut){flex:1 1 220px}
+.well-donut,.well-core{display:grid;place-items:center;border-radius:50%;width:132px;height:132px;margin:8px auto}
+.well-core{background:white;width:108px;height:108px;align-content:center;gap:1px;text-align:center}
+:is(#tab-promil,#tab-pregnancy) .well-chips button,.well-tags span,#tab-promil .well-options span{display:inline-flex;align-items:center;font-size:13px;border:1px solid #d5e6ea;border-radius:12px;padding:7px 10px;background:#f6fafb;min-height:36px}
+#tab-promil .well-chips [aria-pressed=true],#tab-promil .well-mini button.is-logged{background:#08756d;color:white}
+#tab-promil .well-options label{display:inline-block;position:relative;margin:2px 4px 3px 0;cursor:pointer;max-width:100%}
+#tab-promil .well-options legend{margin:7px 0 2px;font-size:14px}
+#tab-promil .well-options input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#tab-promil .well-options input:checked+span{background:#daf6ed;color:#075952;border-color:#28887c}
+#tab-promil .well-options input:focus-visible+span{outline:3px solid #297fb7}
+.well-form fieldset{min-width:0}
+#tab-promil .well-form textarea{margin-top:14px;min-height:88px}
+.well-form button{width:100%}
+.well-chart{background:linear-gradient(#edf8f8,#fff);border-radius:14px;overflow:auto}
+.well-chart svg{display:block}
+.well-tip,.well-tags span{background:#eaf8f5;color:#085d59;padding:6px 10px;border-radius:10px}
+.well-mini{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:13px;margin-top:14px}
+#tab-promil .well-mini button{padding:0;background:#f0f6f8;min-height:36px}
+#tab-promil button:disabled{opacity:.5;cursor:default}
+.well-entry{padding:14px 0;border-top:1px solid #e5eff4;margin-top:14px}
+.well-entry strong{display:block;margin-bottom:6px}
+.pm-card progress{appearance:none;background:#e5efef;border:0;border-radius:20px;overflow:hidden;height:9px}
+.pm-card progress::-webkit-progress-bar{background:#e5efef}
+.pm-card progress::-webkit-progress-value{background:var(--accent,#0d9488);border-radius:20px}
+.pm-card progress::-moz-progress-bar{background:var(--accent,#0d9488)}
+.well-group{background:linear-gradient(120deg,var(--tint,#e0f6ef),#fff 85%)}
+.tone-1,.tone-6{--tint:#edf3ff}.tone-2,.tone-5{--tint:#fff0f4}.tone-3,.tone-7{--tint:#fff5df}
+.well-group i{background:white;padding:11px;border-radius:12px}
+#tab-promil .well-read{padding:5px 0;text-align:left;font-size:14px}
+.well-alert,.well-alert strong{color:#993152;background:#fff1f4}
+.pm-card.well-alert p{color:#812640}
+:is(#tab-promil,#tab-pregnancy) .pm-row :is(input,select){max-width:100%;width:auto}
+#pg-body .pm-primary,.well-lead button{margin-top:12px}
+@media(max-width:1120px){
+ .well-grid{grid-template-columns:1fr}
+ .well-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ :is(#pm-nav,#pg-nav){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .well-stats,.well-grid,.well-stack{gap:9px}
+ .well-stats.three{grid-template-columns:1fr}
+ .well-metric{padding:11px}.well-metric strong{font-size:17px}
+ .well-lead{gap:8px}
+}
+@media print{
+ body:has(#tab-promil:not(.hidden) #well-report) *:not(:has(#well-report)):not(#well-report):not(#well-report *){display:none!important}
+ body:has(#tab-promil:not(.hidden) #well-report),body:has(#tab-promil:not(.hidden)) *:has(#well-report){
+ display:block!important;position:static!important;overflow:visible!important;width:100%!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important}
+ #well-report{box-shadow:none;border:0;padding:0;font-size:11pt}
+ #well-report svg{min-width:0!important;width:100%}
+ #well-report .pm-line,#well-report .well-chart{break-inside:avoid}
+ #well-report h3{break-after:avoid}
+}
+
+.well-right{scroll-margin-top:100px}
+@media(min-width:1121px){.well-jump{display:none}}
+.well-scale{display:block;margin-top:6px;color:#47637b}

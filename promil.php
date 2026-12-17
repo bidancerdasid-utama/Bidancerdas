@@ -1,7 +1,8 @@
 <?php
 // Called only from the authenticated active-member API.
 declare(strict_types=1);
-check((bool)(settings()['tool_promil']??1),'Ruang Promil sedang dinonaktifkan',403);
+$pregnancy=$a==='pregnancy';
+check((bool)(settings()[$pregnancy?'tool_pregnancy':'tool_promil']??1),'Fitur dinonaktifkan',403);
 function validPromilDate($date): bool {
     return is_string($date) && preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D',$date,$p)===1
         && checkdate((int)$p[2],(int)$p[3],(int)$p[1]) && $date<=gmdate('Y-m-d',time()+14*3600);
@@ -9,8 +10,26 @@ function validPromilDate($date): bool {
 function validateEntry(string $key,array $v):void {
     $money=fn($n)=>is_int($n)&&$n>=0&&$n<=1000000000000;
     $text=fn($s,$length)=>is_string($s)&&preg_match('/^.{0,'.$length.'}$/usD',$s)===1;
-    if($key==='plan'){
-        check(count($v)===5);
+    if($key==='pg-profile'){
+        $date=$v['date']??'';
+        check(count($v)===2 && is_string($date)&&preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D',$date,$parts)
+            && checkdate((int)$parts[2],(int)$parts[3],(int)$parts[1])
+            && in_array($v['basis']??null,['hpht','hpl'],true));
+        $offset=$v['basis']==='hpht'?0:280;
+        check($date<=gmdate('Y-m-d',time()+14*3600+86400*$offset));
+    }elseif($key==='pg-bag'){
+        check(array_is_list($v)&&count($v)<=12);
+        foreach($v as $n)check(is_int($n)&&$n>=0&&$n<12);
+        check(count(array_unique($v))===count($v));
+    }elseif(str_starts_with($key,'pg-weight-')){
+        check(validPromilDate(substr($key,10))&&count($v)===1&&isset($v['kg'])&&
+            (is_int($v['kg'])||is_float($v['kg']))&&$v['kg']>0&&$v['kg']<=600);
+    }elseif(str_starts_with($key,'pg-move-')){
+        check(preg_match('/^pg-move-[0-9]{13}$/D',$key)===1&&count($v)===2
+            &&validPromilDate($v['day']??null)&&is_int($v['count']??null)&&$v['count']>0&&$v['count']<=999);
+    }elseif($key==='plan'){
+        check(count($v)===5||count($v)===8);
+        if(count($v)===8)foreach(['transport','care','other'] as $field)check($money($v[$field]??null));
         foreach(['consult','lab','vitamin','target','saved'] as $field)check($money($v[$field]??null));
     }elseif($key==='checks'){
         check(array_is_list($v)&&count($v)<=16);
@@ -20,7 +39,7 @@ function validateEntry(string $key,array $v):void {
         check(count($v)===1&&is_bool($v['on']??null));
     }elseif(str_starts_with($key,'cost-')){
         check(preg_match('/^cost-[a-f0-9]{24}$/D',$key)===1 && count($v)===4
-            && validPromilDate($v['date']??null)&&in_array($v['category']??null,['consult','lab','vitamin'],true)
+            && validPromilDate($v['date']??null)&&in_array($v['category']??null,['consult','lab','vitamin','transport','care','other'],true)
             && $text($v['name']??null,70)&&$money($v['amount']??null)&&$v['amount']>0);
     }elseif(str_starts_with($key,'period-')){
         $start=substr($key,7);
@@ -41,7 +60,8 @@ function validateEntry(string $key,array $v):void {
 $op=$b['op']??'list';
 if($op==='list'){
     $items=[];
-    foreach(query('SELECT entry_key,payload,revision FROM member_promil WHERE member=?',[$id]) as $row){
+    $filter=$pregnancy?"LIKE 'pg-%'":"NOT LIKE 'pg-%'";
+    foreach(query("SELECT entry_key,payload,revision FROM member_promil WHERE member=? AND entry_key $filter",[$id]) as $row){
         $items[$row['entry_key']]=['value'=>json_decode($row['payload'],true),'rev'=>$row['revision']];
     }
     done(['items'=>(object)$items]);
@@ -49,6 +69,7 @@ if($op==='list'){
 $key=$b['key']??null;
 $rev=$b['rev']??null;
 check(is_string($key)&&preg_match('/^[a-z0-9-]{1,40}$/D',$key)===1&&is_string($rev));
+check(str_starts_with($key,'pg-')===$pregnancy);
 $conflict='Catatan berubah di perangkat lain. Muat ulang halaman.';
 if($op==='delete'){
     check($rev!==''&&query('DELETE FROM member_promil WHERE member=? AND entry_key=? AND revision=?',[$id,$key,$rev])->rowCount()===1,$conflict,409);
