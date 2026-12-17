@@ -66,9 +66,10 @@ function dashboard(){
     renderArticles();
     renderProducts();
     historyView();
-    switchTab('home');
     renderFavorites();
     personalize();
+    switchTab('home');
+    for(const shelf of document.querySelectorAll('.shelf'))shelf.hidden=!shelf.lastElementChild.childElementCount;
     if(!user.name&&!user.audience)editProfile();
 }
 function editProfile(phase=user.audience){
@@ -79,6 +80,14 @@ function editProfile(phase=user.audience){
         e.preventDefault();
         try{await api('profile',Object.fromEntries(new FormData(form)));location.reload()}catch(e){report(e)}
     };
+    const select=form.elements.audience;
+    const options=node('div','','phase-picker');
+    form.querySelector('.phase-picker')?.remove();select.parentElement.before(options);
+    for(const title of ['Program Hamil','Ibu Hamil','Nifas dan Menyusui','Ibu dengan Bayi','Ibu dengan Balita']){
+        homeButton(options,title,()=>{select.value=title;select.onchange()});
+    }
+    select.onchange=()=>[...options.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===select.value)));
+    select.onchange();
     el('personal').showModal();
 }
 const links=new Map();
@@ -117,6 +126,10 @@ function card(target,title,desc,label,click,image,key){
         box.append(fav);
     }
     el(target).append(box);
+    if(key&&['ebooks-grid','products-grid'].includes(target)){
+        const rail=el('home-featured-'+target.split('-')[0]);
+        if(rail.childElementCount<5)card(rail.id,title,desc,label,click,image,key);
+    }
 }
 function read(title,text){
     el('title').textContent=title;
@@ -138,16 +151,16 @@ function renderArticles(){
     if(!el('articles-grid').childElementCount)el('articles-grid').textContent='Artikel belum ditemukan.';
 }
 function renderProducts(){
-    el('products-grid').replaceChildren();
+    el('home-featured-products').replaceChildren();el('products-grid').replaceChildren();
     for(const x of catalog.products)card('products-grid',x.name,[x.category,x.price].filter(Boolean).join(' · '),x.link?'Lihat produk':'Tanya produk',()=>{
         if(x.link){location.href=x.link;return}
         location.href=document.querySelector('a[href^="https://wa.me/"]').href+'?text='+encodeURIComponent('Saya mau tanya tentang '+x.name);
     },x.img,'products:'+x.id);
 }
 function renderEbooks(){
-    el('ebooks-grid').replaceChildren();
+    el('home-featured-ebooks').replaceChildren();el('ebooks-grid').replaceChildren();
     for(const x of catalog.ebooks){
-        if(selectedEbookFilter!=='all'&&selectedEbookFilter!==x.type)continue;
+
         const locked=x.type==='paid'&&!user.premium;
         const unavailable=x.type==='paid'&&!x.full;
         const pct=user.progress[x.id]||0;
@@ -171,6 +184,7 @@ function renderEbooks(){
                     };
                 }catch(e){report(e)}
             },x.coverImg,'ebooks:'+x.id);
+        if(selectedEbookFilter!=='all'&&selectedEbookFilter!==x.type)el('ebooks-grid').lastChild.remove();
     }
 }
 async function save(kind,data){
@@ -287,39 +301,117 @@ function phaseCards(){
     }
     link('Lihat agenda',()=>showAgenda());
 }
+function homeButton(parent,label,action){
+    const b=node('button',label);b.type='button';b.onclick=action;parent.append(b);return b;
+}
+function journey(title,stat,copy,pct){
+    el('journey').textContent=title;
+    el('journey-stat').textContent=stat;
+    el('focus-copy').textContent=copy;
+    const meter=el('journey-progress');
+    meter.hidden=!Number.isFinite(pct);
+    if(!meter.hidden){
+        const v=Math.min(100,Math.max(0,Math.floor(pct)));
+        meter.firstChild.value=v;meter.firstChild.setAttribute('aria-label',title);
+        meter.lastChild.textContent=v+'%';
+    }
+}
+function dailyActions(rows){
+    const list=el('today-list');list.replaceChildren();
+    for(const [title,action,done] of rows){
+        const b=homeButton(list,title,action);
+        b.prepend(portalSymbol(done?'checklist':'ebooks'));
+        b.append(node('small',done?'Tercatat ›':'Buka ›'));
+    }
+}
 function phaseNavigation(){
-    const bar=document.querySelector('.day-nav');
-    if(!bar)return;
-    const phase=user.audience||"";
-    const choices={
-        'Program Hamil':[['promil','Promil',()=>goPromil()],['journal','Jurnal',()=>goPromil(1),'ebooks']],
-        'Ibu Hamil':[['pregnancy','Kehamilan',openPregnancy],['moves','Gerakan',()=>openPregnancyTab(3),'pregnancy']],
-        'Nifas dan Menyusui':[['nifas','Nifas',()=>nifas.open()],['feed','Menyusui',()=>nifas.open(2),'favorites']]
-    };
+    const phase=user.audience||'';
+    const hour=new Date().getHours();
+    el('hello').textContent='Selamat '+(hour<4||hour>=18?'malam':hour<11?'pagi':hour<15?'siang':'sore');
     document.querySelector('.sunrise').dataset.phase=phase;
-    const child=phase.startsWith('Ibu dengan ');
-    let links=choices[phase];
-    if(child){
-        const toddler=phase==='Ibu dengan Balita';
-        links=[['child',toddler?'Balita':phase==='Ibu dengan Bayi'?'Bayi':'Anak',()=>{
-            switchTab('home');phaseShortcut('home','child');el('phase-cards').scrollIntoView({block:'center'});
-        },'nifas'],toddler?['activity','Aktivitas',()=>openTask(true),'records']:['growth','Tumbuh',()=>{openGrowth();phaseShortcut('tools','growth')},'pregnancy']];
-    }
-    if(!links||(!child&&!el('tab-'+links[0][0])))return;
-    bar.querySelectorAll('button:not([data-tab=home],[data-tab=agenda],#all-menu)').forEach(b=>b.remove());
-    for(const [key,label,action,symbol] of links){
-        const b=node('button',label,'mobile-nav-item');
-        b.dataset.tab=key;b.prepend(portalSymbol(symbol||key));b.onclick=action;
-        bar.querySelector('[data-tab=agenda]').before(b);
-    }
-    document.dispatchEvent(new CustomEvent('portal-tab',{detail:document.querySelector('.dashboard-tab:not(.hidden)')?.id.slice(4)||'home'}));
-}
-function phaseShortcut(room,key){
-    if(!el('tab-'+room)?.classList.contains('hidden')){
-        document.dispatchEvent(new CustomEvent('phase-shortcut',{detail:{room,key}}));
-    }
-}
+    journey(phase||'Perjalanan Ibu','',el('focus-copy').textContent);
+    dailyActions([['Tambah agenda',()=>openTask(true)]]);
 
+    const grid=el('home-grid');grid.replaceChildren();
+    const menu=el('member-menu');menu.replaceChildren();
+    const shortcuts=['promil','pregnancy','nifas','tools','articles','ebooks','agenda','products','features'];
+    const labels=['Promil','Kehamilan','Nifas & ASI','Alat Ibu','Artikel','E-Book','Agenda','Produk','Semua Fitur'];
+    const source=tab=>document.querySelector('#desktop-nav '+(tab==='agenda'?'[onclick="showAgenda()"]':'[data-tab="'+tab+'"]'));
+    for(const [i,tab] of shortcuts.entries()){
+        const link=source(tab);
+        if(tab!=='features'&&(!link||link.hidden||link.classList.contains('hidden')))continue;
+        const b=homeButton(grid,labels[i],()=>link?link.click():switchTab('features'));
+        b.dataset.tab=tab;
+        b.prepend(node('span','','home-icon icon-'+i));
+    }
+    for(const [title,tabs] of [
+        ['Perjalanan Ibu',['promil','pregnancy','nifas']],['Edukasi',['tools','articles','ebooks']],
+        ['Rekomendasi',['products']],['Aktivitas Saya',['agenda','records','favorites']],['Akun',['profile','help']]
+    ]){
+        const section=node('section','');section.append(node('h3',title));
+        for(const tab of tabs){
+            const link=source(tab);
+            if(!link||link.hidden||link.classList.contains('hidden'))continue;
+            const b=homeButton(section,link.textContent.trim(),()=>link.click());
+            b.dataset.tab=tab;b.prepend(portalSymbol(tab));
+        }
+        if(section.childElementCount>1)menu.append(section);
+    }
+}
+let nursingTicket=0;
+async function refreshNursing(){
+    const ticket=++nursingTicket;
+    try{
+        const {items}=await api('nifas');
+        if(ticket!==nursingTicket||user.audience!=='Nifas dan Menyusui')return;
+        const today=dateKey(new Date()),day=items['nf-birth']?.value.day;
+        const age=(Date.parse(today)-Date.parse(day))/86400000;
+        if(age>=0)journey('Perjalanan nifas',age<42?'Hari ke-'+(age+1)+' dari 42':'Setelah 42 hari','Usia bayi '+age+' hari',age<42?(age+1)*100/42:null);
+        else journey('Perjalanan nifas','Mulai dari tanggal persalinan','Buka Ringkasan untuk mengisinya.');
+        dailyActions([['Catat pemulihan',()=>nifas.open(1),!!items['nf-recovery-'+today]],
+            ['Menyusui',()=>nifas.open(2),Object.keys(items).some(k=>k.startsWith('nf-feed-')&&dateKey(new Date(items[k].value.start))===today)],
+            ['Jurnal Ibu',()=>nifas.open(5),!!items['nf-journal-'+today]]]);
+    }catch{if(ticket===nursingTicket)el('focus-copy').textContent='Buka Ruang Nifas untuk memuat ulang catatan.'}
+}
+function quickNote(){
+    const dialog=el('quick-note'),options=el('quick-options');
+    options.replaceChildren();
+    function add(label,fn){
+        homeButton(options,label,()=>{dialog.close();fn()});
+    }
+    if(['Program Hamil','Pasangan Muda'].includes(user.audience)&&el('tab-promil')){
+        for(const [key,label] of [['period','Catat haid'],['journal','Isi jurnal'],['temp','Suhu basal'],['vitamin','Vitamin']])
+            add(label,()=>promil.quick(key));
+    }else if(user.audience==='Ibu Hamil'&&el('tab-pregnancy')){
+        for(const [i,title] of [[2,'Berat badan'],[3,'Gerakan bayi'],[5,'Jurnal kehamilan'],[1,'Jadwal kontrol']])
+            add(title,()=>openPregnancyTab(i));
+        if(!el('contraction-toggle-btn').closest('[hidden]'))add('Timer kontraksi',()=>{
+            switchTab('tools');el('contraction-toggle-btn').scrollIntoView({block:'center'});
+        });
+    }else if(user.audience==='Nifas dan Menyusui'&&el('tab-nifas')){
+        for(const [i,label] of [[2,'Mulai menyusui'],[3,'Catat ASI perah'],[1,'Catat pemulihan'],[5,'Isi jurnal'],[4,'Jadwal kontrol']])
+            add(label,()=>nifas.open(i,true));
+    }
+    add('Tambah kegiatan',()=>openTask(true));
+    dialog.showModal();
+}
+let agendaTicket=0;
+async function upcomingHome(){
+    const target=el('upcoming'),ticket=++agendaTicket;
+    try{
+        const {items}=await api('agenda',{op:'upcoming',day:dateKey(new Date())});
+        if(ticket!==agendaTicket)return;
+        target.replaceChildren();
+        for(const item of items){
+            const date=new Date(item.day_date+'T12:00:00');
+            homeButton(target,item.title,()=>showAgenda(date)).prepend(node('b',date.toLocaleDateString('id-ID',{day:'numeric',month:'short'})));
+        }
+        if(!items.length){
+            target.append(node('p','Belum ada agenda mendatang.'));
+            homeButton(target,'+ Tambah agenda',()=>openTask(true));
+        }
+    }catch{if(ticket===agendaTicket)target.textContent='Agenda belum bisa dimuat.'}
+}
 function personalize(){
     const options={
         'Program Hamil':['Siapkan pertanyaan dan catat jadwal konsultasi promil.','Bacaan promil','articles'],
@@ -352,7 +444,6 @@ function personalize(){
         el('focus-link').textContent='Buka Ruang Nifas';
         el('focus-link').onclick=()=>nifas.open();
     }
-    loadDay(new Date());
     el('agenda-date').onchange=e=>loadDay(e.target.value?new Date(e.target.value+'T12:00:00'):new Date());
     el('task-form').onsubmit=async e=>{
         e.preventDefault();
@@ -372,8 +463,7 @@ function dateKey(date){
     return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 }
 function showAgenda(date=new Date()){
-    switchTab('home');
-    document.dispatchEvent(new CustomEvent('portal-tab',{detail:'agenda'}));
+    switchTab('agenda');
     loadDay(date);
     el('planner').focus({preventScroll:true});
     el('planner').scrollIntoView({behavior:'instant'});
@@ -445,49 +535,18 @@ function drawProgress(items){
 
 // Mobile navigation uses the same destinations and permissions as the sidebar.
 if(el('member-menu')){
-    const drawer=el('member-menu'),links=drawer.querySelector('nav');
-    for(const b of document.querySelectorAll('.day-nav button'))b.querySelector('i').replaceWith(portalSymbol(b.dataset.tab||'menu'));
-    const groups=[
-        ['Utama',['home']],['Perjalanan Ibu',['promil','pregnancy','nifas']],
-        ['Edukasi',['tools','articles','ebooks']],['Rekomendasi',['products']],
-        ['Aktivitas Saya',['agenda','records','favorites']],['Akun',['profile','help']]
-    ];
-    let active='home';
-    function mark(tab,key){
-        active=tab;
-        const quick=document.querySelector('.day-nav [data-tab="'+key+'"]')||document.querySelector('.day-nav [data-tab="'+tab+'"]');
-        for(const b of document.querySelectorAll('.day-nav button,#member-menu [data-tab]')){
-            if(b===quick||(drawer.contains(b)&&b.dataset.tab===tab)||(!quick&&b.id==='all-menu'))b.setAttribute('aria-current','page');
+    for(const b of document.querySelectorAll('.day-nav [data-tab]'))b.prepend(portalSymbol(b.dataset.tab==='features'?'menu':b.dataset.tab));
+    document.addEventListener('portal-tab',e=>{
+        const tab=e.detail;
+        for(const b of document.querySelectorAll('.day-nav [data-tab]')){
+            if(b.dataset.tab===tab)b.setAttribute('aria-current','page');
             else b.removeAttribute('aria-current');
         }
-    }
-    document.addEventListener('phase-shortcut',e=>mark(e.detail.room,e.detail.key));
-    function openMenu(){
-        drawer.querySelector('.menu-account small').textContent=[el('sidebar-user-wa').textContent.trim(),user.audience].filter(Boolean).join(' · ');
-        for(const [tag,id] of [['b','sidebar-avatar'],['strong','sidebar-user-name']])
-            drawer.querySelector('.menu-account '+tag).textContent=el(id).textContent.trim();
-        links.replaceChildren();
-        for(const [title,tabs] of groups){
-            const section=document.createElement('section'),heading=document.createElement('h3');
-            heading.textContent=title;section.append(heading);
-            for(const tab of tabs){
-                const source=document.querySelector('#desktop-nav '+(tab==='agenda'?'[onclick="showAgenda()"]':'[data-tab="'+tab+'"]'));
-                if(!source||source.hidden||source.classList.contains('hidden'))continue;
-                const b=document.createElement('button');
-                b.dataset.tab=tab;b.append(portalSymbol(tab),source.textContent.trim());
-                b.onclick=()=>{drawer.close();source.click()};
-                section.append(b);
-            }
-            if(section.childElementCount>1)links.append(section);
+        if(tab==='home'&&user?.history){
+            upcomingHome();
+            if(user.audience==='Nifas dan Menyusui'&&el('tab-nifas'))refreshNursing();
         }
-        mark(active,document.querySelector('.day-nav [aria-current]')?.dataset.tab);drawer.showModal();drawer.scrollTop=0;
-    }
-    el('open-menu').onclick=el('all-menu').onclick=openMenu;
-    drawer.querySelector('.menu-top button').onclick=()=>drawer.close();
-    drawer.onclick=e=>{if(e.target===drawer&&e.clientX>drawer.getBoundingClientRect().right)drawer.close()};
-    matchMedia('(min-width:1024px)').addEventListener('change',e=>{if(e.matches)drawer.close()});
-    document.addEventListener('portal-tab',e=>mark(e.detail));
-    mark(document.querySelector('.dashboard-tab:not(.hidden)')?.id.slice(4)||'home');
+    });
 }
 
 // Keep core navigation readable when the external icon font is unavailable.

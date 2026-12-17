@@ -27,6 +27,7 @@ const promil=(()=>{
     const tabs=['Siklus','Jurnal','Persiapan','Keuangan','Laporan'];
     const intros=['Pilih tanggal untuk mencatat haid atau mengisi jurnal.','Lihat perubahan dari hari ke hari.','Tandai langkah yang sudah kamu bahas atau lakukan.','Pisahkan biaya promil dari tabungan persalinan.','Pilih isi yang ingin kamu bawa ke sesi konsultasi.'];
     const fields={
+        vitamin:['Vitamin','Sudah diminum','Belum diminum'],
         mucus:['Lendir serviks','Kering','Lengket','Seperti krim','Encer','Seperti putih telur'],
         lh:['Tes ovulasi','Positif','Negatif','Belum tes'],
         test:['Testpack','Positif','Negatif','Samar','Belum tes'],
@@ -88,26 +89,18 @@ const promil=(()=>{
         if(!['Program Hamil','Pasangan Muda'].includes(user.audience))return;
         home.hidden=false;home.replaceChildren();
         const c=cycle();
-        const r=box(home,'pm-row');
-        r.append(node('h2','Ruang Promil'));
-        button(r,'Catat hari ini',()=>{journalDay=today();goPromil(1)},'pm-primary');
-        const cards=box(home,'pm-tiles');
-        for(const [i,label,info] of [
-            [0,'Hari siklus',c.day?'Hari '+c.day:'Catat haid'],
-            [0,'Perkiraan subur',c.ov?fmt(c.first)+' sampai '+fmt(c.ov):'Lihat kalender'],
-            [2,'Persiapan',(val('checks')||[]).length+' dari 16'],
-            [3,'Keuangan','Buka anggaran']
-        ])button(cards,label,()=>goPromil(i)).append(node('strong',info));
-        if(c.ov)home.append(node('p','Est. haid berikutnya '+long(c.next)+'. Kalender tidak memastikan ovulasi. Jangan gunakan untuk kontrasepsi.'));
-        home.append(node('p',val('log-'+today())?'Jurnal hari ini sudah terisi':'Jurnal hari ini belum diisi'));
+        const log=val('log-'+today());
+        journey('Perjalanan promil',c.day?'Hari ke-'+c.day+' siklus':'Mulai catat siklus',c.next?'Perkiraan haid '+long(c.next):'Lihat kalender dan catatan siklus.');
+        dailyActions([['Jurnal hari ini',()=>quick('journal'),!!log],['Suhu basal',()=>quick('temp'),!!log?.temp],['Vitamin',()=>quick('vitamin'),log?.vitamin===1]]);
+        button(home,'Persiapan',()=>goPromil(2)).append(node('strong',' · '+(val('checks')||[]).length+' dari 16'));
         const logs=entries('log-').filter(k=>val(k).temp);
         if(logs.length)button(home,'Suhu terakhir · '+val(logs[0]).temp+' °C · '+fmt(logs[0].slice(4))+' · Lihat grafik',()=>goPromil(1));
-        el('focus-copy').textContent='Pantau siklus, isi jurnal, dan siapkan rencana bersama pasangan.';
+
         el('focus-link').textContent='Buka Ruang Promil';
         el('focus-link').onclick=()=>goPromil();
     }
     function render(){
-        phaseShortcut('promil',tab===1?'journal':'promil');
+
         root().replaceChildren();
         el('pm-heading').textContent=['Kalender siklus','Jurnal harian','Persiapan kehamilan','Keuangan keluarga','Laporan bulanan'][tab];
         el('pm-intro').textContent=intros[tab];
@@ -635,5 +628,12 @@ const promil=(()=>{
     document.addEventListener('member-ready',init);
     init();
     document.addEventListener('savings-updated',()=>{loading=null;items=null});
-    return {open};
+    async function quick(key){
+        switchTab('promil');el('page-title').textContent='Ruang Promil';
+        journalDay=today();await open(key==='period'?0:1);
+        if(!items||el('tab-promil').classList.contains('hidden'))return;
+        if(key==='period'){period();el('pm-form').elements.start.value=today()}
+        else{logDay(today());el('pm-form').elements[key]?.focus()}
+    }
+    return {open,quick};
 })();

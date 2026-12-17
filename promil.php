@@ -103,7 +103,8 @@ function validateEntry(string $key,array $v):void {
         check(str_starts_with($key,'log-')&&validPromilDate(substr($key,4)));
         $temp=$v['temp']??false;
         check($temp===''||((is_float($temp)||is_int($temp))&&$temp>=30&&$temp<=45),'Periksa suhu dalam °C');
-        check(count($v)===8&&$text($v['note']??null,500));
+        if(array_key_exists('vitamin',$v))check(in_array($v['vitamin'],[0,1,2],true));
+        check(count($v)===(isset($v['vitamin'])?9:8)&&$text($v['note']??null,500));
         foreach(['mucus'=>5,'lh'=>3,'test'=>4,'intimacy'=>2,'mood'=>5] as $field=>$max)
             check(isset($v[$field])&&is_int($v[$field])&&$v[$field]>=0&&$v[$field]<=$max);
         $sym=$v['symptoms']??null;

@@ -75,6 +75,9 @@ if ($a==='agenda') {
     check(is_string($day) && preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D',$day,$parts)===1 &&
         checkdate((int)$parts[2],(int)$parts[3],(int)$parts[1]),'Tanggal tidak valid');
     $op=$b['op']??'list';
+    if ($op==='upcoming') {
+        done(['items'=>query('SELECT day_date,title FROM member_agenda WHERE member=? AND day_date>=? AND completed=0 ORDER BY day_date,id LIMIT 3',[$id,$day])->fetchAll(PDO::FETCH_ASSOC)]);
+    }
     if ($op==='add') {
         check(is_string($b['title']??null));
         $title=trim($b['title']);

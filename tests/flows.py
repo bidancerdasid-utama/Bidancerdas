@@ -72,6 +72,8 @@ assert call('promil')['items'][entry['key']]['rev']==rev
 call('promil',dict(entry,op='delete',rev=rev))
 day=dict(day='2026-12-17')
 task=call('agenda',dict(day,op='add',title='private'))['items'][0]
+assert not call('agenda',dict(day,op='upcoming'),session=other)['items']
+assert call('agenda',dict(day,op='upcoming'))['items'][0]['title']=='private'
 call('agenda',dict(day,op='remove',task=task['id']),session=other)
 assert not call('agenda',day,session=other)['items']
 assert call('agenda',day)['items']==[task]

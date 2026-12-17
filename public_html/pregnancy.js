@@ -32,14 +32,13 @@ const pregnancy=(()=>{
         }
         home.hidden=false;home.replaceChildren();
         const a=age();
-        home.append(node('h2','Ruang Kehamilan'),node('p',a?a.label+' · Perkiraan lahir '+long(a.hpl):'Lengkapi tanggal untuk melihat usia kehamilan.'));
-        el('focus-copy').textContent=a?'Ikuti perkembangan si kecil dan siapkan kontrol berikutnya.':'Isi tanggal acuan untuk memulai perjalanan kehamilan.';
-        el('focus-link').textContent='Buka Ruang Kehamilan';
+        const tri=trimester(a?.week??null);
+        journey('Kehamilanku',a?a.label:'Mulai perjalanan Ibu',tri?'Trimester '+tri+' · HPL '+long(a.hpl):'Periksa tanggal acuan kehamilan.',tri?a.days*100/280:null);
+        el('focus-link').textContent=tri?'Lihat perkembangan ›':'Buka Ruang Kehamilan';
         el('focus-link').onclick=openPregnancy;
-        const links=box(home,'phase-links');
-        button(links,'Perkembangan si kecil',openPregnancy);
-        button(links,'Jurnal hari ini',()=>openPregnancyTab(5));
-        button(links,'Jadwal kontrol',()=>openPregnancyTab(1));
+        dailyActions([['Jurnal hari ini',()=>openPregnancyTab(5),!!val('pg-diary-'+today())],
+            ['Berat badan',()=>openPregnancyTab(2),!!val('pg-weight-'+today())]]);
+        button(home,'Jadwal kontrol',()=>openPregnancyTab(1));
         const visit=node('p','Memuat jadwal kontrol…');home.append(visit);
         api('agenda',{op:'anc'}).then(({items:tasks})=>{
             const next=upcoming(tasks);
@@ -976,7 +975,7 @@ const pregnancy=(()=>{
         if(nav.getBoundingClientRect().top<0)el('tab-pregnancy').scrollIntoView({block:'start'});
     }
     function render(){
-        phaseShortcut('pregnancy',tab===3?'moves':'pregnancy');
+
         clearInterval(timerId);
         nav.replaceChildren();root.replaceChildren();
         tabs.forEach((t,i)=>{

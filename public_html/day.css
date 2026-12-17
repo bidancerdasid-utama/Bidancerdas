@@ -58,21 +58,6 @@
 #agenda-date{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
 #agenda-date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 
-#member-menu{position:fixed;inset:0 auto 0 0;margin:0;border:0;border-radius:0 22px 22px 0;background:white;color:#16374b;width:min(88vw,365px);max-width:none;height:100dvh;max-height:100%;padding:0 14px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain;overflow:auto}
-#member-menu::backdrop{background:#09293775}
-html:has(#member-menu[open]){overflow:hidden}
-.menu-top,.menu-account{display:flex;gap:12px;align-items:center;padding:10px}
-.menu-top{position:sticky;top:0;justify-content:space-between;background:white;z-index:1;font-size:19px}
-.menu-account{background:linear-gradient(110deg,#def7f1,#f1fafc);border-radius:18px;padding:15px;overflow-wrap:anywhere}
-.menu-account b{flex:none;width:42px;height:42px;background:#04796f;color:white;border-radius:50%;display:grid;place-items:center}
-.menu-account small{display:block;color:#36615d}
-#member-menu h3{font-size:12px;color:#536779;font-weight:700;margin:16px 12px 4px}
-#member-menu button,#open-menu{min-width:44px;min-height:44px;border-radius:12px;color:#066c66;background:#eff9f7}
-#member-menu nav button,#member-menu .menu-logout{display:flex;width:100%;gap:12px;align-items:center;padding:10px 12px;background:white;font-weight:600;text-align:left;font-size:15px;color:#203f50}
-#member-menu nav i{width:20px;text-align:center}
-#member-menu nav button[aria-current]{background:#06766d;color:white}
-#member-menu .menu-logout{background:#fff2f4;color:#a52b4a;margin-top:16px}
-@media(prefers-reduced-motion:no-preference){#member-menu[open]{animation:drawer-in .2s ease-out}}
 @keyframes drawer-in{from{transform:translateX(-100%)}}
 @media(max-width:1023px){
  #dashboard-view header{padding:0 12px;height:58px}
@@ -98,15 +83,11 @@ html:has(#member-menu[open]){overflow:hidden}
 #phase-cards label{display:block;margin:16px 0 6px;font-size:14px;font-weight:700}
 #phase-cards input{display:block;min-height:44px;font-size:16px;margin-top:4px;background:white;border:1px solid #b8d6cf;border-radius:10px;padding:7px;max-width:100%}
 @media(max-width:1023px){
- #dashboard-view main,#dashboard-view header,#member-menu{box-sizing:border-box;padding-inline:clamp(12px,3.7vw,16px)!important}
+ #dashboard-view main,#dashboard-view header{box-sizing:border-box;padding-inline:clamp(12px,3.7vw,16px)!important}
  #dashboard-view main,.dashboard-tab,.day-grid>*{min-width:0;max-width:100%}
  #dashboard-view .day-nav{box-sizing:border-box;max-width:100%;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
  #dashboard-view .day-nav button{padding-inline:0;overflow-wrap:anywhere;text-align:center;line-height:1.25}
- #member-menu{width:min(89vw,348px)}
- #member-menu h3{margin:10px 10px 2px}
- #member-menu nav button{padding:8px 10px}
  .menu-account{padding:12px}
- #member-menu .menu-top{padding:6px 4px}
  #dashboard-view main>.dashboard-tab>.sunrise{margin-top:0}
  #dashboard-view main>.dashboard-tab>#phase-suggestion:not([hidden])+.sunrise{margin-top:12px}
  #phase-suggestion,#phase-cards{padding:14px}
@@ -123,9 +104,6 @@ html:has(#member-menu[open]){overflow:hidden}
 .sunrise[data-phase="Ibu dengan Balita"] .phase-art{background-position:100% 100%}
 .sunrise[data-phase="Nifas dan Menyusui"] .phase-art{background:url(nifas.webp) center/contain no-repeat}
 .sunrise:is([data-phase="Program Hamil"],[data-phase="Ibu Hamil"],[data-phase^="Ibu dengan"],[data-phase="Nifas dan Menyusui"]) svg{display:none}
-#member-menu nav section+section{border-top:1px solid #e6efed;margin-top:6px}
-#member-menu nav button{padding-block:6px;min-height:44px}
-#member-menu .menu-top{z-index:2}
 #pg-body .phase-transition{grid-column:1/-1;order:10}
 @media(max-width:760px){
  #dashboard-view .sunrise>div{padding:14px 0 14px 14px;max-width:67%}
@@ -142,3 +120,76 @@ html:has(#member-menu[open]){overflow:hidden}
  #dashboard-view main{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
  #dashboard-view .dashboard-tab{scroll-margin-top:68px}
 }
+/* Warm Motherhood */
+#dashboard-view header{justify-content:space-between}
+#dashboard-view header p{display:none}
+#dashboard-view #open-menu{display:grid;place-items:center;width:38px;height:44px}
+#dashboard-view #page-title{font-size:clamp(15px,4.7vw,20px);line-height:1.2;white-space:normal}
+#dashboard-view:has(#tab-home:not(.hidden)){background:linear-gradient(145deg,#fff1e5,transparent 300px),linear-gradient(205deg,#dcfbf0,transparent 290px),#fffdfb}
+#dashboard-view:has(#tab-home:not(.hidden)) header{background:#ffffffb8;border:0}
+#home-help,#phase,#tab-home button,.home-line button,#quick-options button,#member-menu button,.phase-picker button{min-height:44px;color:#026b63;font-weight:700}
+#home-help{flex:none;padding:0 12px;font-size:14px}
+#tab-home,#tab-features,#quick-note{color:#132244;line-height:1.4;overflow-wrap:anywhere}
+#tab-home h2,#tab-features h2,#quick-note h2{font-size:18px;line-height:1.3;font-weight:800}
+.home-person,.home-line{display:flex;gap:10px;align-items:center}
+.home-line{justify-content:space-between}
+.home-line button{font-size:13px;flex:none}
+.home-avatar{border-radius:50%;background:#daf4ea;overflow:hidden;flex:0 0 52px;height:52px}
+.home-avatar .phase-art{width:86px;max-width:none;margin:-2px 0 0 -17px}
+.home-person h1{font-size:clamp(18px,4.9vw,23px);font-weight:800}
+.home-person #phase{padding:0;font-size:14px;margin:-6px 0;background:none}
+#tab-home .sunrise{display:flex;align-items:center;background:linear-gradient(115deg,#e6f9ec,#bceedd);border-radius:21px;min-height:142px;color:#102649}
+#tab-home .sunrise>div{padding:15px 0 9px 16px;max-width:68%;width:68%}
+#tab-home .sunrise svg{display:none}
+#tab-home .sunrise .phase-art{display:block;bottom:0;right:-3%;width:min(39%,185px)}
+#journey,#journey-stat{display:block;font-weight:800}
+#journey{font-size:15px}
+#journey-stat{font-size:clamp(19px,5.5vw,29px);letter-spacing:-.035em}
+#focus-copy{font-size:14px}
+#tab-home #focus-link{padding:0;margin:0;text-align:left;font-size:14px;background:transparent}
+#journey-progress:not([hidden]){display:flex;gap:8px;align-items:center;font-weight:700;margin-top:6px}
+#journey-progress progress{appearance:none;height:9px;width:74%;border:0;background:#b5e3d4;border-radius:10px;overflow:hidden}
+#journey-progress progress::-webkit-progress-bar{background:#b5e3d4}
+#journey-progress progress::-webkit-progress-value{background:#068678;border-radius:10px}
+#journey-progress progress::-moz-progress-bar{background:#068678}
+#home-grid,.home-today,.home-next,#member-menu section,.home-scroll .panel{background:#fff;border:1px solid #f1ece9;border-radius:20px;box-shadow:0 6px 18px #57302109}
+#home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 4px;gap:7px 2px;margin-top:10px}
+#tab-home #home-grid button{color:#12213f;font-size:clamp(13px,3.65vw,16px);line-height:1.3;padding:2px 0 6px;border-radius:14px}
+#home-grid button:hover,#home-grid button:focus-visible{background:#e8f8f4}
+.home-icon{display:block;margin:auto;width:clamp(57px,17vw,80px);aspect-ratio:1;background:url(home-icons.webp) 0 0/300% 300% no-repeat}
+.icon-1{background-position:50% 0}.icon-2{background-position:100% 0}.icon-3{background-position:0 50%}.icon-4{background-position:50% 50%}.icon-5{background-position:100% 50%}.icon-6{background-position:0 100%}.icon-7{background-position:50% 100%}.icon-8{background-position:100% 100%}
+.home-columns,#member-menu{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.home-today,.home-next,#member-menu section{padding:14px;min-width:0}
+.home-columns .home-today{background:linear-gradient(115deg,#ffece9,#fff7f3)}
+#today-list button,#upcoming button,#member-menu button,#quick-options button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:9px 12px;background:white;margin-top:6px;font-size:14px}
+#today-list small{margin-left:auto;font-size:12px}
+#upcoming b{flex:none}
+#tab-home .home-today :is(#pm-summary,#pg-summary,#phase-cards){padding:0;background:none;box-shadow:none;border:0;margin-top:6px;font-size:14px}
+#tab-home .home-today :is(#pm-summary,#pg-summary) button{padding:6px;text-align:left;font-size:14px}
+.home-scroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px}
+.home-scroll .panel{flex:0 0 min(79%,300px);scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:12px;min-width:0}
+.home-scroll img{width:100%;height:130px;object-fit:cover;border-radius:12px}
+#home-featured-ebooks img{object-fit:contain;height:160px}
+.home-scroll :is(h3,p){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0}
+#tab-home .home-scroll button.cta{color:white;margin-top:auto}
+#member-menu h3{font-weight:800;margin-left:10px}
+#member-menu button,#quick-options button,.phase-picker button{background:#eff9f7}
+#quick-note{position:fixed;inset:auto 0 0;margin:auto;width:min(100%,520px);max-width:100%;background:white;padding:16px 18px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;max-height:90dvh;overflow:auto}
+#quick-note::backdrop{background:#10244370}
+.phase-picker{display:flex;gap:5px;flex-wrap:wrap}
+.phase-picker button{padding:5px 10px;border-radius:12px;font-size:13px}
+.phase-picker button[aria-pressed=true]{background:#06766d;color:white}
+@media(max-width:1023px){
+ #dashboard-view .day-nav button{font-size:12px;color:#233250;background:none}
+ #dashboard-view .day-nav button[aria-current]{color:#008274}
+ .day-nav .portal-symbol{width:22px;height:22px}
+ #write-today b{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#0bc4a9,#008479);color:white;font-size:32px;line-height:1;margin-top:-17px;box-shadow:0 4px 9px #00766922}
+ #dashboard-view main{min-width:0;padding-top:10px}
+}
+@media(min-width:760px){
+ #home-grid{grid-template-columns:repeat(3,1fr)}
+ .home-columns,#member-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tab-home .sunrise{min-height:186px}
+ #tab-home .sunrise .phase-art{right:5%}
+}
+@media(min-width:1024px){#tab-home .home-options #home-grid{grid-template-columns:repeat(auto-fit,minmax(95px,1fr))}}

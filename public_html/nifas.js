@@ -387,7 +387,7 @@ const nifas=(()=>{
     }
     function select(i){tab=i;status.textContent='';render()}
     function render(){
-        phaseShortcut('nifas',tab===2?'feed':'nifas');
+
         clearInterval(timer);root.replaceChildren();nav.replaceChildren();
         el('nf-title').textContent=headings[tab];
         el('nf-sub').textContent=['Pantau pemulihan dan rencanakan kontrol.','Catat perubahan yang Ibu rasakan.','Catat waktu dan sisi menyusui.','Pantau hasil perah dan penggunaan.','Simpan jadwal dan hasil pemeriksaan.','Bagaimana hari Ibu?'][tab];
@@ -399,11 +399,18 @@ const nifas=(()=>{
         [overview,()=>history('recovery'),feeding,milk,appointments,()=>history('journal')][tab]();
         button(root,'Laporan konsultasi / PDF',consultation,'nf-wide');
     }
-    return {async open(i=0){
+    return {async open(i=0,quick=false){
         if(busy)return;
         switchTab('nifas');el('page-title').textContent='Ruang Nifas & Menyusui';
         selected=today();month=selected.slice(0,7);busy=true;status.textContent='Memuat…';
         root.replaceChildren();nav.replaceChildren();clearInterval(timer);
-        try{await load();select(i)}catch(e){status.textContent=e.message;report(e)}finally{busy=false}
+        try{
+            await load();select(i);
+            if(quick&&!el('tab-nifas').classList.contains('hidden')){
+                if(i===1)entry('recovery');
+                if(i===3)pump();
+                if(i===5)entry('journal');
+            }
+        }catch(e){status.textContent=e.message;report(e)}finally{busy=false}
     }};
 })();

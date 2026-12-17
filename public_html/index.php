@@ -49,7 +49,7 @@ foreach ($catalog['ebooks'] as &$book) {
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <?php if($active&&($c['tool_nifas']??1)): ?><link rel="stylesheet" href="nifas.css?v=307"><?php endif;?>
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=307">
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=314">
 <?php if($active&&(($c['tool_promil']??1)||($c['tool_pregnancy']??1))): ?><link rel="stylesheet" href="promil.css?v=300"><?php if($c["tool_pregnancy"]??1): ?><link rel="stylesheet" href="pregnancy.css?v=296"><?php endif;?><?php endif;?><style>
 [hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
@@ -452,13 +452,16 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 
             <header class="sticky top-0 z-20 h-16 sm:h-20 bg-white/95 backdrop-blur border-b border-slate-200 px-3.5 sm:px-8 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <button class="lg:hidden" id="open-menu" aria-label="Buka menu utama" aria-controls="member-menu" aria-haspopup="dialog"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" style="margin:auto"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                    <button id="open-menu" onclick="switchTab('home')" aria-label="Ke Beranda">
+                      <svg width="33" height="33" viewBox="0 0 32 32" fill="#049989" aria-hidden="true"><path d="M16 15C-1 4 13-2 16 5 20-2 33 4 16 15M1 29v-9l8-4h10q4 3 0 5h-7v2h8l8-6q5 0 2 5l-10 8H9l-4-2Z"/></svg>
+                    </button>
                     <div class="min-w-0">
                         <h2 id="page-title" class="font-display font-bold text-sm sm:text-xl text-slate-900 truncate">Beranda Dashboard</h2>
                         <p class="text-[11px] text-slate-500 truncate"><?=$name?></p>
                     </div>
                 </div>
 
+                <button id="home-help" onclick="switchTab('help')">Bantuan ›</button>
                 </header>
 
 
@@ -466,25 +469,33 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 
 
                 <section id="tab-home" class="dashboard-tab space-y-6">
-<div id="phase-suggestion" hidden></div>
-<div class="sunrise"><span class="phase-art" aria-hidden="true"></span>
-    <svg aria-hidden="true" viewBox="0 0 400 240" preserveAspectRatio="xMaxYMax slice">
-      <circle cx="276" cy="110" r="92" fill="#ffffff18"/>
-      <circle cx="276" cy="110" r="65" fill="#ffffff22"/>
-      <circle cx="276" cy="110" r="46" fill="#ffdf9a"/>
-      <path d="M165 82q12 -8 21 4q7 -15 23 -13M220 50q9 -5 14 2q4 -9 13 -8" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
-      <path fill="#b3e9de" d="M0 210Q80 65 220 145T400 96V240H0Z"/>
-      <path fill="#46c4b6" d="M0 195Q120 240 230 155T400 125V240H0Z"/>
-      <path fill="#137d91" d="M0 160Q100 112 240 190T400 162V240H0Z"/>
-      <path fill="#095e72" d="M0 225Q148 260 280 188T400 170V240H0Z"/>
-    </svg>
-    <div><button onclick="editProfile()" id="phase" title="Ubah fase"></button>
-    <h1>Halo, <span id="welcome-user-name"></span>!</h1>
-    <p id="focus-copy"></p><button id="focus-link"></button></div>
+<div class="home-person">
+ <button class="home-avatar" aria-label="Profil saya" onclick="switchTab('profile')"><span class="phase-art"></span></button>
+ <div><h1><span id="hello"></span>, <span id="welcome-user-name"></span>!</h1>
+ <button onclick="editProfile()" id="phase"></button></div>
 </div>
+<div class="sunrise"><span class="phase-art" aria-hidden="true"></span>
+ <div><b id="journey"></b><strong id="journey-stat"></strong>
+ <p id="focus-copy"></p><div id="journey-progress" hidden><progress max="100"></progress><small></small></div>
+ <button id="focus-link"></button></div>
+</div>
+<section class="home-options"><h2>Mau lakukan apa hari ini?</h2><div id="home-grid"></div></section>
+<div id="phase-suggestion" hidden></div>
+<div class="home-columns"><section class="home-today">
+<div class="home-line"><h2>Aktivitas hari ini</h2><button class="hidden lg:block" onclick="quickNote()" aria-haspopup="dialog">+ Catat</button></div>
+<div id="today-list"></div>
 <?php if($c['tool_promil']??1): ?><div id="pm-summary" hidden></div><?php endif;?>
 <?php if($c['tool_pregnancy']??1): ?><div id="pg-summary" hidden></div><?php endif;?>
 <div id="phase-cards" hidden></div>
+</section>
+<section class="home-next"><div class="home-line"><h2>Agenda terdekat</h2><button onclick="showAgenda()">Lihat semua ›</button></div>
+<div id="upcoming"></div></section></div>
+<?php foreach(['articles'=>'Edukasi untuk Ibu','ebooks'=>'E-Book pilihan','products'=>'Produk rekomendasi'] as $type=>$heading): ?>
+<section class="shelf"><div class="home-line"><h2><?=$heading?></h2><button onclick="switchTab('<?=$type?>')">Lihat semua ›</button></div>
+<div id="home-featured-<?=$type?>" class="home-scroll"></div></section>
+<?php endforeach;?>
+</section>
+<section id="tab-agenda" class="dashboard-tab hidden">
 <div class="day-grid">
     <section class="panel" id="planner" tabindex="-1">
         <div class="day-row"><h2>Agenda saya</h2><button onclick="openTask()">+ Tambah</button></div>
@@ -500,24 +511,8 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
         <div class="panel"><h2>Bacaan saya</h2><p id="reading"></p><button onclick="switchTab('ebooks')">Buka perpustakaan →</button></div>
     </div>
 </div>
-<div class="shortcuts">
-<?php foreach(['tools'=>['calculator','Tools Ibu & Anak'],'articles'=>['newspaper','Artikel Edukasi'],'ebooks'=>['book-open','E-Book'],'products'=>['bag-shopping','Produk']] as $key=>[$icon,$label]): ?>
-<button onclick="switchTab('<?=$key?>')"><i class="fa-solid fa-<?=$icon?>"></i><?=$label?></button>
-<?php endforeach; ?>
-</div>
-<div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/80">
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Pilihan untuk Anda</h3>
-                                <button onclick="switchTab('articles')" class="text-xs font-bold text-tosca-600 hover:underline">Lihat Artikel Edukasi  →</button>
-                            </div>
-                            <div id="home-featured-articles" class="space-y-3">
-
-                            </div>
-                        </div>
-
 </section>
-
-
+<section id="tab-features" class="dashboard-tab hidden"><h2 class="hidden lg:block">Semua fitur</h2><nav id="member-menu" aria-label="Daftar fitur"></nav></section>
 <?php if($c['tool_promil']??1): ?>
 <section id="tab-promil" class="dashboard-tab hidden">
     <div class="pm-banner">
@@ -876,31 +871,26 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <a href="https://t.me/<?=esc($c['telegram'])?>">Telegram</a> · <a href="https://wa.me/<?=esc($c['wa'])?>">WhatsApp</a></div>
 <div class="panel"><button class="cta" onclick="editProfile()">Lengkapi profil</button>
 <button class="cta" onclick="switchTab('records')">Riwayat Saya</button><button class="cta" onclick="switchTab('favorites')">Favorit Saya</button><button class="cta" onclick="switchTab('help')">Bantuan</button></div>
-<button class="cta" onclick="el('renew').append(el('harga'));el('renew').showModal()">Perpanjang langganan</button></section>
+<button class="cta" onclick="el('renew').append(el('harga'));el('renew').showModal()">Perpanjang langganan</button><button class="cta" onclick="logoutUser()">Keluar / Ganti Akun</button></section>
 <section id="tab-records" class="dashboard-tab hidden panel"><h2 class="font-bold">Riwayat pribadi</h2><div id="records"></div></section>
             </main>
         </div>
 
 
-        <dialog id="member-menu" aria-label="Semua menu">
- <div class="menu-top"><strong>Semua menu</strong><button aria-label="Tutup menu" autofocus>&times;</button></div>
- <div class="menu-account"><b></b><div><strong></strong><small></small></div></div>
- <nav aria-label="Navigasi anggota"></nav>
- <button class="menu-logout" onclick="logoutUser()"><i class="fa-solid fa-right-from-bracket"></i> Keluar / Ganti Akun</button>
-</dialog>
+        <dialog id="quick-note" aria-label="Catat hari ini"><div class="home-line"><h2>Catat hari ini</h2><button onclick="el('quick-note').close()">Tutup</button></div><div id="quick-options"></div></dialog>
 <nav class="lg:hidden day-nav" aria-label="Navigasi cepat">
- <button onclick="switchTab('home')" data-tab="home" class="mobile-nav-item"><i class="fa-solid fa-house-medical"></i>Beranda</button>
- <?php if($c['tool_promil']??1): ?><button onclick="goPromil()" data-tab="promil" class="mobile-nav-item"><i class="fa-solid fa-seedling"></i>Promil</button><?php endif;?>
- <?php if($c['tool_pregnancy']??1): ?><button onclick="openPregnancy()" data-tab="pregnancy" class="mobile-nav-item"><i class="fa-solid fa-heart-pulse"></i>Kehamilan</button><?php endif;?>
- <button onclick="showAgenda()" data-tab="agenda" class="mobile-nav-item"><i class="fa-solid fa-calendar-days"></i>Agenda</button>
- <button id="all-menu" aria-haspopup="dialog" aria-controls="member-menu"><i class="fa-solid fa-bars"></i>Menu</button>
+ <button onclick="switchTab('home')" data-tab="home" class="mobile-nav-item">Beranda</button>
+ <button id="all-menu" onclick="switchTab('features')" data-tab="features">Fitur</button>
+ <button id="write-today" onclick="quickNote()" aria-haspopup="dialog"><b aria-hidden="true">+</b>Catat</button>
+ <button onclick="showAgenda()" data-tab="agenda">Agenda</button>
+ <button onclick="switchTab('profile')" data-tab="profile">Profil</button>
 </nav>
     </div><dialog id="task-dialog"><form id="task-form" class="space-y-4">
 <h2 class="font-bold text-lg">Tambah kegiatan</h2>
 <label>Tanggal<input type="date" required min="2000-01-01" max="2099-12-31" name="day"></label>
 <label>Kegiatan<input required maxlength="100" name="title" placeholder="Misalnya, siapkan pertanyaan untuk bidan"></label>
 <button class="cta">Simpan agenda</button><button type="button" onclick="el('task-dialog').close()">Batal</button>
-</form></dialog><dialog id="renew"><button onclick="this.closest('dialog').close()">Tutup</button></dialog><dialog id="personal"><form id="personalForm"><h2 class="font-bold text-lg">Apa fokusmu saat ini?</h2>
+</form></dialog><dialog id="renew"><button onclick="this.closest('dialog').close()">Tutup</button></dialog><dialog id="personal"><form id="personalForm"><h2 class="font-bold text-lg">Saat ini Ibu sedang dalam fase apa?</h2>
 <label>Nama panggilan<input name="name" maxlength="80"></label><label>Pilih fase atau peran<select name="audience"><option value="">Semua</option><?php foreach([...AUDIENCES,...CHILD_PHASES] as $v):?><option><?=$v?></option><?php endforeach;?></select></label>
 <p>Opsional. Fase mengatur Beranda dan bacaan. Kamu tetap bisa membuka ruangan lain. Mengubah fase tidak menghapus riwayat.</p><button class="cta">Simpan</button><button type="button" onclick="el('personal').close()">Nanti</button></form></dialog><?php endif;?>
 <dialog id="auth"><form id="entry" class="space-y-4">
@@ -916,4 +906,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=290"></script><script defer src="portal.js?v=307"></script><?php if($active&&(($c["tool_promil"]??1)||($c["tool_pregnancy"]??1))): ?><script defer src="wellness.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=307"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="bump.js?v=280"></script><script defer src="pregnancy.js?v=307"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=307"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=314"></script><script defer src="portal.js?v=314"></script><?php if($active&&(($c["tool_promil"]??1)||($c["tool_pregnancy"]??1))): ?><script defer src="wellness.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=314"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="bump.js?v=280"></script><script defer src="pregnancy.js?v=314"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=314"></script><?php endif;?></body></html>

@@ -16,7 +16,7 @@
             if (targetTab) targetTab.classList.remove('hidden');
 
             const titles = {
-                home: 'Dashboard Saya',
+                home: 'Bidan Cerdas', agenda:'Agenda saya', features:'Semua fitur',
                 tools: 'Tools Kesehatan Ibu & Anak',
                 articles: 'Artikel Edukasi Terlengkap',
                 ebooks: 'Perpustakaan Digital',
