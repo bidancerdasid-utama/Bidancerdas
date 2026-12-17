@@ -80,6 +80,13 @@ if ($a==='agenda') {
         $title=trim($b['title']);
         check(preg_match('/^.{1,100}$/uD',$title)===1,'Isi kegiatan hingga 100 karakter');
         query('INSERT INTO member_agenda(member,day_date,title) VALUES(?,?,?)',[$id,$day,$title]);
+    } elseif ($op==='edit-anc') {
+        check((bool)(settings()['tool_pregnancy']??1),'Fitur dinonaktifkan',403);
+        $task=$b['task']??null;$title=$b['title']??null;
+        check(is_int($task)&&$task>0&&is_string($title)&&trim($title)!==''&&preg_match('/^.{1,94}$/uD',$title));
+        check(is_string($b['oldDay']??null)&&is_string($b['oldTitle']??null));
+        check(query("UPDATE member_agenda SET day_date=?,title=? WHERE member=? AND id=? AND day_date=? AND BINARY title=? AND title LIKE 'ANC · %' AND completed=0",
+            [$day,'ANC · '.trim($title),$id,$task,$b['oldDay'],$b['oldTitle']])->rowCount()===1,'Jadwal sudah berubah atau tidak ada perubahan.',409);
     } elseif ($op==='set'||$op==='remove') {
         $task=$b['task']??null;
         check(is_int($task)&&$task>0);

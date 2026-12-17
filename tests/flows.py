@@ -63,6 +63,27 @@ assert not call('agenda',day,session=other)['items']
 assert call('agenda',day)['items']==[task]
 assert not call('agenda',dict(day,op='remove',task=task['id']))['items']
 call('agenda',dict(day='2026-02-30'),422)
+plan={'target':200,'saved':20,'consult':80,'lab':70,'vitamin':10,'other':23,'care':5,'transport':11}
+pr=call('promil',dict(entry,key='plan',value=plan))['rev']
+edit=dict(op='balance',key='plan',rev=pr,value=dict(target=300,saved=100))
+assert call('pregnancy')['planRev']==pr
+call('pregnancy',edit,409,session=other)
+call('pregnancy',dict(edit,value=dict(target=1,saved=-1)),422)
+call('pregnancy',dict(edit,value=dict(target=1,saved=1,consult=100)),422)
+nr=call('pregnancy',edit)['rev']
+call('pregnancy',edit,409)
+assert call('promil')['items']['plan']['value']==dict(plan,target=300,saved=100)
+call('promil',dict(op='delete',key='plan',rev=nr))
+contacts={k:dict(label='',phone='') for k in ['provider','hospital','partner','family','ride']}
+contacts['family']['phone']='tel:123'
+call('pregnancy',dict(entry,key='pg-contacts',value=contacts),422)
+call('pregnancy',dict(diary,value=dict(diary['value'],hours=25,taken=True)),422)
+anc=call('agenda',dict(day='2025-01-01',op='add',title='ANC · Kontrol'))['items'][0]
+update=dict(op='edit-anc',title='USG',oldTitle=anc['title'],oldDay='2025-01-01',day='2025-01-02',task=anc['id'])
+call('agenda',update,409,session=other)
+assert call('agenda',update)['items'][0]['title']=='ANC · USG'
+call('agenda',update,409)
+call('agenda',dict(op='remove',day='2025-01-02',task=anc['id']))
 call('agenda',dict(day,op='add',title='  '),422)
 call('logout')
 call('save',dict(kind='gizi'),401)

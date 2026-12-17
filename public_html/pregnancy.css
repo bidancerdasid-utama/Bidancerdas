@@ -100,3 +100,75 @@
 #pg-editor input[type=range]{accent-color:var(--lagoon);border:none;padding:0;min-height:38px}
 #pg-art{isolation:isolate}
 @media print{.pg-vault{display:none!important}}
+
+/* Week explorer */
+.gp-strip{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:8px 2px 12px;scroll-snap-type:x proximity}
+#tab-pregnancy .gp-strip button{background:white;border:1px solid #cfe8e4;flex:0 0 46px;scroll-snap-align:center;padding:5px}
+#tab-pregnancy .gp-strip button[aria-current]{box-shadow:inset 0 -4px #e5799a}
+#tab-pregnancy :is(.gp-strip,.gp-pills) button[aria-pressed=true]{background:#076c67;color:white}
+.pg-week,.gp-view,.gp-stage,.gp-value,.gp-measures{min-width:0}
+.gp-stage{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:15px;background:radial-gradient(circle at 28% 42%,#fff 2%,#ffe9ee 46%,#fff5eb);border-radius:24px;margin:14px 0;padding:22px 18px}
+.gp-stage .pg-illustration{width:100%;text-align:center;filter:drop-shadow(0 9px 10px #8c3c4820)}
+.gp-measures{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.gp-value,.gp-fruit{background:#ffffffda;border-radius:16px;padding:10px;text-align:center;display:grid;align-items:center}
+.gp-value strong{font-size:17px;color:#074f54;line-height:1.2}
+.gp-fruit{grid-column:1/-1;grid-template-columns:66px 1fr;font-size:14px;font-weight:700;text-align:left}
+.gp-fruit svg{width:100%}
+.gp-facts,.gp-exam{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.gp-fact{padding:16px;border-radius:17px;background:#e5f6f0}
+.gp-fact:nth-child(2){background:#fff0f5}
+.gp-fact:nth-child(3){background:#fff6e4}
+.gp-fact:nth-child(4){background:#eaf1ff}
+#pg-body .gp-fact p{margin-bottom:0}
+.gp-progress{position:relative;padding-right:90px;align-content:center}
+.gp-progress .well-donut{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:74px;height:74px;margin:0}
+.gp-progress .well-core{height:61px;width:61px}
+.gp-progress .well-core small{display:none}
+.gp-progress .well-core strong{font-size:16px}
+#pg-body .pg-safety{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pg-safety details{flex:1 1 275px}
+#pg-body .pg-safety button{min-height:38px;font-size:13px;background:#fff;padding:6px 10px}
+#pg-body .pg-safety strong{width:100%}
+.gp-phones{display:grid;gap:8px}
+.gp-phones a{padding:12px;background:#ddf6ef;color:#09655e;border-radius:13px;font-weight:700}
+.gp-exam label:nth-child(n+6){grid-column:1/-1}
+#pg-editor .gp-exam label{margin:0}
+#pg-editor .gp-exam label:nth-child(-n+5) textarea{height:46px;min-height:46px}
+.gp-pills,.gp-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+#tab-pregnancy .gp-pills button,.gp-legend span{font-size:13px;border-radius:12px;padding:8px;background:#edf6f7}
+#pg-editor .gp-pills button{display:grid;align-items:center;justify-items:center;min-width:38px}
+#pg-editor .gp-pills i{margin:0;font-size:19px}
+#pg-body [data-status=Terjadwal]{background:#dcedff;color:#164c72}
+#pg-body [data-status=Selesai]{background:#10766d;color:white}
+#pg-body [data-status=Terlewat]{background:#ffe2cb;color:#883b15}
+.gp-imt{height:10px;margin-top:20px;background:linear-gradient(90deg,#b8d8e9,#5aaea0,#0c6d65);border-radius:8px;position:relative}
+.gp-imt:before{content:"";position:absolute;left:var(--point);top:50%;transform:translate(-50%,-50%);height:19px;width:19px;border-radius:50%;background:#fff;border:4px solid #174866}
+.pg-tap{position:relative}
+.gp-step{position:absolute;top:26%;right:15%;color:#973559}
+.gp-bar{display:grid;align-items:center;grid-template-columns:100px 1fr 45px;gap:10px;margin:10px 0;font-size:14px}
+.pg-birth{position:relative;padding-right:172px}
+.pg-birth .well-donut{position:absolute;right:21px;top:15px}
+.gp-section{padding:4px 12px;border:none;background:#edf9f6;border-radius:14px;margin:10px 0}
+.gp-section:nth-child(2){background:#fff1f4}.gp-section:nth-child(3){background:#eff4ff}.gp-section:nth-child(4){background:#fff6e5}
+.gp-section summary,.pg-bag summary{font-weight:750}
+#pg-body .pg-bag{border:1px solid #deeaec}
+#pg-body .pg-bag summary{padding:0}
+#pg-body .pg-album .well-entry,#pg-editor .pg-album .well-entry{border-left:3px solid #75c5b8;padding-left:14px}
+@media(max-width:900px){
+ .gp-progress{padding-right:16px}.gp-progress .well-donut,.pg-birth .well-donut{position:static;transform:none;margin:6px auto}
+ .gp-progress .well-donut{width:61px;height:61px}.gp-progress .well-core{width:51px;height:51px}
+ .pg-birth{padding-right:16px}
+}
+@media(max-width:620px){
+ .gp-stage{grid-template-columns:1fr;gap:10px;padding:12px}
+ .gp-stage .pg-illustration{max-width:240px}
+ .gp-fruit{grid-template-columns:54px 1fr;padding:4px 12px}
+ .gp-facts,.gp-exam{grid-template-columns:1fr}
+ .gp-fact{padding:12px}
+ #pg-body .pg-safety button{flex:1 1 125px;min-height:44px}
+ #pg-body .pg-safety details{flex-basis:100%}
+}
+@media print{
+ #pg-paper svg{width:100%!important;min-width:0!important}
+ #pg-paper .pm-line{break-inside:avoid}
+}

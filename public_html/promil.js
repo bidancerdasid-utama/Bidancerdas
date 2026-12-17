@@ -628,5 +628,6 @@ const promil=(()=>{
     }
     document.addEventListener('member-ready',init);
     init();
+    document.addEventListener('savings-updated',()=>{loading=null;items=null});
     return {open};
 })();

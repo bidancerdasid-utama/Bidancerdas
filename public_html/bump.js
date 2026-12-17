@@ -30,7 +30,7 @@ function weekNotes(w){
 function bumpArtwork(tab,week){
     const early=week!==null&&week<10;
     const baby=early?'<path d="M140 42C91 22 66 109 129 128Q149 130 137 116Q121 105 133 92C166 90 170 54 140 42" fill="url(#peach)"/>':'';
-    const art=(tab===0||tab===3)&&!early?'<img alt="" src="bump-'+(week===null?1:week<20?0:week<30?1:2)+'.webp">':'';
+    const art=(tab===0||tab===3)&&!early?'<img alt="" src="bump-'+(week===null?1:week<15?0:week<19?'1x':week<23?'3x':week<28?1:week<34?'6x':2)+'.webp">':'';
     const drawings=[baby,
         '<rect x="69" y="32" rx="14" width="114" height="104" fill="white"/><path d="M70 63V48Q70 32 86 32H167Q183 32 183 48V63" fill="#ec7896"/><path d="M96 23v22m58-22v22m-51 52 15 14 30-32" stroke="#177c76" stroke-width="10" stroke-linecap="round" fill="none"/>',
         '<rect x="68" y="27" width="116" height="112" rx="25" fill="url(#mint)"/><path d="M86 62Q125 27 165 62L151 85Q125 73 100 85Z" fill="white"/><path d="M125 77l13-24" stroke="#da5373" stroke-width="6"/><path d="M91 117h18m32 0h18" stroke="white" stroke-width="8" stroke-linecap="round"/>',
@@ -42,7 +42,7 @@ function bumpArtwork(tab,week){
 }
 
 // Local-only vault. No photo, passphrase or encryption key goes into portal requests.
-async function openBumpAlbum(parent,login){
+async function openBumpAlbum(parent,login,weekOf){
     const {button,box,today,long}=wellness;
     const host=box(parent,'pg-vault'),message=node('p','');
     host.append(message);
@@ -101,8 +101,8 @@ async function openBumpAlbum(parent,login){
             form.append(node('button','Simpan di perangkat','pm-primary'));host.insertBefore(form,gallery);
             function draw(){
                 gallery.replaceChildren();message.textContent=photos.length+' dari 42 foto · Tutup untuk mengunci album.';
-                photos.forEach((x,i)=>{
-                    const row=box(gallery,'well-entry',long(x.day)),pic=node('img','');
+                photos.map((x,i)=>({x,i})).sort((a,b)=>b.x.day.localeCompare(a.x.day)).forEach(({x,i})=>{
+                    const w=weekOf(x.day),row=box(gallery,'well-entry',long(x.day)+(w!==null&&w>=0&&w<=42?' · Minggu '+w:'')),pic=node('img','');
                     pic.src=x.src;pic.alt='Foto pribadi';row.append(pic);
                     button(row,'Hapus foto',async()=>{
                         if(!confirm('Hapus foto ini dari perangkat?'))return;

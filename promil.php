@@ -10,7 +10,17 @@ function validPromilDate($date): bool {
 function validateEntry(string $key,array $v):void {
     $money=fn($n)=>is_int($n)&&$n>=0&&$n<=1000000000000;
     $text=fn($s,$length)=>is_string($s)&&preg_match('/^.{0,'.$length.'}$/usD',$s)===1;
-    if($key==='pg-profile'){
+    if($key==='pg-name'){
+        check(count($v)===1&&$text($v['baby']??null,40)&&trim($v['baby'])!=='');
+    }elseif($key==='pg-contacts'){
+        check(count($v)===5);
+        foreach(['provider','hospital','partner','family','ride'] as $name){
+            $contact=$v[$name]??null;
+            check(is_array($contact)&&count($contact)===2&&$text($contact['label']??null,80));
+            $phone=$contact['phone']??null;
+            check(is_string($phone)&&($phone===''||preg_match('/^\+?[0-9]{3,16}$/D',$phone)));
+        }
+    }elseif($key==='pg-profile'){
         $date=$v['date']??'';
         check(count($v)===2 && is_string($date)&&preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D',$date,$parts)
             && checkdate((int)$parts[2],(int)$parts[3],(int)$parts[1])
@@ -41,7 +51,12 @@ function validateEntry(string $key,array $v):void {
         check($next===''||(is_string($next)&&preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D',$next,$p)
             &&checkdate((int)$p[2],(int)$p[3],(int)$p[1])&&$next>substr($key,9)));
     }elseif(str_starts_with($key,'pg-diary-')){
-        check(validPromilDate(substr($key,9))&&count($v)===10);
+        check(validPromilDate(substr($key,9))&&in_array(count($v),[10,12],true));
+        if(count($v)===12){
+            $hours=$v['hours']??null;
+            check(($hours===''||((is_int($hours)||is_float($hours))&&$hours>=0&&$hours<=24))
+                &&is_bool($v['taken']??null));
+        }
         foreach(['symptoms','vitamin','activity','food','letter'] as $field)check($text($v[$field]??null,500));
         foreach(['mood','sleep','nausea','appetite'] as $field)check(is_int($v[$field]??null)&&$v[$field]>=0&&$v[$field]<=5);
         check(($v['water']??null)===''||(is_int($v['water']??null)&&$v['water']>=0&&$v['water']<=100));
@@ -102,17 +117,27 @@ if($op==='list'){
     foreach(query("SELECT entry_key,payload,revision FROM member_promil WHERE member=? AND entry_key $filter",[$id]) as $row){
         $items[$row['entry_key']]=['value'=>json_decode($row['payload'],true),'rev'=>$row['revision']];
     }
-    $balance=null;
+    $balance=null;$planRev=null;
     if($pregnancy&&(settings()['tool_promil']??1)){
-        $plan=query("SELECT payload FROM member_promil WHERE member=? AND entry_key='plan'",[$id])->fetchColumn();
-        if($plan)$balance=array_intersect_key(json_decode($plan,true),['saved'=>1,'target'=>1]);
+        $plan=query("SELECT payload,revision FROM member_promil WHERE member=? AND entry_key='plan'",[$id])->fetch();
+        $planRev=$plan['revision']??'';
+        if($plan)$balance=array_intersect_key(json_decode($plan['payload'],true),['saved'=>1,'target'=>1]);
     }
-    done(['items'=>(object)$items,'balance'=>$balance]);
+    done(['items'=>(object)$items,'balance'=>$balance,'planRev'=>$planRev]);
 }
 $key=$b['key']??null;
 $rev=$b['rev']??null;
 check(is_string($key)&&preg_match('/^[a-z0-9-]{1,40}$/D',$key)===1&&is_string($rev));
-check(str_starts_with($key,'pg-')===$pregnancy);
+// Only update savings, preserving all Promil categories and using its revision guard.
+if($pregnancy&&$op==='balance'){
+    check((bool)(settings()['tool_promil']??1),'Anggaran dinonaktifkan',403);
+    check($key==='plan'&&is_array($b['value']??null)&&count($b['value'])===2);
+    $json=query("SELECT payload FROM member_promil WHERE member=? AND entry_key='plan'",[$id])->fetchColumn();
+    $plan=$json?json_decode($json,true):['consult'=>0,'lab'=>0,'vitamin'=>0];
+    foreach(['target','saved'] as $field)$plan[$field]=$b['value'][$field]??null;
+    $b['value']=$plan;
+    $op='save';
+}else check(str_starts_with($key,'pg-')===$pregnancy);
 $conflict='Catatan berubah di perangkat lain. Muat ulang halaman.';
 if($op==='delete'){
     check($rev!==''&&query('DELETE FROM member_promil WHERE member=? AND entry_key=? AND revision=?',[$id,$key,$rev])->rowCount()===1,$conflict,409);
