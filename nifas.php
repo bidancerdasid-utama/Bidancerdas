@@ -24,6 +24,14 @@ function checkNifas(string $key,array $v):void {
             'journal'=>['mood','rest','support','note'],
             'visit'=>['result','question']
         };
+        // Keep old entries readable and allow older clients to finish a save.
+        if($m[1]==='recovery'){
+            if(isset($v['delivery'])) {
+                check(in_array($v['delivery'],['','Pervaginam','Operasi sesar','Lainnya'],true));
+                $fields[]='delivery';
+            }
+            if(isset($v['bleeding']))$fields[]='bleeding';
+        }
         $shape($fields);
         foreach($fields as $f)check($text($v[$f]));
         if($m[1]==='journal')check(in_array($v['mood'],['','Tenang','Senang','Cemas','Sedih','Lelah'],true));

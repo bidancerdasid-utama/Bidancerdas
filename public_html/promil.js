@@ -99,6 +99,7 @@ const promil=(()=>{
             [3,'Keuangan','Buka anggaran']
         ])button(cards,label,()=>goPromil(i)).append(node('strong',info));
         if(c.ov)home.append(node('p','Est. haid berikutnya '+long(c.next)+'. Kalender tidak memastikan ovulasi. Jangan gunakan untuk kontrasepsi.'));
+        home.append(node('p',val('log-'+today())?'Jurnal hari ini sudah terisi':'Jurnal hari ini belum diisi'));
         const logs=entries('log-').filter(k=>val(k).temp);
         if(logs.length)button(home,'Suhu terakhir · '+val(logs[0]).temp+' °C · '+fmt(logs[0].slice(4))+' · Lihat grafik',()=>goPromil(1));
         el('focus-copy').textContent='Pantau siklus, isi jurnal, dan siapkan rencana bersama pasangan.';
@@ -106,13 +107,14 @@ const promil=(()=>{
         el('focus-link').onclick=()=>goPromil();
     }
     function render(){
+        phaseShortcut('promil',tab===1?'journal':'promil');
         root().replaceChildren();
         el('pm-heading').textContent=['Kalender siklus','Jurnal harian','Persiapan kehamilan','Keuangan keluarga','Laporan bulanan'][tab];
         el('pm-intro').textContent=intros[tab];
         const nav=el('pm-nav');nav.replaceChildren();
         tabs.forEach((title,i)=>{
             const b=button(nav,title,()=>open(i));
-            b.prepend(portalSymbol(['agenda','ebooks','records','products','articles'][i]));
+            b.prepend(portalSymbol(['agenda','ebooks','checklist','wallet','articles'][i]));
             b.setAttribute('aria-pressed',tab===i);
         });
         [calendar,journal,checklist,finance,monthly][tab]();

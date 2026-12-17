@@ -113,3 +113,32 @@ html:has(#member-menu[open]){overflow:hidden}
  .phase-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .phase-links button:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* Phase-specific artwork uses one transparent 2 × 2 sheet. */
+.phase-art{display:block;flex:none;width:min(30%,145px);aspect-ratio:1;background:url(phases.webp) 0 0/200% 200% no-repeat}
+.sunrise .phase-art{display:none;position:absolute;right:2%;bottom:3%;width:min(32%,210px)}
+.sunrise:is([data-phase="Program Hamil"],[data-phase="Ibu Hamil"],[data-phase^="Ibu dengan"],[data-phase="Nifas dan Menyusui"]) .phase-art{display:block}
+.sunrise[data-phase="Ibu Hamil"] .phase-art{background-position:100% 0}
+.sunrise[data-phase^="Ibu dengan"] .phase-art{background-position:0 100%}
+.sunrise[data-phase="Ibu dengan Balita"] .phase-art{background-position:100% 100%}
+.sunrise[data-phase="Nifas dan Menyusui"] .phase-art{background:url(nifas.webp) center/contain no-repeat}
+.sunrise:is([data-phase="Program Hamil"],[data-phase="Ibu Hamil"],[data-phase^="Ibu dengan"],[data-phase="Nifas dan Menyusui"]) svg{display:none}
+#member-menu nav section+section{border-top:1px solid #e6efed;margin-top:6px}
+#member-menu nav button{padding-block:6px;min-height:44px}
+#member-menu .menu-top{z-index:2}
+#pg-body .phase-transition{grid-column:1/-1;order:10}
+@media(max-width:760px){
+ #dashboard-view .sunrise>div{padding:14px 0 14px 14px;max-width:67%}
+ #dashboard-view .sunrise h1{font-size:24px;margin:4px 0;overflow-wrap:anywhere}
+ #focus-copy{font-size:14px;line-height:1.4}
+ #dashboard-view #focus-link{margin-top:10px;padding:8px 10px;min-height:44px;line-height:1.25}
+ #dashboard-view #tab-home>*+*{margin-top:14px}
+ #tab-promil .pm-banner{padding:12px 14px;min-height:122px}
+ #tab-promil .pm-banner>div{width:70%}
+ #tab-promil .pm-banner h2,#tab-nifas #nf-title{font-size:22px;line-height:1.2;margin:4px 0}
+ #tab-promil .pm-banner p,#nf-sub{font-size:14px;line-height:1.4}
+ #tab-promil .pm-banner small{font-size:11px}
+ #dashboard-view .day-nav button{font-size:clamp(11px,3.05vw,13px)}
+ #dashboard-view main{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+ #dashboard-view .dashboard-tab{scroll-margin-top:68px}
+}

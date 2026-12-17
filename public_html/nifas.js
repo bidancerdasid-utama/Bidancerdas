@@ -4,7 +4,7 @@ const nifas=(()=>{
     const tabs=['Ringkasan','Pemulihan','Menyusui','ASI perah','Kontrol','Jurnal'];
     const headings=['Waktu untuk Ibu','Pemulihan Ibu','Sesi menyusui','Persediaan ASI','Kunjungan nifas','Jurnal Ibu'];
     const fields={
-        recovery:{body:'Kondisi tubuh',wound:'Kondisi luka, jika ada',symptoms:'Keluhan',exam:'Catatan pemeriksaan'},
+        recovery:{delivery:'Jenis persalinan',bleeding:'Catatan perdarahan',body:'Kondisi tubuh',wound:'Kondisi luka, jika ada',symptoms:'Keluhan',exam:'Catatan pemeriksaan'},
         visit:{result:'Hasil pemeriksaan',question:'Pertanyaan untuk bidan atau dokter'},
         journal:{mood:'Perasaan hari ini',rest:'Istirahat',support:'Dukungan keluarga',note:'Catatan pribadi'}
     };
@@ -41,7 +41,7 @@ const nifas=(()=>{
     dialog.oninput=()=>dirty=true;
     dialog.oncancel=e=>{if(busy||dirty&&!confirm('Tutup tanpa menyimpan?'))e.preventDefault()};
     window.addEventListener('beforeunload',e=>{
-        if(session||busy||dirty&&dialog.open){e.preventDefault();e.returnValue=true}
+        if((session&&!recoverable)||busy||dirty&&dialog.open){e.preventDefault();e.returnValue=true}
     });
     function form(title,saveLabel,submit){
         modal(title);
@@ -60,9 +60,38 @@ const nifas=(()=>{
     function dateField(f,day,max=today()){
         return field(f,'day','Tanggal','date',day,{min:'2000-01-01',max,required:true});
     }
+    // Store only timer state in this tab. A new login gets a new scope.
+    let scope='',feedKey='',recoverable=false;
+    const draft='bc.nifas.timer';
+    function remember(){
+        recoverable=false;
+        try{
+            if(session&&scope){
+                sessionStorage.setItem(draft,JSON.stringify({scope,feedKey,session}));
+                recoverable=true;
+            }else sessionStorage.removeItem(draft);
+        }catch{}
+    }
+    function restore(next){
+        if(scope&&scope!==next){session=null;recoverable=false}
+        scope=next;
+        if(session&&items[feedKey]){session=null;remember()}
+        if(session||!scope)return;
+        try{
+            const saved=JSON.parse(sessionStorage.getItem(draft));
+            if(!saved)return;
+            const v=saved.session;
+            if(saved.scope!==scope||!/^nf-feed-[a-f0-9]{24}$/.test(saved.feedKey)||items[saved.feedKey]||
+                !v||!['Kiri','Kanan'].includes(v.side)||!Number.isSafeInteger(v.start)||v.start>Date.now()||
+                Date.now()-v.start>86400000||(v.end!==undefined&&(!Number.isSafeInteger(v.end)||v.end<=v.start||v.end>Date.now()))){
+                sessionStorage.removeItem(draft);return;
+            }
+            feedKey=saved.feedKey;session=v;recoverable=true;
+        }catch{}
+    }
     async function load(){
         const data=await api('nifas');
-        items=data.items;visits=data.visits;
+        items=data.items;visits=data.visits;restore(data.timerScope);
     }
     async function change(fn){
         if(busy)return;
@@ -115,6 +144,7 @@ const nifas=(()=>{
         }
         note(dialog,'Jika tidak ada kontak tersimpan, segera cari bantuan langsung di IGD terdekat.');
     }
+    el('nf-phone').prepend(portalSymbol('phone'));
     el('nf-phone').onclick=emergency;
     function overview(){
         const day=value('nf-birth')?.day;
@@ -123,6 +153,9 @@ const nifas=(()=>{
         if(day&&age>=0){
             line(c,'Persalinan',long(day));line(c,'Hari nifas','Hari ke-'+(age+1));
             line(c,'Usia bayi',age+' hari');
+            const progress=add(c,'progress');progress.max=42;progress.value=Math.min(age+1,42);
+            progress.setAttribute('aria-label','Perjalanan 42 hari pertama');
+            note(c,age<42?'Hari '+(age+1)+' dari 42 hari pertama':'42 hari pertama sudah berlalu. Catatan tetap tersedia.');
         }else note(c,'Isi tanggal untuk melihat hitungan hari dan usia bayi. Fitur catatan tetap bisa digunakan.');
         button(c,day?'Ubah tanggal persalinan':'Saya sudah melahirkan',birth,'nf-main');
         if(el('tab-pregnancy'))button(c,'Lihat riwayat kehamilan',openPregnancy);
@@ -131,6 +164,8 @@ const nifas=(()=>{
         line(daily,'Kontrol berikutnya',next?long(next.day_date):'Belum dijadwalkan');
         const feeds=rows('feed').filter(k=>dateKey(new Date(value(k).start))===today());
         line(daily,'Sesi menyusui tercatat',String(feeds.length));
+        feedStats(daily);
+        if(session)button(daily,'Buka sesi belum tersimpan',()=>select(2),'nf-main');
         line(daily,'Stok tercatat',rows('milk').reduce((n,k)=>n+remaining(value(k)),0)+' ml');
         button(daily,'Catat pemulihan',()=>entry('recovery'));
         button(daily,'Atur kontrol',()=>select(4));
@@ -156,7 +191,21 @@ const nifas=(()=>{
         });
         const input=dateField(f,day);input.readOnly=locked;
         for(const [key,label] of Object.entries(labels))
-            field(f,key,label,key==='mood'?['','Tenang','Senang','Cemas','Sedih','Lelah']:'textarea',value(k)?.[key]||'');
+            field(f,key,label,key==='delivery'?['','Pervaginam','Operasi sesar','Lainnya']:key==='mood'?['','Tenang','Senang','Cemas','Sedih','Lelah']:'textarea',value(k)?.[key]||'');
+        if(kind==='journal'){
+            const mood=f.elements.mood;
+            const group=node('div','','nf-moods');mood.parentElement.after(group);
+            const sync=()=>[...group.children].forEach(b=>b.setAttribute('aria-pressed',String(mood.value===b.title)));
+            for(const label of ['Tenang','Senang','Cemas','Sedih','Lelah']){
+                const b=button(group,label,()=>{mood.value=mood.value===label?'':label;dirty=true;sync()});
+                b.title=label;
+                const face=portalSymbol('favorites');
+                const mouth={Senang:'M7 13Q12 22 17 13Z',Tenang:'M8 15Q12 18 16 15',Cemas:'M7 16l3-2 3 2 3-2',Sedih:'M8 17Q12 12 16 17',Lelah:'M9 16h6'};
+                face.firstChild.setAttribute('d','M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0 '+(label==='Lelah'?'M7 10h3m4 0h3':'M8 9v1m8-1v1')+mouth[label]);
+                b.prepend(face);
+            }
+            mood.onchange=sync;sync();mood.hidden=true;
+        }
         input.onchange=()=>{
             if(!input.value||!input.validity.valid)return;
             const saved=value('nf-'+kind+'-'+input.value);
@@ -171,12 +220,19 @@ const nifas=(()=>{
         const c=card(root,{journal:'Riwayat jurnal',visit:'Hasil & pertanyaan',recovery:'Riwayat pemulihan'}[kind],'nf-wide');
         button(c,kind==='visit'?'Tulis hasil kontrol':kind==='journal'?'Isi jurnal hari ini':'Catat kondisi hari ini',()=>entry(kind),'nf-main');
         const keys=rows(kind);
+        if(kind==='visit')note(c,'Satu catatan per tanggal. Jika Ibu dan bayi kontrol bersama, tulis hasil keduanya di catatan yang sama.');
         if(!keys.length)note(c,'Pilih tanggal dan isi bagian yang ingin Ibu catat.');
         for(const k of keys){
             const day=k.slice(-10),row=add(c,'article');
             add(row,'strong',long(day));describe(row,k);
             button(row,'Ubah',()=>entry(kind,day,true));remove(row,k);
         }
+    }
+    function feedStats(c){
+        const all=rows('feed').map(value);
+        if(all.length)line(c,'Sesi terakhir',all[0].side+' · '+time(all[0].start));
+        const total=all.filter(v=>dateKey(new Date(v.start))===today()).reduce((sum,v)=>sum+v.end-v.start,0);
+        line(c,'Durasi sesi dimulai hari ini',duration(total));
     }
     function feeding(){
         const c=card(root,'Timer menyusui','nf-soft');
@@ -186,18 +242,18 @@ const nifas=(()=>{
         if(!session){
             note(c,'Pilih sisi untuk memulai. Simpan setiap sisi sebagai sesi terpisah.');
             for(const side of ['Kiri','Kanan'])button(c,'Mulai '+side.toLowerCase(),()=>{
-                session={start:Date.now(),side};render();
+                feedKey=newKey('feed');session={start:Date.now(),side};remember();render();
             },'nf-main');
         }else{
             note(c,session.side+' · '+time(session.start));
             if(!session.end){
                 timer=setInterval(tick,1000);
-                button(c,'Selesai',()=>{session.end=Math.max(Date.now(),session.start+1);render()},'nf-main');
-            }else button(c,'Simpan sesi',()=>save(newKey('feed'),session,()=>session=null),'nf-main');
-            button(c,'Buang sesi',()=>{if(confirm('Buang sesi ini?')){session=null;render()}});
-            note(c,'Simpan sebelum menutup atau memuat ulang halaman.');
+                button(c,'Selesai',()=>{session.end=Math.max(Date.now(),session.start+1);remember();render()},'nf-main');
+            }else button(c,'Simpan sesi',()=>save(feedKey,session,()=>{session=null;remember()}),'nf-main');
+            button(c,'Buang sesi',()=>{if(confirm('Buang sesi ini?')){session=null;remember();render()}});
+            note(c,recoverable?'Timer dapat dipulihkan di tab ini selama sesi login masih aktif, maksimal 24 jam. Simpan sebelum keluar.':'Simpan sebelum menutup atau memuat ulang halaman.');
         }
-        records('feed','Sesi tersimpan');
+        feedStats(c);records('feed','Sesi tersimpan');
     }
     function pump(){
         const f=form('Catat ASI perah','Simpan ASI',data=>{
@@ -229,6 +285,10 @@ const nifas=(()=>{
     function records(kind,title){
         const c=card(root,title),keys=rows(kind);
         if(!keys.length)note(c,'Catatan pertama akan muncul setelah disimpan.');
+        if(kind==='milk'){
+            keys.sort((a,b)=>Number(!remaining(value(a)))-Number(!remaining(value(b)))||value(a).start-value(b).start);
+            note(c,'Satu catatan per wadah. Stok tersisa diurutkan dari waktu perah paling awal.');
+        }
         for(const k of keys){
             const r=add(c,'article');add(r,'strong',time(value(k).start));describe(r,k);
             if(kind==='milk'&&remaining(value(k)))button(r,'Gunakan ASI',()=>useMilk(k));
@@ -270,11 +330,12 @@ const nifas=(()=>{
         }
         button(c,'Tambah jadwal',()=>{
             const f=form('Kontrol nifas','Simpan jadwal',data=>change(async()=>{
-                await schedule({op:'add',day:data.day,title:'Nifas · '+(data.title.trim()||'Kontrol nifas')});
+                await schedule({op:'add',day:data.day,title:'Nifas · '+data.person+' · '+(data.title.trim()||'Kontrol')});
                 selected=data.day;month=selected.slice(0,7);
             }));
             dateField(f,selected,'2099-12-31');
-            field(f,'title','Keperluan','text','Kontrol nifas',{maxLength:90});
+            field(f,'person','Untuk',['Ibu','Bayi'],'Ibu');
+            field(f,'title','Keperluan','text','Kontrol',{maxLength:82});
         },'nf-main');
         if(selected<=today())button(c,'Catat hasil tanggal ini',()=>entry('visit',selected,true));
         const list=card(root,'Agenda nifas');
@@ -326,6 +387,7 @@ const nifas=(()=>{
     }
     function select(i){tab=i;status.textContent='';render()}
     function render(){
+        phaseShortcut('nifas',tab===2?'feed':'nifas');
         clearInterval(timer);root.replaceChildren();nav.replaceChildren();
         el('nf-title').textContent=headings[tab];
         el('nf-sub').textContent=['Pantau pemulihan dan rencanakan kontrol.','Catat perubahan yang Ibu rasakan.','Catat waktu dan sisi menyusui.','Pantau hasil perah dan penggunaan.','Simpan jadwal dan hasil pemeriksaan.','Bagaimana hari Ibu?'][tab];

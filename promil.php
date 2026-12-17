@@ -131,7 +131,8 @@ if($op==='list'){
     }
     if($nifas){
         $visits=query("SELECT id,day_date,title,completed FROM member_agenda WHERE member=? AND title LIKE 'Nifas · %' ORDER BY day_date,id",[$id])->fetchAll();
-        done(['items'=>(object)$items,'visits'=>$visits]);
+        $_SESSION['timerScope']??=bin2hex(random_bytes(16));
+        done(['items'=>(object)$items,'visits'=>$visits,'timerScope'=>$_SESSION['timerScope']]);
     }
     done(['items'=>(object)$items,'balance'=>$balance,'planRev'=>$planRev]);
 }

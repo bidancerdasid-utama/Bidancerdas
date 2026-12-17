@@ -221,7 +221,10 @@ const pregnancy=(()=>{
                 firstDraw=false;
             });
             const header=box(panel,'pm-row');
-            header.append(node('h3','Minggu '+w+' · Trimester '+trimester(w)));
+            if(parent.classList.contains('pg-week')){
+                parent.querySelector('h3').textContent='Perkembangan minggu ke-'+w;
+                parent.querySelectorAll('.pg-track span').forEach((x,i)=>x.classList.toggle('current',i+1===trimester(w)));
+            }else header.append(node('h3','Minggu '+w+' · Trimester '+trimester(w)));
             if(w!==current&&current>0&&current<=40)button(header,'Kembali ke minggu ini',()=>draw(current));
             const hero=box(panel,'gp-stage'),art=box(hero,'pg-illustration');
             if(w>=4)art.innerHTML=bumpArtwork(0,w);else art.append(node('strong','Awal siklus'));
@@ -290,11 +293,6 @@ const pregnancy=(()=>{
             const prompt=card(right,'Beranda masih memakai fase '+(user.audience||'umum'));
             button(prompt,'Atur Beranda Ibu Hamil',()=>editProfile('Ibu Hamil'));
         }
-        if(el('tab-nifas')){
-            const transition=card(right,'Setelah persalinan');
-            note(transition,'Riwayat kehamilan tetap tersimpan saat beralih fase.');
-            button(transition,'Buka Ruang Nifas',()=>nifas.open());
-        }
         const setup=node('details','','pm-card date-setup');
         setup.open=!t;setup.append(node('summary',t?'Ubah tanggal acuan':'Tanggal acuan'));
         (t?right:left).append(setup);
@@ -305,7 +303,7 @@ const pregnancy=(()=>{
         if(v)del(setup,'pg-profile','Hapus tanggal');
         note(setup,'Perkiraan dari HPHT memakai 280 hari. Jika tanggalnya meragukan atau siklus tidak teratur, gunakan HPL dari tenaga kesehatan.');
         if(t){
-            const c=card(left,'Minggu kehamilan '+a.week,'pg-week');
+            const c=card(left,'Perkembangan minggu ke-'+a.week,'pg-week');
             const track=box(c,'pg-track');
             for(let i=1;i<=3;i++)track.append(node('span','Trimester '+i,i===t?'current':''));
             const start=Math.min(40,Math.max(1,a.week));
@@ -340,6 +338,11 @@ const pregnancy=(()=>{
             button(first,'Tulis jurnal tanpa tanggal acuan',()=>select(5));
         }
         reading(right,t);
+        if(el('tab-nifas')){
+            const transition=card(root,'Setelah persalinan','phase-transition');
+            note(transition,'Riwayat kehamilan tetap tersimpan saat beralih fase.');
+            (a&&a.days>=252?primary:button)(transition,'Buka Ruang Nifas',()=>nifas.open());
+        }
     }
     function schedule(data){
         return change(async()=>{await api('agenda',data);loadDay(new Date())});
@@ -973,6 +976,7 @@ const pregnancy=(()=>{
         if(nav.getBoundingClientRect().top<0)el('tab-pregnancy').scrollIntoView({block:'start'});
     }
     function render(){
+        phaseShortcut('pregnancy',tab===3?'moves':'pregnancy');
         clearInterval(timerId);
         nav.replaceChildren();root.replaceChildren();
         tabs.forEach((t,i)=>{

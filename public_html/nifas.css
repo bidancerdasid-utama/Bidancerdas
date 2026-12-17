@@ -51,3 +51,22 @@
  #nf-paper article{break-inside:avoid}
  #nf-paper h2{font-size:16pt;font-weight:bold}
 }
+#tab-nifas .nf-alert{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:10px 12px}
+.nf-alert strong,.nf-alert details[open]{grid-column:1/-1}
+#tab-nifas #nf-phone{grid-column:2;grid-row:2;margin:0;padding:4px 8px}
+#tab-nifas .nf-alert details[open]{grid-row:3}
+#tab-nifas .nf-alert summary{min-height:44px;line-height:1.4;padding:10px 0}
+#tab-nifas #nf-phone svg{vertical-align:middle;margin-right:4px;width:16px}
+.nf-card progress{width:100%;accent-color:#08756e}
+@media(max-width:380px){
+ #tab-nifas .nf-alert{font-size:13px;column-gap:4px}
+ #tab-nifas #nf-phone{padding-inline:5px;font-size:13px}
+}
+#nf-dialog select[hidden]{display:none}
+.nf-moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(57px,1fr));gap:4px}
+#nf-dialog .nf-moods button{margin:0;font-size:12px;padding:6px 0}
+.nf-moods svg{display:block;margin:0 auto 4px;width:24px;height:24px}
+.nf-card progress{appearance:none;height:8px;border:0;overflow:hidden;border-radius:8px;background:#dbefeb}
+.nf-card progress::-webkit-progress-bar{background:#dbefeb}
+.nf-card progress::-webkit-progress-value{background:#08756e}
+.nf-card progress::-moz-progress-bar{background:#08756e}

@@ -48,8 +48,8 @@ foreach ($catalog['ebooks'] as &$book) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<?php if($active&&($c['tool_nifas']??1)): ?><link rel="stylesheet" href="nifas.css?v=300"><?php endif;?>
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=300">
+<?php if($active&&($c['tool_nifas']??1)): ?><link rel="stylesheet" href="nifas.css?v=307"><?php endif;?>
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=307">
 <?php if($active&&(($c['tool_promil']??1)||($c['tool_pregnancy']??1))): ?><link rel="stylesheet" href="promil.css?v=300"><?php if($c["tool_pregnancy"]??1): ?><link rel="stylesheet" href="pregnancy.css?v=296"><?php endif;?><?php endif;?><style>
 [hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
@@ -467,7 +467,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 
                 <section id="tab-home" class="dashboard-tab space-y-6">
 <div id="phase-suggestion" hidden></div>
-<div class="sunrise">
+<div class="sunrise"><span class="phase-art" aria-hidden="true"></span>
     <svg aria-hidden="true" viewBox="0 0 400 240" preserveAspectRatio="xMaxYMax slice">
       <circle cx="276" cy="110" r="92" fill="#ffffff18"/>
       <circle cx="276" cy="110" r="65" fill="#ffffff22"/>
@@ -522,14 +522,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <section id="tab-promil" class="dashboard-tab hidden">
     <div class="pm-banner">
         <div><small>RUANG PROMIL</small><h2 id="pm-heading">Siklus saya</h2><p id="pm-intro"></p></div>
-        <svg viewBox="0 0 180 145" aria-hidden="true">
-          <circle cx="102" cy="77" r="66" fill="#fff8ed"/>
-          <path d="M88 145Q68 93 107 56M91 145Q126 96 150 92M79 142Q66 101 34 92" fill="none" stroke="#11746b" stroke-width="4"/>
-          <path fill="#359c87" d="M85 124Q31 120 31 62Q80 68 85 124M99 137Q115 75 177 82Q164 134 99 137"/>
-          <g fill="#f68aa4" transform="translate(111 50)">
-            <ellipse rx="18" ry="29" cy="-18"/><ellipse rx="18" ry="29" cy="-18" transform="rotate(72)"/><ellipse rx="18" ry="29" cy="-18" transform="rotate(144)"/><ellipse rx="18" ry="29" cy="-18" transform="rotate(216)"/><ellipse rx="18" ry="29" cy="-18" transform="rotate(288)"/><circle r="14" fill="#ffdc80"/>
-          </g>
-        </svg>
+        <span class="phase-art" aria-hidden="true"></span>
     </div>
     <div id="pm-nav"></div><div id="pm-status" role="status"></div>
     <div id="pm-content"></div>
@@ -923,4 +916,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=290"></script><script defer src="portal.js?v=300"></script><?php if($active&&(($c["tool_promil"]??1)||($c["tool_pregnancy"]??1))): ?><script defer src="wellness.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=300"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="bump.js?v=280"></script><script defer src="pregnancy.js?v=300"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=301"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=290"></script><script defer src="portal.js?v=307"></script><?php if($active&&(($c["tool_promil"]??1)||($c["tool_pregnancy"]??1))): ?><script defer src="wellness.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=307"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="bump.js?v=280"></script><script defer src="pregnancy.js?v=307"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=307"></script><?php endif;?></body></html>
