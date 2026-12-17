@@ -151,6 +151,7 @@ const nifas=(()=>{
         const age=day?Math.round((Date.parse(today())-Date.parse(day))/86400000):null;
         const c=card(root,day?'Perjalanan Ibu':'Mulai dari tanggal persalinan','nf-soft');
         if(day&&age>=0){
+            button(c,'Buka Ruang Si Kecil',()=>kids.open());
             button(c,'Buat profil anak dari tanggal ini',()=>kids.open('new',day));
             line(c,'Persalinan',long(day));line(c,'Hari nifas','Hari ke-'+(age+1));
             line(c,'Usia bayi',age+' hari');
@@ -161,15 +162,22 @@ const nifas=(()=>{
         button(c,day?'Ubah tanggal persalinan':'Saya sudah melahirkan',birth,'nf-main');
         if(el('tab-pregnancy'))button(c,'Lihat riwayat kehamilan',openPregnancy);
         const next=visits.find(x=>!+x.completed&&x.day_date>=today());
-        const daily=card(root,'Hari ini');
-        line(daily,'Kontrol berikutnya',next?long(next.day_date):'Belum dijadwalkan');
+        const daily=card(root,'Hari ini','nf-daily');
+        const tiles=add(daily,'div','','nf-tiles');
+        const [nursing,stock,recovery,control]=['Menyusui','ASI perah','Pemulihan','Kontrol'].map(t=>{
+            const tile=add(tiles,'div');add(tile,'strong',t);return tile;
+        });
+        add(control,'span',next?long(next.day_date):'Belum dijadwalkan');
         const feeds=rows('feed').filter(k=>dateKey(new Date(value(k).start))===today());
-        line(daily,'Sesi menyusui tercatat',String(feeds.length));
+        add(nursing,'span',feeds.length+' sesi hari ini');
+        button(nursing,'Buka sesi',()=>select(2));
+        add(recovery,'span',rows('recovery').some(k=>value(k).day===today())?'Tercatat hari ini':'Belum dicatat hari ini');
         feedStats(daily);
         if(session)button(daily,'Buka sesi belum tersimpan',()=>select(2),'nf-main');
-        line(daily,'Stok tercatat',rows('milk').reduce((n,k)=>n+remaining(value(k)),0)+' ml');
-        button(daily,'Catat pemulihan',()=>entry('recovery'));
-        button(daily,'Atur kontrol',()=>select(4));
+        button(stock,'Catat ASI',()=>select(3));
+        add(stock,'span',rows('milk').reduce((n,k)=>n+remaining(value(k)),0)+' ml');
+        button(recovery,'Catat pemulihan',()=>entry('recovery'));
+        button(control,'Atur kontrol',()=>select(4));
         const tips=card(root,'Bacaan untuk Ibu','nf-wide');
         const stages=[
             ['Hari pertama','Catat siapa yang bisa membantu di rumah dan simpan nomor fasilitas kesehatan.'],

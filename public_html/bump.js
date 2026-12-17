@@ -42,7 +42,7 @@ function bumpArtwork(tab,week){
 }
 
 // Local-only vault. No photo, passphrase or encryption key goes into portal requests.
-async function openBumpAlbum(parent,login,weekOf){
+async function openBumpAlbum(parent,login,weekOf,childBirth=null){
     const {button,box,today,long}=wellness;
     const host=box(parent,'pg-vault'),message=node('p','');
     host.append(message);
@@ -98,12 +98,17 @@ async function openBumpAlbum(parent,login,weekOf){
             const form=node('form',''),gallery=box(host,'pg-album');
             form.innerHTML='<label>Tanggal<input required type="date" min="2000-01-01" name="day"></label><label>Pilih JPG, PNG atau WebP (maks. 5 MB)<input required type="file" accept="image/jpeg,image/png,image/webp" name="photo"></label>';
             form.elements.day.value=form.elements.day.max=today();
+            if(childBirth){
+                form.elements.day.min=childBirth;
+                const label=node('label','Cerita momen ini (opsional)'),caption=node('textarea','');
+                caption.maxLength=500;caption.name='caption';label.append(caption);form.append(label);
+            }
             form.append(node('button','Simpan di perangkat','pm-primary'));host.insertBefore(form,gallery);
             function draw(){
                 gallery.replaceChildren();message.textContent=photos.length+' dari 42 foto · Tutup untuk mengunci album.';
                 photos.map((x,i)=>({x,i})).sort((a,b)=>b.x.day.localeCompare(a.x.day)).forEach(({x,i})=>{
                     const w=weekOf(x.day),row=box(gallery,'well-entry',long(x.day)+(w!==null&&w>=0&&w<=42?' · Minggu '+w:'')),pic=node('img','');
-                    pic.src=x.src;pic.alt='Foto pribadi';row.append(pic);
+                    pic.src=x.src;pic.alt='Foto pribadi';row.append(pic);if(childBirth&&x.caption)row.append(node('p',x.caption));
                     button(row,'Hapus foto',async()=>{
                         if(!confirm('Hapus foto ini dari perangkat?'))return;
                         host.inert=true;
@@ -125,7 +130,10 @@ async function openBumpAlbum(parent,login,weekOf){
                     const scale=Math.min(1,900/Math.max(img.width,img.height));
                     canvas.width=Math.max(1,img.width*scale);canvas.height=Math.max(1,img.height*scale);
                     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close();
-                    await store([{day:form.elements.day.value,src:canvas.toDataURL('image/jpeg',.8)},...photos]);
+                    const photo={day:form.elements.day.value,src:canvas.toDataURL('image/jpeg',.8)};
+                    if(childBirth)photo.caption=form.elements.caption.value;
+                    await store([photo,...photos]);
+                    if(childBirth)form.elements.caption.value='';
                     form.elements.photo.value='';draw();
                 }catch{message.textContent='Foto gagal disimpan. Periksa file dan ruang perangkat, lalu buka ulang album.'}
                 finally{host.inert=false}

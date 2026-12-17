@@ -239,7 +239,7 @@ const pregnancy=(()=>{
             const food=['Tambahkan sayur dan buah yang sudah dicuci ke menu hari ini.','Pilih protein seperti tahu, tempe atau telur matang.','Coba sumber serat seperti oat atau roti gandum.','Siapkan camilan sederhana seperti buah dan yoghurt pasteurisasi.'];
             const prep=['Catat tanggal acuan dan riwayat kesehatan.','Siapkan pertanyaan untuk pemeriksaan berikut.','Periksa rencana perjalanan dan isi tas persalinan.'];
             [['Si kecil',facts[0]],['Tubuh ibu',facts[1]],['Ide nutrisi',food[(w-1)%4]],['Persiapan',prep[trimester(w)-1]]].forEach(([title,text])=>{
-                const item=box(cards,'gp-fact');item.append(node('strong',title));note(item,text);
+                const item=box(cards,'gp-fact');item.append(portalSymbol(['nifas','pregnancy','promil','checklist'][cards.children.length-1]),node('strong',title));note(item,text);
             });
         }
         draw(initial);return draw;
@@ -289,8 +289,11 @@ const pregnancy=(()=>{
         const grid=box(root,'well-grid overview-grid'),left=box(grid,'well-stack'),right=box(grid,'well-stack');
         nextVisit(right);
         if(t&&['Program Hamil','Pasangan Muda',''].includes(user.audience)){
-            const prompt=card(right,'Beranda masih memakai fase '+(user.audience||'umum'));
+            const prompt=card(right,'Sesuaikan Beranda dengan kehamilan Ibu?','pg-offer');
+            prompt.append(node('small','Tampilkan usia kehamilan dan jadwal kontrol. Riwayat promil tetap tersimpan.'));
             button(prompt,'Atur Beranda Ibu Hamil',()=>editProfile('Ibu Hamil'));
+            button(prompt,'Nanti saja',()=>{deferPhase=true;prompt.remove();phaseSuggestion(false)});
+            if(deferPhase)prompt.remove();
         }
         const setup=node('details','','pm-card date-setup');
         setup.open=!t;setup.append(node('summary',t?'Ubah tanggal acuan':'Tanggal acuan'));

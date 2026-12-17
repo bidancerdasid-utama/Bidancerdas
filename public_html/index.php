@@ -49,7 +49,7 @@ foreach ($catalog['ebooks'] as &$book) {
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <?php if($active&&($c['tool_nifas']??1)): ?><link rel="stylesheet" href="nifas.css?v=307"><?php endif;?>
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=322">
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=337">
 <?php if($active&&(($c['tool_promil']??1)||($c['tool_pregnancy']??1))): ?><link rel="stylesheet" href="promil.css?v=300"><?php if($c["tool_pregnancy"]??1): ?><link rel="stylesheet" href="pregnancy.css?v=296"><?php endif;?><?php endif;?><style>
 [hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
@@ -76,7 +76,7 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
             animation: pulse-soft 2.5s infinite ease-in-out;
         }
    </style>
-<?php if($active): ?><link rel="stylesheet" href="children.css?v=321"><?php endif;?>
+<?php if($active): ?><link rel="stylesheet" href="children.css?v=337"><?php endif;?>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-tosca-100 selection:text-tosca-900 overflow-x-hidden">
 
@@ -920,4 +920,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=323"></script><script defer src="portal.js?v=322"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=280"></script><script defer src="child-who.js?v=320"></script><script defer src="child-play.js?v=321"></script><script defer src="children.js?v=323"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=320"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=323"></script><script defer src="portal.js?v=337"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=337"></script><script defer src="child-who.js?v=320"></script><script defer src="child-play.js?v=321"></script><script defer src="children.js?v=337"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=337"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=337"></script><?php endif;?></body></html>

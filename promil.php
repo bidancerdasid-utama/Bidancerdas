@@ -138,8 +138,33 @@ if($op==='list'){
         $_SESSION['timerScope']??=bin2hex(random_bytes(16));
         done(['items'=>(object)$items,'visits'=>$visits,'timerScope'=>$_SESSION['timerScope']]);
     }
-    if($children)done(['items'=>(object)$items,'selected'=>$_SESSION['selectedChild'][$id]??'']);
+    if($children){
+        // Bind appointments to a child ID even if names are identical or later edited.
+        $appointments=[];
+        foreach(query("SELECT id,day_date,title,completed FROM member_agenda WHERE member=? AND title LIKE 'Imunisasi · %' ORDER BY day_date,id",[$id]) as $visit){
+            $link=$items['kd-appt-'.$visit['id']]['value']['child']??null;
+            if($link)$appointments[$link][]=array_intersect_key($visit,array_flip(['day_date','title','completed']));
+        }
+        done(['items'=>(object)$items,'selected'=>$_SESSION['selectedChild'][$id]??'','appointments'=>(object)$appointments]);
+    }
     done(['items'=>(object)$items,'balance'=>$balance,'planRev'=>$planRev]);
+}
+if($children&&$op==='appointment'){
+    $kid=$b['child']??null;$day=$b['day']??null;$vaccine=$b['vaccine']??null;
+    check(is_string($kid)&&preg_match('/^[a-f0-9]{16}$/D',$kid));
+    check(is_string($day)&&preg_match('/^(20[0-9]{2})-(\d{2})-(\d{2})$/D',$day,$parts)&&checkdate((int)$parts[2],(int)$parts[3],(int)$parts[1]));
+    check(is_string($vaccine)&&trim($vaccine)!==''&&preg_match('/^.{1,40}$/uD',$vaccine));
+    db()->beginTransaction();
+    $json=query('SELECT payload FROM member_promil WHERE member=? AND entry_key=? FOR UPDATE',[$id,'kd-'.$kid.'-profile'])->fetchColumn();
+    check((bool)$json,'Profil tidak tersedia.',404);
+    $profile=json_decode($json,true);
+    check($day>=$profile['day']);
+    $title='Imunisasi · '.$profile['name'].' · '.trim($vaccine);
+    query('INSERT INTO member_agenda(member,day_date,title) VALUES(?,?,?)',[$id,$day,$title]);
+    $link='kd-appt-'.db()->lastInsertId();
+    query('INSERT INTO member_promil(member,entry_key,payload,revision) VALUES(?,?,?,?)',[$id,$link,json_encode(['child'=>$kid]),bin2hex(random_bytes(16))]);
+    db()->commit();
+    done();
 }
 if($children&&$op==='focus'){
     $selected=$b['child']??null;

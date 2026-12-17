@@ -34,6 +34,19 @@ entry=dict(op='save',key=prefix+'journal-'+'b'*12,rev='',value=dict(day='2024-02
 call('children',entry,404,session=other)
 call('children',dict(entry,value=dict(entry['value'],day='2024-01-01')),422)
 call('children',entry)
+mealplan=dict(op='save',key=prefix+'menu-'+'c'*12,rev='',value=dict(day='2028-02-29',title='Lunch',ingredients='test'))
+call('children',mealplan,404,session=other)
+call('children',dict(mealplan,value=dict(mealplan['value'],day='2027-02-29')),422)
+call('children',mealplan)
+call('children',mealplan,409)
+visit=dict(op='appointment',child='a'*16,day='2028-02-29',vaccine='Demo')
+call('children',visit,404,session=other)
+call('children',visit)
+assert len(call('children')['appointments']['a'*16])==1
+assert not call('children',session=other)['appointments']
+task=call('agenda',dict(day=visit['day']))['items'][0]
+call('agenda',dict(op='remove',day=visit['day'],task=int(task['id'])))
+assert not call('children')['appointments']
 print('PASS child validation, revision guards, account and module isolation')
 call('nifas',dict(op='save',key='nf-birth',value=dict(day='2024-01-01'),rev=''),422)
 milk=dict(op='save',key='nf-milk-'+'a'*24,rev='',value=dict(start=1700000000000,ml=100,place='Kulkas',used=[]))

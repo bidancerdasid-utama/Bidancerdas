@@ -94,7 +94,10 @@ if ($a==='agenda') {
         $task=$b['task']??null;
         check(is_int($task)&&$task>0);
         if ($op==='remove') {
-            query('DELETE FROM member_agenda WHERE member=? AND day_date=? AND id=?',[$id,$day,$task]);
+            db()->beginTransaction();
+            $removed=query('DELETE FROM member_agenda WHERE member=? AND day_date=? AND id=?',[$id,$day,$task])->rowCount();
+            if($removed)query('DELETE FROM member_promil WHERE member=? AND entry_key=?',[$id,'kd-appt-'.$task]);
+            db()->commit();
         } else {
             check(is_bool($b['completed']??null));
             query('UPDATE member_agenda SET completed=? WHERE member=? AND day_date=? AND id=?',

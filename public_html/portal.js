@@ -256,15 +256,16 @@ function openGrowth(){
     switchTab('tools');switchGrowthMode('baby');
     el('growth-tab-baby').scrollIntoView({block:'center'});
 }
+let deferPhase=false;
 function phaseSuggestion(hasDate){
     const panel=el('phase-suggestion');
     panel.replaceChildren();panel.hidden=true;
-    if(!hasDate||!el('pg-summary')||!['Program Hamil','Pasangan Muda',''].includes(user.audience))return;
+    if(deferPhase||!hasDate||!el('pg-summary')||!['Program Hamil','Pasangan Muda',''].includes(user.audience))return;
     panel.hidden=false;
     const action=node('button','Atur Beranda Ibu Hamil');
     action.onclick=()=>editProfile('Ibu Hamil');
     const later=node('button','Nanti');
-    later.onclick=()=>panel.hidden=true;
+    later.onclick=()=>{panel.hidden=true;deferPhase=true};
     panel.append(node('strong','Tanggal kehamilan sudah tersimpan'),node('p','Ingin melihat usia kehamilan dan jadwal kontrol di Beranda?'),action,later);
 }
 function phaseCards(){
@@ -317,7 +318,7 @@ function dailyActions(rows){
     const list=el('today-list');list.replaceChildren();
     for(const [title,action,done] of rows){
         const b=homeButton(list,title,action);
-        b.prepend(portalSymbol(done?'checklist':'ebooks'));
+        b.prepend(portalSymbol(done?'checklist':({'Suhu basal':'temperature','Vitamin':'capsule','Tambah agenda':'agenda','Stimulasi hari ini':'favorites','Catat pertumbuhan':'weight-scale'}[title]||'ebooks')));
         b.append(node('small',done?'Tercatat ›':'Buka ›'));
     }
 }
@@ -439,6 +440,7 @@ function personalize(){
     };
     const [copy,label,tab]=options[user.audience]||['Susun agenda dan pilih bacaan untuk hari ini.','Tambah kegiatan'];
     el('sidebar-avatar').textContent=Array.from(el('welcome-user-name').textContent.trim())[0]?.toUpperCase()||'B';
+    document.querySelector('.home-avatar').textContent=el('sidebar-avatar').textContent;
     el('phase').textContent=user.audience?user.audience+' · Ubah':'Pilih fokus Beranda';
     el('focus-copy').textContent=copy;
     el('focus-link').textContent=label;
@@ -576,6 +578,8 @@ if(el('member-menu')){
 // Keep core navigation readable when the external icon font is unavailable.
 function portalSymbol(name){
     const paths={
+        temperature:'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0M12 9v9m5-12h3m-3 4h2',
+        capsule:'M4 13 13 4a5 5 0 0 1 7 7l-9 9a5 5 0 0 1-7-7ZM8.5 8.5l7 7',
         nifas:'M3 12q1 9 10 9 8-1 8-10M4 9a4 4 0 1 0 8 0 4 4 0 1 0-8 0M14 14a3 3 0 1 0 6 0 3 3 0 1 0-6 0M4 15q5-4 9 2',
         wallet:'M21 7H5a2 2 0 0 1 0-4h13v4M3 5v14h18V7M21 11h-6v4h6',
         checklist:'M3 6l2 2 4-5M12 6h9M3 16l2 2 4-5M12 16h9',
