@@ -66,7 +66,7 @@ if(!activeMember($id)){
     check(in_array($a,['login','me'],true),'Akses belum aktif',403);
     done(['locked'=>true,'login'=>$m['login']]);
 }
-if ($a==='promil'||$a==='pregnancy') require dirname(__DIR__).'/promil.php';
+if (in_array($a,['promil','pregnancy','nifas'],true)) require dirname(__DIR__).'/promil.php';
 if ($a==='agenda'&&($b['op']??'')==='anc') {
     done(['items'=>query("SELECT id,day_date,title,completed FROM member_agenda WHERE member=? AND title LIKE 'ANC · %' ORDER BY day_date DESC,id DESC",[$id])->fetchAll()]);
 }

@@ -21,6 +21,16 @@ assert not call('me',n=2)['history']['hpl']
 other=requests.Client(trust_env=False)
 call("login",dict(account,login='other'),session=other)
 assert not call('me',session=other)['history']['hpl']
+call('nifas',dict(op='save',key='nf-birth',value=dict(day='2024-01-01'),rev=''),422)
+milk=dict(op='save',key='nf-milk-'+'a'*24,rev='',value=dict(start=1700000000000,ml=100,place='Kulkas',used=[]))
+rev=call('nifas',milk)['rev']
+assert milk['key'] not in call('nifas',session=other)['items']
+assert milk['key'] not in call('promil')['items']
+call('promil',dict(milk,op='delete',rev=rev),422)
+call('nifas',milk,409)
+milk['value']['used']=[dict(at=1700000010000,ml=101)]
+call('nifas',dict(milk,rev=rev),422)
+call('nifas',dict(milk,op='delete',rev=rev))
 entry=dict(key='period-2024-02-29',rev='',value={'end':'2024-03-01'},op='save')
 profile=dict(entry,key='pg-profile',value=dict(date='2024-02-29',basis='hpht'))
 diary=dict(profile,key='pg-diary-2024-02-29',value=dict(symptoms='',vitamin='',activity='',food='',letter='private',water=0,mood=1,sleep=3,nausea=0,appetite=5))

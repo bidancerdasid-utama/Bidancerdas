@@ -48,8 +48,9 @@ foreach ($catalog['ebooks'] as &$book) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=296">
-<?php if($active&&(($c['tool_promil']??1)||($c['tool_pregnancy']??1))): ?><link rel="stylesheet" href="promil.css?v=230"><?php if($c["tool_pregnancy"]??1): ?><link rel="stylesheet" href="pregnancy.css?v=296"><?php endif;?><?php endif;?><style>
+<?php if($active&&($c['tool_nifas']??1)): ?><link rel="stylesheet" href="nifas.css?v=300"><?php endif;?>
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=300">
+<?php if($active&&(($c['tool_promil']??1)||($c['tool_pregnancy']??1))): ?><link rel="stylesheet" href="promil.css?v=300"><?php if($c["tool_pregnancy"]??1): ?><link rel="stylesheet" href="pregnancy.css?v=296"><?php endif;?><?php endif;?><style>
 [hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
 :root{--rgb:<?=implode(" ",$rgb)?>;--brand:<?=preg_match('/^#[0-9a-f]{6}$/iD',$c['theme'])?$c['theme']:'#0D9488'?>}
@@ -408,6 +409,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                 </button>
 <?php if($c['tool_promil']??1): ?><button onclick="goPromil()" data-tab="promil" class="nav-item"><i class="fa-solid fa-seedling"></i>Ruang Promil</button><?php endif;?>
 <?php if($c['tool_pregnancy']??1): ?><button onclick="openPregnancy()" data-tab="pregnancy" class="nav-item"><i class="fa-solid fa-heart-pulse"></i>Ruang Kehamilan</button><?php endif;?>
+<?php if($c['tool_nifas']??1): ?><button onclick="nifas.open()" data-tab="nifas" class="nav-item"><i class="fa-solid fa-heart"></i>Ruang Nifas &amp; Menyusui</button><?php endif;?>
                 <button onclick="switchTab('tools')" data-tab="tools" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-tosca-50 hover:text-tosca-700 transition">
                     <i class="fa-solid fa-calculator w-5 text-center"></i> Tools Ibu & Anak
                 </button>
@@ -542,6 +544,23 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
  <div id="pg-nav"></div><p id="pg-status" role="status"></p><div id="pg-body"></div>
 
 </section><?php endif;?>
+<?php if($c['tool_nifas']??1): ?>
+<section class="dashboard-tab hidden" id="tab-nifas">
+ <div class="nf-hero"><div><small>NIFAS &amp; MENYUSUI</small><h2 id="nf-title">Waktu untuk Ibu</h2><p id="nf-sub"></p></div><img src="nifas.webp" alt="Ibu mendekap bayinya"></div>
+ <nav id="nf-nav" aria-label="Menu nifas"></nav>
+ <div class="nf-alert">
+  <strong>Jika ada tanda bahaya, segera cari pertolongan medis atau ke IGD.</strong>
+  <details><summary>Tanda bahaya nifas</summary>
+   <p>Perdarahan sampai membasahi satu pembalut atau lebih dalam satu jam, cairan berbau tidak sedap, demam 38 °C atau lebih, sakit kepala berat, pandangan kabur, pingsan, kejang, sesak napas, nyeri dada atau perut hebat, atau satu kaki bengkak dan nyeri.</p>
+   <p>Jika terpikir untuk menyakiti diri atau bayi, segera minta orang tepercaya menemani dan cari bantuan darurat. Jangan menunggu jadwal kontrol.</p>
+   <a href="https://www.cdc.gov/hearher/maternal-warning-signs/index.html" target="_blank" rel="noopener noreferrer">Panduan tanda bahaya CDC</a>
+  </details>
+  <button id="nf-phone">Kontak darurat</button>
+ </div>
+ <p id="nf-status" role="status"></p><div id="nf-body"></div>
+ <dialog id="nf-dialog" aria-label="Catatan nifas"></dialog>
+</section>
+<?php endif;?>
             <section id="tab-tools" class="dashboard-tab hidden space-y-6">
                 <div>
                     <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Tools Kesehatan Ibu & Buah Hati</h2>
@@ -549,7 +568,8 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                 </div>
 
 
-<?php if($c['tool_pregnancy']??1): ?><button class="cta" onclick="openPregnancy()">Ruang Kehamilan</button><?php endif;?>
+<?php if($c['tool_nifas']??1): ?><button class="cta" onclick="nifas.open()">Ruang Nifas &amp; Menyusui</button><?php endif;?>
+<?php if($c['tool_pregnancy']??1): ?><button class="cta"  onclick="openPregnancy()">Ruang Kehamilan</button><?php endif;?>
                 <?php if($c['tool_promil']??1): ?><button class="cta" onclick="goPromil()">Ruang Promil · Siklus, jurnal &amp; persiapan</button><?php endif;?>
                 <div class="grid lg:grid-cols-2 gap-6">
 
@@ -903,4 +923,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=290"></script><script defer src="portal.js?v=296"></script><?php if($active&&(($c["tool_promil"]??1)||($c["tool_pregnancy"]??1))): ?><script defer src="wellness.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=280"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="bump.js?v=280"></script><script defer src="pregnancy.js?v=296"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=290"></script><script defer src="portal.js?v=300"></script><?php if($active&&(($c["tool_promil"]??1)||($c["tool_pregnancy"]??1))): ?><script defer src="wellness.js?v=230"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=300"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="bump.js?v=280"></script><script defer src="pregnancy.js?v=300"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=300"></script><?php endif;?></body></html>

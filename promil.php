@@ -2,7 +2,8 @@
 // Called only from the authenticated active-member API.
 declare(strict_types=1);
 $pregnancy=$a==='pregnancy';
-check((bool)(settings()[$pregnancy?'tool_pregnancy':'tool_promil']??1),'Fitur dinonaktifkan',403);
+$nifas=$a==='nifas';
+check((bool)(settings()['tool_'.$a]??1),'Fitur dinonaktifkan',403);
 function validPromilDate($date): bool {
     return is_string($date) && preg_match('/^(20\d\d)-(\d\d)-(\d\d)$/D',$date,$p)===1
         && checkdate((int)$p[2],(int)$p[3],(int)$p[1]) && $date<=gmdate('Y-m-d',time()+14*3600);
@@ -110,10 +111,15 @@ function validateEntry(string $key,array $v):void {
         foreach($sym as $n)check(is_int($n)&&$n>=0&&$n<6);
     }
 }
+if($nifas)require __DIR__.'/nifas.php';
 $op=$b['op']??'list';
 if($op==='list'){
     $items=[];
-    $filter=$pregnancy?"LIKE 'pg-%'":"NOT LIKE 'pg-%'";
+    $filter=match($a){
+        'pregnancy'=>"LIKE 'pg-%'",
+        'nifas'=>"LIKE 'nf-%'",
+        default=>"NOT LIKE 'pg-%' AND entry_key NOT LIKE 'nf-%'"
+    };
     foreach(query("SELECT entry_key,payload,revision FROM member_promil WHERE member=? AND entry_key $filter",[$id]) as $row){
         $items[$row['entry_key']]=['value'=>json_decode($row['payload'],true),'rev'=>$row['revision']];
     }
@@ -122,6 +128,10 @@ if($op==='list'){
         $plan=query("SELECT payload,revision FROM member_promil WHERE member=? AND entry_key='plan'",[$id])->fetch();
         $planRev=$plan['revision']??'';
         if($plan)$balance=array_intersect_key(json_decode($plan['payload'],true),['saved'=>1,'target'=>1]);
+    }
+    if($nifas){
+        $visits=query("SELECT id,day_date,title,completed FROM member_agenda WHERE member=? AND title LIKE 'Nifas · %' ORDER BY day_date,id",[$id])->fetchAll();
+        done(['items'=>(object)$items,'visits'=>$visits]);
     }
     done(['items'=>(object)$items,'balance'=>$balance,'planRev'=>$planRev]);
 }
@@ -137,16 +147,20 @@ if($pregnancy&&$op==='balance'){
     foreach(['target','saved'] as $field)$plan[$field]=$b['value'][$field]??null;
     $b['value']=$plan;
     $op='save';
-}else check(str_starts_with($key,'pg-')===$pregnancy);
+}else check(str_starts_with($key,'pg-')===$pregnancy&&str_starts_with($key,'nf-')===$nifas);
+$birth=$nifas&&$key==='nf-birth';
+if($birth)check($op==='save'&&($b['confirmed']??null)===true,'Konfirmasi tanggal persalinan terlebih dahulu.');
 $conflict='Catatan berubah di perangkat lain. Muat ulang halaman.';
 if($op==='delete'){
     check($rev!==''&&query('DELETE FROM member_promil WHERE member=? AND entry_key=? AND revision=?',[$id,$key,$rev])->rowCount()===1,$conflict,409);
     done();
 }
 check($op==='save'&&is_array($b['value']??null));
-validateEntry($key,$b['value']);
+if($nifas)checkNifas($key,$b['value']);
+else validateEntry($key,$b['value']);
 $json=json_encode($b['value'],JSON_THROW_ON_ERROR);
 $next=bin2hex(random_bytes(16));
+if($birth)db()->beginTransaction();
 if($rev===''){
     try{query('INSERT INTO member_promil(member,entry_key,payload,revision) VALUES(?,?,?,?)',[$id,$key,$json,$next]);}
     catch(PDOException $e){
@@ -156,5 +170,9 @@ if($rev===''){
 }else{
     check(query('UPDATE member_promil SET payload=?,revision=? WHERE member=? AND entry_key=? AND revision=?',
         [$json,$next,$id,$key,$rev])->rowCount()===1,$conflict,409);
+}
+if($birth){
+    query("INSERT INTO profiles(member,audience) VALUES(?,'Nifas dan Menyusui') ON DUPLICATE KEY UPDATE audience='Nifas dan Menyusui'",[$id]);
+    db()->commit();
 }
 done(['rev'=>$next]);

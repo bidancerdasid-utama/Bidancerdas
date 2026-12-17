@@ -110,7 +110,11 @@ const promil=(()=>{
         el('pm-heading').textContent=['Kalender siklus','Jurnal harian','Persiapan kehamilan','Keuangan keluarga','Laporan bulanan'][tab];
         el('pm-intro').textContent=intros[tab];
         const nav=el('pm-nav');nav.replaceChildren();
-        tabs.forEach((title,i)=>button(nav,title,()=>open(i)).setAttribute('aria-pressed',tab===i));
+        tabs.forEach((title,i)=>{
+            const b=button(nav,title,()=>open(i));
+            b.prepend(portalSymbol(['agenda','ebooks','records','products','articles'][i]));
+            b.setAttribute('aria-pressed',tab===i);
+        });
         [calendar,journal,checklist,finance,monthly][tab]();
     }
     async function open(i){

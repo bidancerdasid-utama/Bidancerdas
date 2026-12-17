@@ -173,3 +173,10 @@
 .well-right{scroll-margin-top:100px}
 @media(min-width:1121px){.well-jump{display:none}}
 .well-scale{display:block;margin-top:6px;color:#47637b}
+#pm-nav .portal-symbol{width:18px;height:18px;vertical-align:middle;margin-right:5px}
+@media(max-width:760px){
+ #tab-promil #pm-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ #tab-promil #pm-nav button{grid-column:span 2;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-width:0;padding:6px 1px}
+ #tab-promil #pm-nav button:nth-child(n+4){grid-column:span 3}
+ #pm-nav .portal-symbol{margin:0}
+}

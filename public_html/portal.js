@@ -262,7 +262,7 @@ function phaseCards(){
     if(postpartum){
         reading('Pemulihan ibu',/nifas|baby blues|pemulihan/i);
         reading('Menyusui',/payudara|pelekatan|produksi asi|teknik menyusui/i);
-        link('Jadwalkan kontrol nifas',()=>{openTask(true);el('task-form').elements.title.value='Kontrol nifas'});
+        link('Jadwalkan kontrol nifas',()=>{if(el('tab-nifas'))return nifas.open(4);openTask(true);el('task-form').elements.title.value='Kontrol nifas'});
     }else{
         if(!toddler)link('Perkembangan bayi',openGrowth);
         if(!el('baby-dob').closest('[hidden]'))link('Jadwal imunisasi',()=>{
@@ -314,6 +314,11 @@ function personalize(){
         }
     };
     phaseCards();
+    if(user.audience==='Nifas dan Menyusui'&&el('tab-nifas')){
+        el('focus-copy').textContent='Catat pemulihan, sesi menyusui dan jadwal kontrol Ibu.';
+        el('focus-link').textContent='Buka Ruang Nifas';
+        el('focus-link').onclick=()=>nifas.open();
+    }
     loadDay(new Date());
     el('agenda-date').onchange=e=>loadDay(e.target.value?new Date(e.target.value+'T12:00:00'):new Date());
     el('task-form').onsubmit=async e=>{
@@ -410,7 +415,7 @@ if(el('member-menu')){
     const drawer=el('member-menu'),links=drawer.querySelector('nav');
     for(const b of document.querySelectorAll('.day-nav button'))b.querySelector('i').replaceWith(portalSymbol(b.dataset.tab||'menu'));
     const groups=[
-        ['Utama',['home']],['Perjalanan Ibu',['promil','pregnancy']],
+        ['Utama',['home']],['Perjalanan Ibu',['promil','pregnancy','nifas']],
         ['Edukasi',['tools','articles','ebooks']],['Rekomendasi',['products']],
         ['Aktivitas Saya',['agenda','records','favorites']],['Akun',['profile','help']]
     ];
@@ -471,7 +476,7 @@ function portalSymbol(name){
         'shoe-prints':'M5 5c-2 2-2 6 0 8h4V7Q8 2 5 5Zm0 11h4v3H5Zm10-5h4q4-8-1-9-4 0-3 9Zm0 3h4v3h-4Z',
         'suitcase-medical':'M3 7h18v14H3ZM9 7V3h6v4m-3 4v6m-3-3h6'
     };
-    const alias={'calendar-days':'agenda',heart:'favorites','book-open':'ebooks'};
+    const alias={nifas:'favorites','calendar-days':'agenda',heart:'favorites','book-open':'ebooks'};
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
     svg.setAttribute('class','portal-symbol');

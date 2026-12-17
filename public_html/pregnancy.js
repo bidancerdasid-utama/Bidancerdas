@@ -290,6 +290,11 @@ const pregnancy=(()=>{
             const prompt=card(right,'Beranda masih memakai fase '+(user.audience||'umum'));
             button(prompt,'Atur Beranda Ibu Hamil',()=>editProfile('Ibu Hamil'));
         }
+        if(el('tab-nifas')){
+            const transition=card(right,'Setelah persalinan');
+            note(transition,'Riwayat kehamilan tetap tersimpan saat beralih fase.');
+            button(transition,'Buka Ruang Nifas',()=>nifas.open());
+        }
         const setup=node('details','','pm-card date-setup');
         setup.open=!t;setup.append(node('summary',t?'Ubah tanggal acuan':'Tanggal acuan'));
         (t?right:left).append(setup);
