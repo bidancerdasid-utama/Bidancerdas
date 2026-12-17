@@ -71,22 +71,31 @@
 
             let trimester = "Trimester 1 (0 - 13 Minggu)";
             let info = "Fokus pada asupan Asam Folat, istirahat cukup, dan makan porsi kecil tapi sering.";
-            if (weeks >= 14 && weeks <= 27) {
+            if (weeks > 42) {
+                trimester = 'Periksa kembali HPHT';
+                info = 'Jika masih hamil, segera hubungi fasilitas kesehatan untuk pemeriksaan.';
+            } else if (weeks >= 14 && weeks <= 27) {
                 trimester = "Trimester 2 (14 - 27 Minggu)";
-                info = "Masa nyaman kehamilan! Waktunya kontrol USG anatomi janin & perbanyak protein serta kalsium.";
+                info = "Diskusikan jadwal kontrol dan pemeriksaan USG dengan bidan atau dokter.";
             } else if (weeks >= 28) {
                 trimester = "Trimester 3 (28 - 40+ Minggu)";
                 info = "Persiapkan tas persalinan dan pantau gerakan janin.";
             }
 
             document.getElementById('res-hpl-date').textContent = hpl.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            document.getElementById('res-gestational-age').textContent = `${weeks} Minggu ${days} Hari`;
+            document.getElementById('res-gestational-age').textContent = weeks>42 ? "Di luar rentang" : `${weeks} Minggu ${days} Hari`;
             document.getElementById('res-trimester').textContent = trimester;
             document.getElementById('res-fetus-info').textContent = info;
             document.getElementById('hpl-result').classList.remove('hidden');
 
 save('hpl',{summary:hphtVal+' → '+el('res-hpl-date').textContent})
 }
+        for(const [result,inputs] of Object.entries({
+            'diet-result':['diet-weight','diet-height','diet-age','diet-condition'],
+            'hpl-result':['hpht-input'],'immunization-result':['baby-dob']
+        }))for(const id of inputs)document.getElementById(id)?.addEventListener('input',()=>{
+            document.getElementById(result).classList.add('hidden');
+        });
         function calculateDiet() {
             const weight = parseFloat(document.getElementById('diet-weight').value);
             const height = parseFloat(document.getElementById('diet-height').value);
@@ -99,15 +108,16 @@ save('hpl',{summary:hphtVal+' → '+el('res-hpl-date').textContent})
 
             const hMeter = height / 100;
             const bmi = (weight / (hMeter * hMeter)).toFixed(1);
-            const baseCal = Math.round(weight * 30);
-            const extra = cond === 'tm1' ? 180 : (cond === 'tm23' ? 300 : (cond === 'busui' ? 330 : 0));
-            const totalCal = baseCal + extra;
-
-
-const tips='Perkiraan sederhana berdasarkan berat badan dan fase. Jangan gunakan sebagai target diet. Kebutuhan pribadi perlu dinilai ahli gizi.';
-save('gizi',{summary:weight+' kg, '+height+' cm, '+cond+', IMT '+bmi+', estimasi '+totalCal+' kkal'})
+            const age = document.getElementById('diet-age').value;
+            const base = {19:2250,30:2150}[age];
+            const extra = {tm1:180,tm23:300,busui:330,busui2:400,promil:0}[cond];
+            if (!age || extra===undefined) return showToast('Pilih usia dan fase ibu.');
+            const energy = base ? (base+extra)+' kkal per hari' : 'Tidak tersedia untuk usia ini';
+            const tips = 'IMT dihitung dari berat dan tinggi yang dimasukkan. Acuan energi memakai kelompok usia dan fase. Untuk kebutuhan pribadi, konsultasikan dengan ahli gizi.';
+            const phase = document.getElementById('diet-condition').selectedOptions[0].text;
+            save('gizi',{summary:weight+' kg, '+height+' cm, '+phase+', IMT '+bmi+', acuan energi kelompok: '+energy});
             document.getElementById('res-bmi').textContent = `${bmi} kg/m²`;
-            document.getElementById('res-calories').textContent = `± ${totalCal} kkal / hari`;
+            document.getElementById('res-calories').textContent = energy;
             document.getElementById('res-diet-tips').textContent = tips;
             document.getElementById('diet-result').classList.remove('hidden');
         }
@@ -197,15 +207,15 @@ save('gizi',{summary:weight+' kg, '+height+' cm, '+cond+', IMT '+bmi+', estimasi
             }
             const dob = new Date(dobVal + 'T00:00:00');
             const schedule = [
-                { age: "Usia 0 Bulan (Baru Lahir)", months: 0, vaccine: "HB-0 sebelum 24 jam" },
-                { age: "Usia 1 Bulan", months: 1, vaccine: "BCG & Polio Tetes 1 (usia 0 sampai 1 bulan)" },
-                { age: "Usia 2 Bulan", months: 2, vaccine: "DPT-HB-Hib-IPV 1, Polio 2, PCV 1 & Rotavirus 1" },
-                { age: "Usia 3 Bulan", months: 3, vaccine: "DPT-HB-Hib-IPV 2, Polio 3, PCV 2 & Rotavirus 2" },
-                { age: "Usia 4 Bulan", months: 4, vaccine: "DPT-HB-Hib-IPV 3, Polio 4 & Rotavirus 3" },
+                { age: "Usia 0 Bulan (Baru Lahir)", months: 0, vaccine: "HB-0 sebelum 24 jam. Polio tetes 1 saat lahir sampai usia 1 bulan" },
+                { age: "Usia 1 Bulan", months: 1, vaccine: "BCG. Cek apakah polio tetes 1 sudah diberikan" },
+                { age: "Usia 2 Bulan", months: 2, vaccine: "DPT-HB-Hib-IPV 1, Polio tetes 2, PCV 1 & Rotavirus 1" },
+                { age: "Usia 3 Bulan", months: 3, vaccine: "DPT-HB-Hib-IPV 2, Polio tetes 3, PCV 2 & Rotavirus 2" },
+                { age: "Usia 4 Bulan", months: 4, vaccine: "DPT-HB-Hib-IPV 3, Polio tetes 4 & Rotavirus 3" },
                 { age: "Usia 9 Bulan", months: 9, vaccine: "Campak Rubela" },
                 {age:"Usia 10 Bulan", months:10, vaccine:"JE khusus wilayah tertentu"},
                 {age:"Usia 12 Bulan", months:12, vaccine:"PCV 3"},
-                {age:"Usia 18 Bulan", months:18, vaccine:"Vaksin mengandung DPT dan Campak Rubela"}
+                {age:"Usia 18 Bulan", months:18, vaccine:"Vaksin mengandung DPT (diutamakan pentavalen) dan Campak Rubela"}
             ];
 
             const container = document.getElementById('immunization-result');

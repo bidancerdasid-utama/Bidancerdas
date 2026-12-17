@@ -611,8 +611,8 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                                 <i class="fa-solid fa-apple-whole"></i>
                             </div>
                             <div>
-                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Kalkulator Gizi & Diet Sehat Ibu</h3>
-                                <p class="text-xs text-slate-500">Hitung kebutuhan kalori harian Ibu Hamil & Menyusui</p>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">IMT dan acuan energi ibu</h3>
+                                <p class="text-xs text-slate-500">Acuan kelompok usia menurut Permenkes 28 Tahun 2019. Angka ini bukan target diet pribadi.</p>
                             </div>
                         </div>
 
@@ -628,17 +628,26 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Kondisi Bunda Saat Ini:</label>
+                            <label for="diet-age" class="block text-xs font-bold text-slate-700 mb-1">Usia ibu</label>
+                            <select id="diet-age" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-softblue-500 outline-none bg-white">
+                                <option value="">Pilih usia ibu</option>
+                                <option value="19">19 sampai 29 tahun</option>
+                                <option value="30">30 sampai 49 tahun</option>
+                                <option value="other">Di luar rentang usia tersebut</option>
+                            </select>
+                            <label for="diet-condition">Fase saat ini</label>
                             <select id="diet-condition" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-softblue-500 outline-none bg-white">
+                                <option value="">Pilih fase</option>
                                 <option value="tm1">Hamil Trimester 1 (+180 kkal)</option>
                                 <option value="tm23">Hamil Trimester 2 & 3 (+300 kkal)</option>
-                                <option value="busui">Ibu Menyusui Eksklusif (+330 kkal)</option>
-                                <option value="promil">Program Hamil / Pasca Nifas Normal</option>
+                                <option value="busui">Menyusui 6 bulan pertama</option>
+                                <option value="busui2">Menyusui 6 bulan kedua</option>
+                                <option value="promil">Tidak hamil dan tidak menyusui</option>
                             </select>
                         </div>
 
                         <button onclick="calculateDiet()" class="w-full py-3 rounded-xl bg-softblue-600 hover:bg-softblue-700 text-white font-bold text-xs sm:text-sm transition">
-                            Lihat estimasi
+                            Lihat acuan
                         </button>
 
                         <div id="diet-result" class="hidden p-4 rounded-2xl bg-softblue-50 border border-softblue-200 space-y-2 text-xs">
@@ -647,7 +656,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                                 <span id="res-bmi" class="font-bold text-slate-900">-</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-slate-600">Estimasi kasar energi harian:</span>
+                                <span class="text-slate-600">Acuan energi kelompok</span>
                                 <span id="res-calories" class="font-extrabold text-softblue-700 text-sm">-</span>
                             </div>
                             <p id="res-diet-tips" class="text-slate-700 bg-white p-3 rounded-xl mt-2 leading-relaxed"></p>
@@ -786,11 +795,11 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                             </div>
                             <div>
                                 <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Generator Jadwal Imunisasi Dasar Anak</h3>
-<p>Perkiraan berdasarkan tanggal lahir. <a class="underline" href="https://jdih.kemkes.go.id/storage/documents/pdfs/2026kepmenkes1450.pdf">KMK 1450/2026</a>. Cocokkan dengan Buku KIA dan petugas imunisasi.</p>
+<p>Acuan rutin, bukan jadwal imunisasi kejar. Untuk riwayat vaksin campuran, dosis terlewat atau peralihan ke heksavalen, minta petugas memeriksa kelengkapan IPV. <a class="underline" href="https://jdih.kemkes.go.id/storage/documents/pdfs/2026kepmenkes1450.pdf">KMK 1450/2026</a>. Cocokkan dengan Buku KIA dan petugas imunisasi.</p>
                             </div>
                         </div>
                         <div class="flex gap-2">
-                            <input type="date" id="baby-dob" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:border-emerald-500">
+                            <input type="date" aria-label="Tanggal lahir anak" id="baby-dob" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:border-emerald-500">
                             <button onclick="generateImmunization()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shrink-0">
                                 Buat Jadwal
                             </button>
@@ -911,4 +920,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=322"></script><script defer src="portal.js?v=322"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=280"></script><script defer src="child-who.js?v=320"></script><script defer src="child-play.js?v=321"></script><script defer src="children.js?v=322"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=320"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=323"></script><script defer src="portal.js?v=322"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=280"></script><script defer src="child-who.js?v=320"></script><script defer src="child-play.js?v=321"></script><script defer src="children.js?v=323"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=320"></script><?php endif;?></body></html>

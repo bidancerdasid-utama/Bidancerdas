@@ -230,7 +230,7 @@ const kids=(()=>{
     if(page==='shot'){
         add(c,'p','Gunakan jadwal dari Buku KIA atau petugas imunisasi. Pengingat tampil di Agenda.');
         btn(c,'Jadwalkan imunisasi',()=>plan('Imunisasi'));
-        if(!el('baby-dob').closest('[hidden]'))btn(c,'Lihat acuan jadwal',()=>{switchTab('tools');el('baby-dob').value=p.day;el('baby-dob').scrollIntoView({block:'center'})});
+        if(!el('baby-dob').closest('[hidden]'))btn(c,'Lihat acuan jadwal',()=>{switchTab('tools');el('baby-dob').value=p.day;el('baby-dob').dispatchEvent(new Event('input'));el('baby-dob').scrollIntoView({block:'center'})});
     }
     if(page==='meal')meals(c,p);
     if(page==='sleep')sleep(c);

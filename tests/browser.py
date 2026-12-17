@@ -164,12 +164,22 @@ with sync_playwright() as w:
     p.click('#member-menu [data-tab=tools]')
     for sel,value in [('hpht-input','2026-01-01'),('diet-weight','55'),('diet-height','160'),('baby-dob','2024-01-31')]:
         p.fill('#'+sel,value)
+    p.select_option('#diet-age','19')
+    p.select_option('#diet-condition','tm1')
     for fn in ['calculateHPL','calculateDiet','generateImmunization']:
         p.locator('[onclick="'+fn+'()"]').evaluate("b=>b.scrollIntoView({block:'center',behavior:'instant'})")
         p.click('[onclick="'+fn+'()"]')
         p.wait_for_load_state('networkidle')
     assert '8 Oktober 2026' in p.inner_text('#res-hpl-date')
     assert '29 Feb 2024' in p.inner_text('#immunization-result')
+    assert '2430' in p.inner_text('#res-calories')
+    for cond,result in [('busui','2580'),('busui2','2650')]:
+        p.select_option('#diet-condition',cond)
+        assert not p.is_visible('#diet-result')
+        p.click('[onclick="calculateDiet()"]')
+        assert result in p.inner_text('#res-calories'), (cond,result,p.inner_text('#res-calories'))
+    p.fill('#baby-dob','2025-01-31')
+    assert not p.is_visible('#immunization-result')
     p.click('#contraction-toggle-btn')
     p.wait_for_timeout(1100)
     p.click('#contraction-toggle-btn')
@@ -185,7 +195,8 @@ with sync_playwright() as w:
     p.screenshot(path=os.environ["SHOP"]+"/desktop.png")
     p.click('#desktop-nav [data-tab=records]')
     assert p.locator("#tab-records").bounding_box()["width"]>800
-    assert p.locator('#records p').count()==5
+    assert p.locator('#records p').count()==7
+    assert p.locator('#records p',has_text='acuan energi kelompok').count()==3
     assert '55%' in p.inner_text('#records')
     p.click('#desktop-nav [data-tab=profile]')
     p.get_by_text('Perpanjang langganan',exact=True).click()
