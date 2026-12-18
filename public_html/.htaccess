@@ -1,0 +1,3 @@
+# Bidan Cerdas member sign-in
+RewriteEngine On
+RewriteRule ^login/?$ index.php [L]

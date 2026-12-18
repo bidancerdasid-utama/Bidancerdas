@@ -22,7 +22,14 @@ with sync_playwright() as w:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if width==390:p.screenshot(path=os.environ['SHOP']+'/lp.png')
     p.set_viewport_size(dict(width=390,height=844))
+    assert p.locator('.help a').get_attribute('href')=='/login'
+    for path in ['/login/', '/login?ref=test', '/?masuk=1']:
+        resp=p.request.get('http://127.0.0.1:18231'+path)
+        assert resp.status==200 and 'id="entry"' in resp.text() and 'cookie-panel' not in resp.text()
+        assert resp.headers.get('x-robots-tag')=='noindex'
+        if path=='/login/':assert resp.url.endswith('/login')
     p.click('.member-login')
+    p.wait_for_url('**/login')
     p.wait_for_selector('#auth[open]')
     assert not p.locator('#cookie-panel').count()
     p.fill('#entry [name=login]','reader')

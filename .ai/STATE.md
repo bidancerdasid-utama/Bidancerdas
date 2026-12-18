@@ -1,6 +1,5 @@
-# Bidancerdas V3.4.3 public homepage
-Canonical bidancerdasid-utama/Bidancerdas, feature/admin-v2, base 7087e4500ab68849e8d737cd410241d455229eb0.
-Guest root renders the supplied template from landing.php outside public_html. Header and member link use ?masuk=1. The login, locked, password and member screens remain in public_html/index.php and public_html/portal.js. Price, checkout and WhatsApp use current settings. Template copy, illustrations and social links are from the supplied LP. No database migration.
-Meta Pixel limited to guest LP with consent. Local consent checks block actual third-party requests. Verify external checkout and activation manually before paid launch.
-Production evidence V3.4.2 files installed and seven JS responses 200. Earlier V3.3.7 backup is not the homepage rollback point. Verify V3.4.2 source and back up current files before manual release. No server actions or merge by agent.
-Verification PASS in tests/run.sh on isolated PHP 8.4, MariaDB and Chromium. LP widths 320 to 1366, embedded images, sign-in, dashboard, price changes, admin and existing regression flows. No live purchase.
+# Bidancerdas V3.4.4 member login route
+Canonical bidancerdasid-utama/Bidancerdas, feature/admin-v2, base a6511ffb804698459e246bcaff4937951c2c1974.
+Target https://bidancerdas.store with member link /login. Both landing.php links use root-relative URL. public_html/.htaccess routes only login to index.php. Trailing slash redirected to avoid breaking relative assets. Legacy /?masuk=1 remains valid. No migration or production settings committed.
+Local PHP lint and login checks in tests/browser.py with Chromium. Isolated Apache 2.4 rewrite tested against marker including query, slash, unrelated 404. Production Hostinger rules and origin not yet verified.
+Last evidence V3.4.3 on grateful-red-lapwing-55.hostingersite.com. Manual only. Check live .htaccess and login path conflicts, preserve unrelated rules, back up current files/config outside webroot, verify login on temporary domain before connecting existing site to new domain. Update local.php origin, verify HTTPS, member/admin login and checkout. Local browser storage stays on old origin.

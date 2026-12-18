@@ -46,7 +46,7 @@ header("Content-Security-Policy: default-src 'none'; base-uri 'none'; frame-ance
         <img src="data:image/webp;base64,UklGRrAEAABXRUJQVlA4IKQEAACQGACdASo0ADUAPiUOhUIhhv6rvwYAkS2AECVFb8z/Kb2Mak/TfvxxMJp+xbHJ6qPy97AH6Tf5bqk+YD9r/WN9GHoAf2v/AdZt6AHlu+zr+0npS3PXhgM4j92vzmcU/wf5HfkBmQKWk9RX/U8qH01/0fcD/k/9R/3fXc9Cn9kD+iKNzB/c6vDP5C13e5l01fuy2iRhc8px5xCDdC4UOKRCAgM/tgu/5GrBvCS3LpCeYv7s51u3FtPTVgwg9Ygo5wE2732AubjUjQ1fgSAAAP7//pSFZhLjUiKINEXAceWQSyZU9phs2rwB/HebTWtzr3x136idc5WsGN0SVeDoI41QpvWlmZ75pZrfOAtswHHtvGVYpsJFSxD/zP7sv/irpH8p8XGfwXzqUzeH7/goAtfN+H94n3BRf5RYCAyRBt8fUgTLBKWcQd2R7YaLT5+//VyeT/yqOIz95NGMG2f/cnT7u+ilU+x3N2F0hjlAQmz1ne4+6uMeFImLhXKy3DVBJJvLRpbEfP9Lj2HAE64QJ3tk5gubv5RaormZFPf/M3DEFz02dpMLfLldnrQtJY7je9ljaUsy4WfUUlv5tBIWjWXzP00d31dr/YgcXRAyv1sgzG20msH6Ur23O9U2VgkKe2I8augqtBhHE+Q/FG0fENlrwe8Mo2Twpm00xwQfv4Nf4kULXn9JYJuP/IPLiOnnp4AG1Yx7od+0L9MfEn6XmzM6vB4FUjC3+jubPJM3C9uPcxvAsZsPaTO+7nGPfQWRhUGeTomVWZPWPUXYNp/PrAuJFI8ZGaZ0U6cRfp6Ywu6f7HTJysXy8yeT5/v0kmVRX3LNbGzq/QznnV+RKZYJEXnYgF5/+aV90eJDSdEWKmC4gu8ZkbRY4lMvf//ZmaPeSlO9lI4Dcf4C233LRHOAoJLNekxSGjyEp999TbuHkQdbom/o/p+ydL3ktMSP5Cr/Bza4f8q6CoqUQqcdzguhYcBmc7eeP4vitkWNq76JdNT6GMojNjuMT2j1di+B7UKXr30RSpOsknLa6qQZXtHRcGlRHad3owyhRlRnsEJrffqX5ISQ/8NYXd17R35IO79o7ZSM6lIbxL/kv6jdFQHSf+T2ucEW7VrixYZ1KS8YpS6x5wc/bl9CiIigvw/oOJprBKbiOsG4tD8XlukdAhAkVts7Ww1Ju1n7euCGqvr36v4FsFHVSOIvTg5yWlu6RqqvsRKw+ISMxvADdQOQcAaDcaZpTPUI/k27Adctpcipm9TDWKISzAxlvhV5k3ljml4sjx/jjk4hUQ0oK020KOS+WfgwTLTEWqQ9hlt2TjmDaGQj/LypvyoB1Vt8rRE3N8hPIP/4dcPZLIja0Jzy+r4zmDBnZMwv/c5ZUIfEYrlXaFcPHH5KiMialJaUBLHWvHogbFeUiay+LyfRa6D/oJJfiZmzYKMyjVSi+AOONhwzRk8vOng8TuUHU+y1arm7mX7Gr3zwbVQzb2BqJlTng0aWTwd8ACoQ2Cn9FfFDv3k/80LYJpmbsyqQ0h8iKAGjzMjLSAutbLuGexSnc/hF1l1KxrOjcLeHwYJm+p0Xio8OITf1u46hAAA=" alt="" width="52" height="53"><span>Bidan Cerdas<small>Edukasi Ibu &amp; Anak</small></span>
       </a>
       <nav class="nav-links" aria-label="Menu halaman"><a href="#fitur">Isi aplikasi</a><a href="#harga">Harga</a><a href="#cara">Cara daftar</a></nav>
-      <a class="member-login" href="?masuk=1">Masuk</a>
+      <a class="member-login" href="/login">Masuk</a>
       <?php if($c['scalev']): ?><a class="nav-buy" href="<?=esc($c['scalev'])?>">Daftar Sekarang</a><?php else: ?><span class="nav-buy">Checkout belum dibuka</span><?php endif; ?>
     </div>
   </header>
@@ -164,7 +164,7 @@ header("Content-Security-Policy: default-src 'none'; base-uri 'none'; frame-ance
           <article class="step"><h3>Konfirmasi pesanan</h3><p>Setelah pembayaran, kirim nomor pesanan ke <a href="https://wa.me/<?=esc($c['wa'])?>">WhatsApp admin</a>. Admin akan memeriksa pembayaran dan memberikan akses.</p></article>
           <article class="step"><h3>Masuk ke aplikasi</h3><p>Gunakan email sesuai pembelian dan sandi sementara dari admin. Ubah sandi setelah masuk, lalu pilih ruang yang ingin digunakan.</p></article>
         </div>
-        <p class="help">Sudah menjadi member? <a href="?masuk=1">Masuk melalui aplikasi Bidan Cerdas.</a></p>
+        <p class="help">Sudah menjadi member? <a href="/login">Masuk melalui aplikasi Bidan Cerdas.</a></p>
       </div>
     </section>
     <section class="section faq" aria-labelledby="faq-judul">

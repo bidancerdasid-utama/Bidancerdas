@@ -2,12 +2,18 @@
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+$loginPath=explode('?',$_SERVER['REQUEST_URI']??'',2)[0];
+if($loginPath==='/login/'){
+    header('Location: /login',true,302);
+    exit;
+}
+if($loginPath==='/login'||isset($_GET['masuk']))header('X-Robots-Tag: noindex');
 require dirname(__DIR__).'/common.php';
 memberSession();
 $c=settings();
 $uid=(int)($_SESSION['id']??0);
 $active=$uid && activeMember($uid) && query('SELECT version FROM members WHERE id=?',[$uid])->fetchColumn()===$_SESSION['version'];
-if(!$uid && !isset($_GET['masuk'])){
+if(!$uid && $loginPath!=='/login' && !isset($_GET['masuk'])){
     define('PUBLIC_OFFER',true);
     require dirname(__DIR__).'/landing.php';
     exit;
