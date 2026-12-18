@@ -158,20 +158,9 @@ function card(target,title,desc,label,click,image,key){
     }
     const button=node('button',label,'cta');
     button.onclick=click;
-    let fileButton;
-    if(key?.startsWith('ebooks:')){
-        const book=catalog.ebooks.find(b=>String(b.id)===key.split(':')[1]);
-        if(book){
-            const download=node('button',book.pdf?'Download sekarang':'Segera tersedia','cta');
-            download.disabled=!book.pdf;
-            download.onclick=()=>location.assign('media.php?id='+Number(book.pdf));
-            fileButton=download;
-            button.hidden=!book.full||!!book.pdf;
-            button.className='read-preview';button.textContent='Pratinjau teks';
-        }
-    }
+    button.disabled=!click;
     box.append(node('h3',title,'font-bold'),node('p',desc,'text-sm text-slate-600 mt-2'),button);
-    if(fileButton)button.before(fileButton);
+    if(!click)button.before(node('p','PDF belum tersedia.','text-sm text-slate-600'));
     if(key){
         const fav=node('button',user.favorites.includes(key)?'Hapus favorit':'Favorit','text-sm text-tosca-600');
         fav.dataset.fav=key;
@@ -217,29 +206,9 @@ function renderEbooks(){
     el('home-featured-ebooks').replaceChildren();el('ebooks-grid').replaceChildren();
     for(const x of catalog.ebooks){
 
-        const locked=x.type==='paid'&&!user.premium;
-        const unavailable=x.type==='paid'&&!x.full;
-        const pct=user.progress[x.id]||0;
-        card('ebooks-grid',x.title,(x.pdf?'PDF':x.type==='paid'?'Premium':'Ringkasan')+' · '+pct+'% · '+x.desc,
-            unavailable?'Naskah belum tersedia':locked?'Lihat harga':x.full?'Baca':'Baca ringkasan',async()=>{
-                if(unavailable)return showToast('Judul ini belum bisa dibaca.');
-                if(locked)return switchTab('profile');
-                try{
-                    const book=await api('book',{id:x.id});
-                    read(x.title,book.text);
-                    if(x.pdf){
-                        const link=node('a','Unduh PDF','cta');
-                        link.href='media.php?id='+x.pdf;
-                        el('bodyText').prepend(link);
-                    }
-                    el('bookmark').hidden=false;
-                    el('pct').value=pct;
-                    el('mark').onclick=async()=>{
-                        if(el('pct').value===''||!el('pct').checkValidity())return showToast('Isi angka 0 sampai 100');
-                        if(await save('baca',{book:x.id,percent:Number(el('pct').value)}))el('reader').close();
-                    };
-                }catch(e){report(e)}
-            },x.coverImg,'ebooks:'+x.id);
+        const pdf=Number(x.pdf);
+        const download=Number.isSafeInteger(pdf)&&pdf>0?()=>location.assign('media.php?id='+pdf):null;
+        card('ebooks-grid',x.title,x.desc,'Download sekarang',download,x.coverImg,'ebooks:'+x.id);
         if(selectedEbookFilter!=='all'&&selectedEbookFilter!==x.type)el('ebooks-grid').lastChild.remove();
     }
 }
@@ -260,7 +229,7 @@ function historyView(){
     if(!records.length)el('records').textContent='Catatan dari tools dan bacaan akan muncul di sini.';
     const last=user.history.baca[0]?.data;
     const book=catalog.ebooks.find(x=>x.id===last?.book);
-    el('reading').textContent=book?book.title+' · '+last.percent+'%':'Pilih buku dan simpan progres bacamu.';
+    el('reading').textContent=book?book.title+' · '+last.percent+'%':'Pilih e-book untuk diunduh.';
     el('latest').textContent=records.find(x=>x.kind!=='baca')?.text||'Hasil perhitungan akan tampil di sini.';
     const logs=user.history.kontraksi.map(x=>x.data).sort((a,b)=>b.start-a.start);
     el('contraction-count-badge').textContent=logs.length+' catatan';

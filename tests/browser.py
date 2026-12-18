@@ -254,19 +254,17 @@ with sync_playwright() as w:
     p.locator("#contraction-count-badge",has_text="1 catatan").wait_for()
     p.click(".mobile-nav-item[data-tab=home]")
     p.click('#home-grid [data-tab=ebooks]')
-    p.locator('#ebooks-grid button:disabled',has_text='Segera tersedia').first.wait_for()
-    p.locator('#ebooks-grid .read-preview:visible').first.click()
-    p.fill('#pct','55')
-    p.click('#mark')
-    p.wait_for_selector('#reader',state='hidden')
+    p.locator('#ebooks-grid button:disabled',has_text='Download sekarang').first.wait_for()
+    assert 'PDF belum tersedia' in p.inner_text('#ebooks-grid')
+    assert 'Pratinjau teks' not in p.inner_text('#ebooks-grid')
+    assert 'Pratinjau teks' not in p.inner_text('#home-featured-ebooks')
     p.reload(wait_until='networkidle')
     p.set_viewport_size({'width':1366,'height':820})
     p.screenshot(path=os.environ["SHOP"]+"/desktop.png")
     p.click('#desktop-nav [data-tab=records]')
     assert p.locator("#tab-records").bounding_box()["width"]>800
-    assert p.locator('#records p').count()==7
+    assert p.locator('#records p').count()==6
     assert p.locator('#records p',has_text='acuan energi kelompok').count()==3
-    assert '55%' in p.inner_text('#records')
     p.click('#desktop-nav [data-tab=profile]')
     assert '69.000' in p.inner_text('.member-pass') and 'WIB' in p.inner_text('#remaining')
     p.set_viewport_size(dict(width=360,height=800))

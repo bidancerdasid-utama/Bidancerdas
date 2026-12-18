@@ -1,5 +1,6 @@
-# Bidancerdas V3.4.4 member login route
-Canonical bidancerdasid-utama/Bidancerdas, feature/admin-v2, base a6511ffb804698459e246bcaff4937951c2c1974.
-Target https://bidancerdas.store with member link /login. Both landing.php links use root-relative URL. public_html/.htaccess routes only login to index.php. Trailing slash redirected to avoid breaking relative assets. Legacy /?masuk=1 remains valid. No migration or production settings committed.
-Local PHP lint and login checks in tests/browser.py with Chromium. Isolated Apache 2.4 rewrite tested against marker including query, slash, unrelated 404. Production Hostinger rules and origin not yet verified.
-Last evidence V3.4.3 on grateful-red-lapwing-55.hostingersite.com. Manual only. Check live .htaccess and login path conflicts, preserve unrelated rules, back up current files/config outside webroot, verify login on temporary domain before connecting existing site to new domain. Update local.php origin, verify HTTPS, member/admin login and checkout. Local browser storage stays on old origin.
+# Bidancerdas V3.4.5 member e-book cards
+bidancerdasid-utama/Bidancerdas feature/admin-v2 base 4720214a61b53895da2989bee23d8edaa1ec4dde.
+V344 bidancerdas.store origin, landing, /login and active dashboard confirmed by operator. Admin PDF management and manual one-year activation confirmed. Keep existing config and data.
+public_html/portal.js and index.php cache key. Member download only, disabled with explanation without PDF. No change to admin, access checks or saved history.
+Node syntax and simulated DOM checks passed for grid, home and favorites. tests/browser.py updated and syntax checked, full browser run pending.
+Next verify remote, manual Hostinger clean checkout and live comparison, backup both files, manual deploy, smoke real member download and missing file. No migration.
