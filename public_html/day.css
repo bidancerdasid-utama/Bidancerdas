@@ -240,3 +240,35 @@
  #dashboard-view #tab-pregnancy .pg-banner>div:first-child{padding-right:10px;box-sizing:border-box}
  #dashboard-view #tab-pregnancy .gp-strip button[aria-current]{box-shadow:inset 0 -3px #64d6c5}
 }
+
+.account-head,.account-links.panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.account-head>strong{background:#d6f6ed;color:#00695f;border-radius:50%;padding:16px;font-size:24px}
+.account-head div{flex:1;min-width:120px;overflow-wrap:anywhere}
+.account-head h2{margin:0}
+.member-pass{background:linear-gradient(120deg,#075350,#06786e);border-radius:22px;color:white;padding:22px;margin:16px 0}
+.member-pass :is(h2,h3,strong,p){color:white}
+.member-pass progress{display:block;width:100%;accent-color:#ffdb91;margin:12px 0}
+.member-pass button,.account-links.panel :is(a,button){background:white;color:#00685f;text-align:left}
+.account-links.panel{display:grid;gap:4px}
+.account-links.panel :is(a,button){padding:12px;border-bottom:1px solid #e1eeec}
+.exit-account{color:#913455;background:#fff1f4}
+.focus-offer{padding:12px}
+#quick-back{display:none}
+@media screen and (max-width:1023px){
+html{scroll-padding:70px 0 155px}
+#dashboard-view main{padding-bottom:calc(160px + env(safe-area-inset-bottom))!important}
+#quick-back:not([hidden]){display:block;position:fixed;left:16px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:30;background:white;color:#00695f;box-shadow:0 3px 16px #1234;border:1px solid #b7dcd6;border-radius:24px;padding:10px 16px}
+#open-menu.is-back svg{display:none}
+#open-menu.is-back:before{content:"←";font-size:26px}
+}
+.phase-decision{max-width:min(92vw,420px);border:none;border-radius:22px;padding:20px;color:#143648}
+.phase-decision button{display:block;width:100%;background:#e7f7f3;color:#006960;border-radius:12px;margin:10px 0;padding:12px}
+.phase-decision button:first-of-type{background:#066d66;color:white}
+#tab-profile{max-width:760px;margin-inline:auto}
+#tab-profile h2,.phase-decision h2{font-size:1.2rem;font-weight:750}
+#tab-profile button{border-radius:14px;min-height:44px;padding:10px 14px;font-weight:650}
+#tab-profile .member-pass button{display:block;margin-top:14px}
+#tab-profile .account-head button{background:#e5f5f2;color:#00695f}
+#tab-profile .account-links :is(a,button){display:flex;align-items:center;justify-content:space-between}
+.account-links :is(a,button)::after{content:"›";font-size:20px}
+#tab-profile .exit-account{width:100%}

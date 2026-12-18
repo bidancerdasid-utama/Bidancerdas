@@ -45,7 +45,7 @@ const kids=(()=>{
  async function open(k='',birth='',quick=false){
     if(busy)return;
     try{
-        switchTab('children');root.replaceChildren();add(root,'p','Memuat…');
+        switchTab('children',k==='new'?'':k);root.replaceChildren();add(root,'p','Memuat…');
         if(!await load())return;
         page=k==='new'?'':k;resetPlay();render();
         if(k==='new')edit('profile','',{day:birth});
@@ -110,7 +110,7 @@ const kids=(()=>{
     add(help,'small','Acuan: Kemenkes RI, Juknis Pemantauan Praktik MP-ASI Anak 6 sampai 23 Bulan, WHO Infant and young child feeding, CDC Choking Hazards.');
     btn(c,'Rencanakan menu di Agenda',()=>plan('MPASI'));
  }
- function go(k){page=k;render();window.scrollTo({top:0,behavior:'instant'})}
+ function go(k){portalBack.visit('children',k);page=k;render();window.scrollTo({top:0,behavior:'instant'})}
  async function change(fn){
     if(busy)return;
     busy=root.inert=dialog.inert=true;
@@ -137,7 +137,7 @@ const kids=(()=>{
     if(busy||(edited&&dialog.open)){e.preventDefault();e.returnValue=''}
  });
  function modal(title){
-    edited=false;
+    edited=false;delete dialog.dataset.game;
     dialog.replaceChildren();const h=row(dialog);add(h,'h2',title);btn(h,'Tutup',()=>{if(mayClose())dialog.close()});
     dialog.showModal();dialog.scrollTop=0;
  }
@@ -160,7 +160,17 @@ const kids=(()=>{
         field(more,'note','Riwayat kesehatan','textarea',v.note);
         more.addEventListener('invalid',()=>more.open=true,true);
     }else{
-        if(k==='growth')for(const x of measures)field(f,x,labels[x],'number',v[x]);
+        if(k==='growth'){
+            for(const x of measures)field(f,x,labels[x],'number',v[x]);
+            const unit=field(f,'unit','Satuan berat',['kg','gram']);unit.value='kg';
+            const weight=f.elements.weight;
+            weight.parentNode.before(unit.parentNode);
+            unit.onchange=()=>{
+                weight.max=unit.value==='gram'?250000:250;
+                weight.parentNode.firstChild.textContent='Berat ('+unit.value+')';
+                if(weight.value)weight.value=String(Number((+weight.value*(unit.value==='gram'?1000:.001)).toFixed(6)));
+            };
+        }
         else if(k==='sleep'){
             day.hidden=true;day.parentElement.hidden=true;
             for(const x of ['start','end']){
@@ -193,6 +203,17 @@ const kids=(()=>{
     add(f,'button','Simpan','primary').type='submit';
     f.onsubmit=e=>{
         e.preventDefault();const obj=Object.fromEntries(new FormData(f));
+        if(k==='growth'||isProfile){
+            if(obj.unit==='gram'&&obj.weight)obj.weight=String(+obj.weight/1000);
+            delete obj.unit;
+            const p=isProfile?obj:profile(),i=months(p.day,obj.day);
+            const suspect=measures.filter(x=>{
+                if(!obj[x])return false;
+                const bounds=(p.sex?[p.sex]:['L','P']).map(s=>childBounds[s][x][i]).filter(Boolean);
+                return bounds.length&&bounds.every(b=>+obj[x]<b[0]||+obj[x]>b[3]);
+            });
+            if(suspect.length&&!confirm('Periksa angka dan satuan sebelum menyimpan. Jauh dari acuan bulanan WHO ('+suspect.map(x=>labels[x]+' '+obj[x]).join(', ')+'). Ini hanya pemeriksaan input. Tetap simpan?'))return;
+        }
         change(async()=>{
             const id=isProfile&&!key?uid(8):child;
             if(k==='sleep'){
@@ -230,11 +251,11 @@ const kids=(()=>{
     if(page)hero.classList.add('kd-compact');
     if(page)btn(bar,'‹ Ringkasan',()=>go(''));
     const manage=p?add(bar,'details','','kd-manage'):bar;
-    if(p)add(manage,'summary','Kelola profil');
+    if(p)add(manage,'summary',profiles().length>1?'Ganti anak / Kelola profil':'Kelola profil');
     if(p){
-        const s=add(profiles().length>1?bar:manage,'select');s.setAttribute('aria-label','Pilih anak');
+        const s=add(manage,'select');s.setAttribute('aria-label','Pilih anak');
         for(const key of profiles())add(s,'option',val(key).name+' · '+wellness.long(val(key).day)).value=key.split('-')[1];
-        s.value=child;s.onchange=()=>change(async()=>{
+        s.hidden=profiles().length===1;s.value=child;s.onchange=()=>change(async()=>{
             const next=s.value;s.value=child;
             await api('children',{op:'focus',child:next});
             child=next;resetPlay();
@@ -251,7 +272,7 @@ const kids=(()=>{
     if(!page)return overview(p);
     if(page==='report')return printView();
     if(page==='play'){games();if(p)history('play');return}
-    const c=card(root,names[page]);
+    const c=card(root,'');
     if(page==='growth'||page==='meal')btn(c,'Tambah catatan',()=>edit(page),true);
     if(page==='growth')charts(c,p);
     if(page==='skill')development(c,p);
@@ -425,11 +446,11 @@ const kids=(()=>{
     const next=appointments[child]?.find(a=>!+a.completed&&a.day_date>=today());
     if(next)btn(c,'Imunisasi · '+wellness.long(next.day_date),()=>go('shot'));
     for(const k of keys('menu').filter(k=>val(k).day===today()))add(c,'p','Rencana makan · '+val(k).title);
-    if(!user.audience.startsWith('Ibu dengan')&&!deferChild){
-        const offer=card(root,'Tampilkan aktivitas anak di Beranda?');grid.before(offer);
+    if(!user.audience.startsWith('Ibu dengan')&&!deferChild&&!localStorage.getItem('skipFocus.'+child)){
+        const offer=card(root,'Tampilkan aktivitas anak di Beranda?');grid.after(offer);offer.classList.add('focus-offer');
         add(offer,'small','Riwayat Ibu tetap tersimpan. Pilih fase dan simpan untuk mengubah Beranda.');
         btn(offer,'Sesuaikan Beranda',()=>editProfile(months(p.day)<12?'Ibu dengan Bayi':'Ibu dengan Balita'));
-        btn(offer,'Nanti saja',()=>{deferChild=true;offer.remove()});
+        btn(offer,'Nanti saja',()=>{deferChild=true;localStorage.setItem('skipFocus.'+child,'1');offer.remove()});
     }
  }
  let deferChild=false;
@@ -495,7 +516,7 @@ const kids=(()=>{
             el('task-form').elements.day.value=dateKey(d);
         });
     }
-    add(c,'p','Biru menunjukkan pengukuran anak berdasarkan usia kalender. '+(!p.sex?'Lengkapi jenis kelamin di profil untuk melihat median WHO.':adjusted(p)!==p.day?'Untuk bayi prematur, bahas grafik dengan dokter. Median disembunyikan.':'Garis hijau menunjukkan median WHO menurut jenis kelamin hingga 60 bulan, bukan target atau diagnosis.'));
+    add(c,'p','Biru menunjukkan pengukuran anak berdasarkan usia kalender. '+(!p.sex?'Lengkapi jenis kelamin di profil untuk melihat median WHO.':adjusted(p)!==p.day?'Untuk bayi prematur, bahas grafik dengan dokter. Median disembunyikan.':'Hijau menunjukkan median WHO, garis putus-putus menunjukkan −2 dan +2 SD hingga 60 bulan. Acuan ini tidak menentukan diagnosis.'));
     add(c,'small','Catat panjang berbaring sebelum 24 bulan dan tinggi berdiri mulai 24 bulan.');
     for(const field of measures){
         const points=(subset?subset.slice().reverse().map(val):[p,...keys('growth').reverse().map(val)]).filter(v=>v[field]).sort((a,b)=>a.day.localeCompare(b.day)).map(v=>[(Date.parse(v.day)-Date.parse(p.day))/2629800000,+v[field]]);
@@ -503,7 +524,8 @@ const kids=(()=>{
         add(c,'h3',labels[field]+' · '+points.at(-1)[1]);
         const end=Math.max(3,Math.ceil(points.at(-1)[0]));
         const ref=(p.sex&&adjusted(p)===p.day?childMedian[p.sex][field]:[]).slice(0,end+1).map((y,x)=>[x,y]);
-        const ys=points.concat(ref).map(a=>a[1]),min=Math.max(0,Math.floor(Math.min(...ys))-1),max=Math.ceil(Math.max(...ys))+1;
+        const guides=[1,2].map(j=>ref.map(([x])=>[x,childBounds[p.sex][field][x][j]]));
+        const ys=points.concat(ref,...guides).map(a=>a[1]),min=Math.max(0,Math.floor(Math.min(...ys))-1),max=Math.ceil(Math.max(...ys))+1;
         const x=i=>36+244*i/end,y=v=>112-(v-min)*96/(max-min);
         const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
         svg.setAttribute('viewBox','0 0 306 144');svg.setAttribute('class','kd-chart');svg.setAttribute('role','img');svg.setAttribute('aria-label',labels[field]+' menurut usia dalam bulan');
@@ -512,10 +534,14 @@ const kids=(()=>{
             draw('path',{d:'M36 '+y(v)+'h244',stroke:'#d2e2e8'});draw('text',{x:1,y:y(v)+4,'font-size':12},v);
         }
         draw('text',{x:35,y:134,'font-size':12},'0 bulan');draw('text',{x:297,y:134,'font-size':12,'text-anchor':'end'},end+' bulan');
+        for(const line of guides)if(line.length)draw('polyline',{points:line.map(([i,v])=>x(i)+','+y(v)).join(' '),stroke:'#976234','stroke-dasharray':'4 3',fill:'none'});
         for(const line of [ref,points])if(line.length)draw('polyline',{points:line.map(([i,v])=>x(i)+','+y(v)).join(' '),fill:'none',stroke:line===ref?'#008471':'#2555ad','stroke-width':2});
         for(const [i,v] of points)draw('circle',{cx:x(i),cy:y(v),r:3.5,fill:'#2555ad'});
         if(points.length>1)add(c,'small','Perubahan dari catatan sebelumnya · '+Number((points.at(-1)[1]-points.at(-2)[1]).toFixed(3))+(field==='weight'?' kg':' cm'));
-        c.append(svg);
+        if(!subset&&points.length===1){
+            add(c,'small','Baru satu pengukuran. Tren akan terlihat setelah pengukuran berikutnya.');
+            const toggle=add(c,'details');add(toggle,'summary','Lihat grafik');toggle.append(svg);
+        }else c.append(svg);
         if(!subset)btn(c,'Perbesar grafik',()=>{modal(labels[field]);dialog.append(svg.cloneNode(true))});
     }
  }
@@ -578,7 +604,7 @@ const kids=(()=>{
     draw(0,visibleGames);
     add(root,'small','Acuan umum untuk bermain bersama: Buku KIA 2024 dan UNICEF Parenting. Pilih sesuai kesiapan anak.');
     function detail(g){
-        modal(g.title);
+        modal(g.title);portalBack.game(()=>detail(g),dialog);
         const a=card(dialog,g.area+' · '+g.tool);
         a.prepend(art(g));add(a,'p',g.steps);
         add(a,'small','Jika anak kurang tertarik, jeda atau pilih permainan lain.');
@@ -598,5 +624,8 @@ const kids=(()=>{
     }
  }
  document.addEventListener('portal-tab',e=>{if(e.detail!=='children'){clearInterval(clock);ticket++}});
- return {open};
+ return {open,resume(k){
+    if(page!==k||k==='sleep'){page=k;render()}
+    el('page-title').textContent=names[k]||'Ruang Si Kecil';
+ }};
 })();

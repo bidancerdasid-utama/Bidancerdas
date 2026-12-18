@@ -56,16 +56,18 @@ function settings(): array {
         'backup'=>''
     ],$values);
     foreach(['normal','promo'] as $key) $cfg[$key]=(int)$cfg[$key];
+    // Supersede the old launch price until the administrator saves new pricing.
+    if(empty($values['pricing342']))$cfg['normal']=$cfg['promo']=69000;
     $today=gmdate('Y-m-d',time()+25200);
     $cfg['offer']=(!$cfg['promoStart']||$today>=$cfg['promoStart'])&&(!$cfg['promoEnd']||$today<=$cfg['promoEnd']);
     return $cfg;
 }
-function libraryData(): array {
+function libraryData(bool $admin=false): array {
     $catalog=json_decode(file_get_contents(__DIR__.'/catalog.json'),true,32,JSON_THROW_ON_ERROR);
     foreach($catalog as $kind=>$items)$catalog[$kind]=array_column($items,null,'id');
     foreach(query('SELECT kind,item,body FROM library_items') as $row){
         $item=json_decode($row['body'],true,16,JSON_THROW_ON_ERROR);
-        if(!empty($item['removed']))unset($catalog[$row['kind']][$row['item']]);
+        if(!empty($item['removed'])||(!$admin&&!empty($item['hidden'])))unset($catalog[$row['kind']][$row['item']]);
         else $catalog[$row['kind']][$row['item']]=$item;
     }
     return $catalog;

@@ -116,13 +116,25 @@ $children=$a==='children';
 if($children)require __DIR__.'/children.php';
 if($nifas)require __DIR__.'/nifas.php';
 $op=$b['op']??'list';
+if($pregnancy&&$op==='restore'){
+    $prefix=$b['prefix']??'';
+    check(is_string($prefix)&&preg_match('/^zz[a-f0-9]{12}-$/D',$prefix));
+    lockPhase($id);
+    $stamp=query('SELECT revision FROM member_promil WHERE member=? AND entry_key=? FOR UPDATE',[$id,$prefix.'meta'])->fetchColumn();
+    check($stamp&&!query("SELECT 1 FROM member_promil WHERE member=? AND entry_key LIKE 'pg-%' FOR UPDATE",[$id])->fetchColumn(),'Periksa arsip dan catatan aktif terlebih dahulu.',409);
+    query("UPDATE member_promil SET entry_key=SUBSTRING(entry_key,16),revision=? WHERE member=? AND entry_key LIKE ?",[bin2hex(random_bytes(16)),$id,$prefix.'pg-%']);
+    query("DELETE FROM member_promil WHERE member=? AND revision=? AND (entry_key=? OR entry_key LIKE 'zzanc-%')",[$id,$stamp,$prefix.'meta']);
+    query("INSERT INTO profiles(member,audience) VALUES(?,'Ibu Hamil') ON DUPLICATE KEY UPDATE audience='Ibu Hamil'",[$id]);
+    db()->commit();
+    done();
+}
 if($op==='list'){
     $items=[];
     $filter=match($a){
         'pregnancy'=>"LIKE 'pg-%'",
         'nifas'=>"LIKE 'nf-%'",
         'children'=>"LIKE 'kd-%'",
-        default=>"NOT LIKE 'kd-%' AND entry_key NOT LIKE 'pg-%' AND entry_key NOT LIKE 'nf-%'"
+        default=>"NOT LIKE 'zz%' AND entry_key NOT LIKE 'kd-%' AND entry_key NOT LIKE 'pg-%' AND entry_key NOT LIKE 'nf-%'"
     };
     foreach(query("SELECT entry_key,payload,revision FROM member_promil WHERE member=? AND entry_key $filter",[$id]) as $row){
         $items[$row['entry_key']]=['value'=>json_decode($row['payload'],true),'rev'=>$row['revision']];
@@ -136,7 +148,8 @@ if($op==='list'){
     if($nifas){
         $visits=query("SELECT id,day_date,title,completed FROM member_agenda WHERE member=? AND title LIKE 'Nifas · %' ORDER BY day_date,id",[$id])->fetchAll();
         $_SESSION['timerScope']??=bin2hex(random_bytes(16));
-        done(['items'=>(object)$items,'visits'=>$visits,'timerScope'=>$_SESSION['timerScope']]);
+        $pgRev=query("SELECT revision FROM member_promil WHERE member=? AND entry_key='pg-profile'",[$id])->fetchColumn();
+        done(['archiveRev'=>$pgRev?:'','items'=>(object)$items,'visits'=>$visits,'timerScope'=>$_SESSION['timerScope']]);
     }
     if($children){
         // Bind appointments to a child ID even if names are identical or later edited.
@@ -147,7 +160,20 @@ if($op==='list'){
         }
         done(['items'=>(object)$items,'selected'=>$_SESSION['selectedChild'][$id]??'','appointments'=>(object)$appointments]);
     }
-    done(['items'=>(object)$items,'balance'=>$balance,'planRev'=>$planRev]);
+    $archives=[];
+    if($pregnancy){
+        foreach(query("SELECT entry_key,payload,revision FROM member_promil WHERE member=? AND entry_key LIKE 'zz%' ORDER BY entry_key",[$id]) as $row){
+            $key=$row['entry_key'];
+            $stamp=$row['revision'];
+            $value=json_decode($row['payload'],true);
+            if(str_starts_with($key,'zzanc-'))$archives[$stamp]['agenda'][]=$value;
+            elseif(str_ends_with($key,'-meta')){
+                $archives[$stamp]['prefix']=substr($key,0,15);
+                $archives[$stamp]['closed']=$value;
+            }else $archives[$stamp]['records'][substr($key,15)]=$value;
+        }
+    }
+    done(['archives'=>array_values($archives),'items'=>(object)$items,'balance'=>$balance,'planRev'=>$planRev]);
 }
 if($children&&$op==='appointment'){
     $kid=$b['child']??null;$day=$b['day']??null;$vaccine=$b['vaccine']??null;
@@ -175,7 +201,7 @@ if($children&&$op==='focus'){
 }
 $key=$b['key']??null;
 $rev=$b['rev']??null;
-check(is_string($key)&&preg_match('/^[a-z0-9-]{1,40}$/D',$key)===1&&is_string($rev));
+check(is_string($key)&&!str_starts_with($key,'zz')&&preg_match('/^[a-z0-9-]{1,40}$/D',$key)===1&&is_string($rev));
 // Only update savings, preserving all Promil categories and using its revision guard.
 if($pregnancy&&$op==='balance'){
     check((bool)(settings()['tool_promil']??1),'Anggaran dinonaktifkan',403);
@@ -212,7 +238,7 @@ elseif($nifas)checkNifas($key,$b['value']);
 else validateEntry($key,$b['value']);
 $json=json_encode($b['value'],JSON_THROW_ON_ERROR);
 $next=bin2hex(random_bytes(16));
-if($birth)db()->beginTransaction();
+if($birth){lockPhase($id);archivePregnancy($id,$b['archiveRev']??'');}
 if($rev===''){
     try{query('INSERT INTO member_promil(member,entry_key,payload,revision) VALUES(?,?,?,?)',[$id,$key,$json,$next]);}
     catch(PDOException $e){

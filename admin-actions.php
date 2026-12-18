@@ -54,7 +54,7 @@ function upload($key):?int {
 }
 function saveContent($panel,$op):string {
     $id=(int)field('id');
-    $prev=libraryData()[$panel][$id]??null;
+    $prev=libraryData(true)[$panel][$id]??null;
     if($id)ensure($prev,'Konten tidak ditemukan.');
     else $id=random_int(1000000,2000000000);
     if($op==='remove'){
@@ -73,6 +73,7 @@ function saveContent($panel,$op):string {
         ensure(in_array($item['audience'],['',...AUDIENCES],true));
         if($image=upload('image'))$item[$panel==='ebooks'?'coverImg':'img']='media.php?id='.$image;
         if($panel==='ebooks'){
+            $item['hidden']=isset($_POST['hideBook']);
             $item['pdf']=upload('pdf')?:($prev['pdf']??null);
             $item['type']=$item['pdf']?'paid':($prev['type']??'paid');
         }
@@ -132,6 +133,7 @@ function applyAdmin($panel,$op,$admin,&$temp):string {
             if(in_array($k,['ig','tiktok','telegram']))ensure(preg_match('/^[\w.]{1,60}$/D',$v));
             control($k,$v);
         }
+        if($panel==='pricing')control('pricing342','1');
         $cfg=settings();
         ensure($cfg['promo']<=$cfg['normal']&&(!$cfg['promoStart']||!$cfg['promoEnd']||$cfg['promoStart']<=$cfg['promoEnd']),'Periksa periode dan harga.');
     }elseif($panel==='tools'){

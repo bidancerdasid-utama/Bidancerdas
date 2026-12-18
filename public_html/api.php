@@ -66,9 +66,29 @@ if(!activeMember($id)){
     check(in_array($a,['login','me'],true),'Akses belum aktif',403);
     done(['locked'=>true,'login'=>$m['login']]);
 }
+// Serialize transitions per member. Archived entries never share active keys.
+function lockPhase($id): void {
+    db()->beginTransaction();
+    query('SELECT id FROM members WHERE id=? FOR UPDATE',[$id])->fetch();
+}
+function archivePregnancy($id,$expected): void {
+    $rev=query("SELECT revision FROM member_promil WHERE member=? AND entry_key='pg-profile' FOR UPDATE",[$id])->fetchColumn()?:'';
+    check($expected===$rev,'Data kehamilan berubah. Periksa lagi sebelum beralih.',409);
+    if(!$rev)return;
+    $prefix='zz'.bin2hex(random_bytes(6)).'-';
+    $stamp=bin2hex(random_bytes(16));
+    query("UPDATE member_promil SET entry_key=CONCAT(?,entry_key),revision=? WHERE member=? AND entry_key LIKE 'pg-%'",[$prefix,$stamp,$id]);
+    query('INSERT INTO member_promil(member,entry_key,payload,revision) VALUES(?,?,?,?)',[$id,$prefix.'meta',json_encode(gmdate('Y-m-d',time()+25200)),$stamp]);
+    query("INSERT INTO member_promil(member,entry_key,payload,revision)
+        SELECT member,CONCAT('zzanc-',id),JSON_OBJECT('day',day_date,'title',title),?
+        FROM member_agenda WHERE member=? AND completed=0 AND day_date>=? AND title LIKE 'ANC · %'
+        AND NOT EXISTS (SELECT 1 FROM member_promil mp WHERE mp.member=member_agenda.member AND mp.entry_key=CONCAT('zzanc-',member_agenda.id))",
+        [$stamp,$id,gmdate('Y-m-d',time()+25200)]);
+}
+$visibleAgenda=" NOT EXISTS (SELECT 1 FROM member_promil mp WHERE mp.member=member_agenda.member AND mp.entry_key=CONCAT('zzanc-',member_agenda.id)) ";
 if (in_array($a,['promil','pregnancy','nifas','children'],true)) require dirname(__DIR__).'/promil.php';
 if ($a==='agenda'&&($b['op']??'')==='anc') {
-    done(['items'=>query("SELECT id,day_date,title,completed FROM member_agenda WHERE member=? AND title LIKE 'ANC · %' ORDER BY day_date DESC,id DESC",[$id])->fetchAll()]);
+    done(['items'=>query("SELECT id,day_date,title,completed FROM member_agenda WHERE $visibleAgenda AND member=? AND title LIKE 'ANC · %' ORDER BY day_date DESC,id DESC",[$id])->fetchAll()]);
 }
 if ($a==='agenda') {
     $day=$b['day']??'';
@@ -76,7 +96,7 @@ if ($a==='agenda') {
         checkdate((int)$parts[2],(int)$parts[3],(int)$parts[1]),'Tanggal tidak valid');
     $op=$b['op']??'list';
     if ($op==='upcoming') {
-        done(['items'=>query('SELECT day_date,title FROM member_agenda WHERE member=? AND day_date>=? AND completed=0 ORDER BY day_date,id LIMIT 3',[$id,$day])->fetchAll(PDO::FETCH_ASSOC)]);
+        done(['items'=>query("SELECT day_date,title FROM member_agenda WHERE $visibleAgenda AND member=? AND day_date>=? AND completed=0 ORDER BY day_date,id LIMIT 3",[$id,$day])->fetchAll(PDO::FETCH_ASSOC)]);
     }
     if ($op==='add') {
         check(is_string($b['title']??null));
@@ -88,23 +108,23 @@ if ($a==='agenda') {
         $task=$b['task']??null;$title=$b['title']??null;
         check(is_int($task)&&$task>0&&is_string($title)&&trim($title)!==''&&preg_match('/^.{1,94}$/uD',$title));
         check(is_string($b['oldDay']??null)&&is_string($b['oldTitle']??null));
-        check(query("UPDATE member_agenda SET day_date=?,title=? WHERE member=? AND id=? AND day_date=? AND BINARY title=? AND title LIKE 'ANC · %' AND completed=0",
+        check(query("UPDATE member_agenda SET day_date=?,title=? WHERE $visibleAgenda AND member=? AND id=? AND day_date=? AND BINARY title=? AND title LIKE 'ANC · %' AND completed=0",
             [$day,'ANC · '.trim($title),$id,$task,$b['oldDay'],$b['oldTitle']])->rowCount()===1,'Jadwal sudah berubah atau tidak ada perubahan.',409);
     } elseif ($op==='set'||$op==='remove') {
         $task=$b['task']??null;
         check(is_int($task)&&$task>0);
         if ($op==='remove') {
             db()->beginTransaction();
-            $removed=query('DELETE FROM member_agenda WHERE member=? AND day_date=? AND id=?',[$id,$day,$task])->rowCount();
+            $removed=query("DELETE FROM member_agenda WHERE $visibleAgenda AND member=? AND day_date=? AND id=?",[$id,$day,$task])->rowCount();
             if($removed)query('DELETE FROM member_promil WHERE member=? AND entry_key=?',[$id,'kd-appt-'.$task]);
             db()->commit();
         } else {
             check(is_bool($b['completed']??null));
-            query('UPDATE member_agenda SET completed=? WHERE member=? AND day_date=? AND id=?',
+            query("UPDATE member_agenda SET completed=? WHERE $visibleAgenda AND member=? AND day_date=? AND id=?",
                 [(int)$b['completed'],$id,$day,$task]);
         }
     } else check($op==='list');
-    done(['items'=>query('SELECT id,title,completed FROM member_agenda WHERE member=? AND day_date=? ORDER BY id',[$id,$day])->fetchAll(PDO::FETCH_ASSOC)]);
+    done(['items'=>query("SELECT id,title,completed FROM member_agenda WHERE $visibleAgenda AND member=? AND day_date=? ORDER BY id",[$id,$day])->fetchAll(PDO::FETCH_ASSOC)]);
 }
 $prefs=query('SELECT * FROM profiles WHERE member=?',[$id])->fetch()?:[];
 $profile['name']=$prefs['display_name']??'';
@@ -114,7 +134,10 @@ if($a==='profile'){
     $name=trim($b['name']??'');
     $segment=$b['audience']??'';
     check(strlen($name)<=100&&in_array($segment,['',...AUDIENCES,...CHILD_PHASES],true));
+    lockPhase($id);
+    if(in_array($segment,['Program Hamil','Pasangan Muda'],true))archivePregnancy($id,$b['archiveRev']??'');
     query('INSERT INTO profiles(member,display_name,audience) VALUES(?,?,?) ON DUPLICATE KEY UPDATE display_name=?,audience=?',[$id,$name,$segment,$name,$segment]);
+    db()->commit();
     done();
 }
 if($a==='favorites'){

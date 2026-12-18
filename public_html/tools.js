@@ -9,14 +9,15 @@
             }
         }
 
-        function switchTab(tabName) {
+        function switchTab(tabName, detail='') {
+            portalBack.visit(tabName,detail);
             document.dispatchEvent(new CustomEvent("portal-tab",{detail:tabName}));
             document.querySelectorAll('.dashboard-tab').forEach(el => el.classList.add('hidden'));
             const targetTab = document.getElementById(`tab-${tabName}`);
             if (targetTab) targetTab.classList.remove('hidden');
 
             const titles = {
-                children:'Ruang Si Kecil',home: 'Bidan Cerdas', agenda:'Agenda saya', features:'Semua fitur',
+                children:'Ruang Si Kecil',home: 'Aplikasi Cerdas', agenda:'Agenda saya', features:'Semua fitur',
                 tools: 'Tools Kesehatan Ibu & Anak',
                 articles: 'Artikel Edukasi Terlengkap',
                 ebooks: 'Perpustakaan Digital',
@@ -26,7 +27,7 @@
             const pageTitle = document.getElementById('page-title');
             if (pageTitle && titles[tabName]) pageTitle.textContent = titles[tabName];
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'instant' });
 }
         function setArticleCategory(cat) {
             selectedArticleCategory = cat;
@@ -237,3 +238,74 @@ save('hpl',{summary:hphtVal+' → '+el('res-hpl-date').textContent})
 
 save('imunisasi',{summary:dobVal+' · '+container.innerText.replace(/\s+/g,' ')})
 }
+
+// Only ephemeral indices go into browser history. No member data or URLs.
+const portalBack=(()=>{
+    const session=crypto.randomUUID?.()||String(Date.now());
+    const stack=[];
+    let pos=-1, floating, restoring=false;
+    function display(){
+        const header=document.getElementById('open-menu');
+        if(!header||pos<0)return;
+        const active=stack[pos].name!=='home';
+        header.classList.toggle('is-back',active);
+        header.setAttribute('aria-label',active?'Kembali':'Ke Beranda');
+        header.onclick=active?back:()=>switchTab('home');
+        floating.hidden=!active||scrollY<180;
+    }
+    function back(){
+        if(pos>0)history.back();
+        else switchTab('home');
+    }
+    function visit(name,detail=''){
+        if(restoring||!document.getElementById('tab-'+name))return;
+        if(pos<0){
+            floating=document.createElement('button');
+            floating.id='quick-back';floating.textContent='‹ Kembali';floating.onclick=back;
+            document.getElementById('dashboard-view').append(floating);
+            history.scrollRestoration='manual';
+        }
+        const prev=stack[pos];
+        if(prev?.name===name&&prev.detail===detail)return;
+        if(prev)prev.y=scrollY;
+        stack.splice(++pos,Infinity,{name,detail,y:0});
+        history[pos?'pushState':'replaceState']({session,pos},'');
+        display();
+    }
+    addEventListener('scroll',display,{passive:true});
+    addEventListener('popstate',e=>{
+        if(e.state?.session!==session||!stack[e.state.pos])return;
+        const prev=stack[pos],next=stack[e.state.pos];
+        if(prev)prev.y=scrollY;
+        const modal=document.querySelector('dialog[open]');
+        if(prev.name!=='game'&&modal&&!modal.dispatchEvent(new Event('cancel',{cancelable:true}))){
+            history.go(pos-e.state.pos);return;
+        }
+        if(modal&&(prev.name!=='game'||modal.dataset.game==='1'))modal.close();
+        pos=e.state.pos;restoring=true;
+        try{
+            if(next.name==='game')next.detail();
+            else if(prev.name!=='game'||next.name!=='children'){
+                switchTab(next.name);
+                if(next.name==='children')kids.resume(next.detail);
+                if(['promil','pregnancy','nifas'].includes(next.name)){
+                    const id={promil:'pm',pregnancy:'pg',nifas:'nf'}[next.name];
+                    const nav=document.getElementById(id+'-nav');
+                    document.getElementById('page-title').textContent={promil:'Ruang Promil',pregnancy:'Ruang Kehamilan',nifas:'Ruang Nifas & Menyusui'}[next.name];
+                    if(next.detail!==''&&nav?.children[next.detail]?.getAttribute('aria-pressed')!=='true')nav?.children[next.detail]?.click();
+                }
+            }
+        }finally{restoring=false;display()}
+        requestAnimationFrame(()=>{if(next===stack[pos])scrollTo({top:next.y,behavior:'instant'})});
+    });
+    return {visit,game(fn,dialog){
+        dialog.dataset.game='1';
+        if(!restoring){
+            stack[pos].y=scrollY;
+            stack.splice(++pos,Infinity,{name:'game',detail:fn,y:scrollY});
+            history.pushState({session,pos},'');
+        }
+        const entry=stack[pos];
+        dialog.addEventListener('close',()=>{if(stack[pos]===entry)back()},{once:true});
+    }};
+})();

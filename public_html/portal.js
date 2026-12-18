@@ -61,7 +61,13 @@ function dashboard(){
     el('dashboard-view').classList.remove('hidden');
     for(const id of ['sidebar-user-name','welcome-user-name'])el(id).textContent=user.name||user.login.split('@')[0];
     el('sidebar-user-wa').textContent='Aktif';
-    el('account').textContent=user.login+' · Aktif hingga '+user.until+' UTC';
+    el('account').textContent=user.name||user.login;
+    el('initial').textContent=Array.from(user.name||user.login)[0].toUpperCase();
+    el('account-phase').textContent=user.audience||'Pilih fokus Beranda';
+    const end=new Date(user.until.replace(' ','T')+'Z'),days=Math.max(0,Math.ceil((end-Date.now())/86400000));
+    el('expiry').textContent='Aktif hingga '+end.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'long'});
+    el('remaining').textContent='Sisa '+days+' hari · berakhir pukul '+end.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',timeStyle:'short'})+' WIB';
+    el('access-left').value=Math.min(days,365);
     updateFetusGrowth(24);
     renderArticles();
     renderProducts();
@@ -78,7 +84,33 @@ function editProfile(phase=user.audience){
     form.elements.audience.value=phase;
     form.onsubmit=async e=>{
         e.preventDefault();
-        try{await api('profile',Object.fromEntries(new FormData(form)));location.reload()}catch(e){report(e)}
+        const data=Object.fromEntries(new FormData(form));
+        const submit=async()=>{
+            try{await api('profile',data);location.reload()}catch(err){report(err)}
+        };
+        if(['Program Hamil','Pasangan Muda'].includes(data.audience)&&el('tab-pregnancy')){
+            try{data.archiveRev=(await api('pregnancy')).items['pg-profile']?.rev||''}
+            catch(err){report(err);return}
+            if(data.archiveRev){
+                const choice=node('dialog','','phase-decision');
+                document.body.append(choice);
+                choice.onclose=()=>choice.remove();
+                choice.append(node('h2','Masih ada kehamilan aktif'),
+                    node('p','Jika kehamilan sudah berakhir, Ibu bisa mengarsipkannya tanpa mengisi alasan. Usia kehamilan dan HPL akan disembunyikan. Pengingat ANC mulai hari ini akan dijeda. Riwayat bisa dipulihkan di Ruang Kehamilan.'));
+                const option=(label,fn)=>{
+                    const b=node('button',label);
+                    b.onclick=()=>{choice.close();if(fn){el('personal').close();fn()}};
+                    choice.append(b);
+                };
+                option('Arsipkan dan lanjutkan',submit);
+                if(el('tab-nifas'))option('Saya sudah melahirkan',()=>nifas.open(0,true));
+                option('Koreksi tanggal',()=>openPregnancyTab(0,true));
+                if(el('tab-promil'))option('Hanya lihat Promil',()=>goPromil());
+                option('Batal');
+                choice.showModal();return;
+            }
+        }
+        await submit();
     };
     const select=form.elements.audience;
     const options=node('div','','phase-picker');
@@ -126,7 +158,20 @@ function card(target,title,desc,label,click,image,key){
     }
     const button=node('button',label,'cta');
     button.onclick=click;
+    let fileButton;
+    if(key?.startsWith('ebooks:')){
+        const book=catalog.ebooks.find(b=>String(b.id)===key.split(':')[1]);
+        if(book){
+            const download=node('button',book.pdf?'Download sekarang':'Segera tersedia','cta');
+            download.disabled=!book.pdf;
+            download.onclick=()=>location.assign('media.php?id='+Number(book.pdf));
+            fileButton=download;
+            button.hidden=!book.full||!!book.pdf;
+            button.className='read-preview';button.textContent='Pratinjau teks';
+        }
+    }
     box.append(node('h3',title,'font-bold'),node('p',desc,'text-sm text-slate-600 mt-2'),button);
+    if(fileButton)button.before(fileButton);
     if(key){
         const fav=node('button',user.favorites.includes(key)?'Hapus favorit':'Favorit','text-sm text-tosca-600');
         fav.dataset.fav=key;
@@ -264,9 +309,11 @@ function phaseSuggestion(hasDate){
     panel.hidden=false;
     const action=node('button','Atur Beranda Ibu Hamil');
     action.onclick=()=>editProfile('Ibu Hamil');
+    const archive=node('button','Tinjau dan arsipkan');
+    archive.onclick=()=>editProfile(user.audience||'Program Hamil');
     const later=node('button','Nanti');
     later.onclick=()=>{panel.hidden=true;deferPhase=true};
-    panel.append(node('strong','Tanggal kehamilan sudah tersimpan'),node('p','Ingin melihat usia kehamilan dan jadwal kontrol di Beranda?'),action,later);
+    panel.append(node('strong','Tanggal kehamilan sudah tersimpan'),node('p','Ingin melihat usia kehamilan dan jadwal kontrol di Beranda?'),action,archive,later);
 }
 function phaseCards(){
     phaseSuggestion(user.hasPregnancyDate);

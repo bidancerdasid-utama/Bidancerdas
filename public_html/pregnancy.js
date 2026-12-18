@@ -1,8 +1,10 @@
 function openPregnancy(){openPregnancyTab(0)}
-function openPregnancyTab(tab){
-    switchTab('pregnancy');
+async function openPregnancyTab(tab,editDate=false){
+    switchTab('pregnancy',tab);
     el('page-title').textContent='Ruang Kehamilan';
-    pregnancy.open(tab);
+    await pregnancy.open(tab);
+    const setup=document.querySelector('#pg-body .date-setup');
+    if(editDate&&setup){setup.open=true;setup.scrollIntoView();setup.querySelector('input').focus()}
 }
 const pregnancy=(()=>{
     const {today,box,button,line,bar,metric,chart,long}=wellness;
@@ -10,7 +12,7 @@ const pregnancy=(()=>{
     const shift=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10);
     const tabs=['Ringkasan','Kontrol','Berat badan','Gerakan','Persalinan','Jurnal'];
     const bag=['Buku KIA','KTP dan kartu jaminan','Hasil pemeriksaan','Pakaian ibu','Pakaian dalam','Pembalut nifas','Perlengkapan mandi','Pakaian bayi','Popok bayi','Selimut bayi','Pengisi daya','Kontak pendamping dan transportasi'];
-    let planRev,items,tab=0,busy=false,balance=null,timerId,session=null,weightRange=0,moveRange=7,birthPage=0;
+    let archives=[],planRev,items,tab=0,busy=false,balance=null,timerId,session=null,weightRange=0,moveRange=7,birthPage=0;
     const val=k=>items[k]?.value;
     const keys=prefix=>Object.keys(items).filter(k=>k.startsWith(prefix)).sort();
     function age(){
@@ -50,7 +52,7 @@ const pregnancy=(()=>{
         try{
             const data=await api('pregnancy');
             if(turn!==pageLoad)return false;
-            items=data.items;balance=data.balance;planRev=data.planRev;summary();return true;
+            archives=data.archives||[];items=data.items;balance=data.balance;planRev=data.planRev;summary();return true;
         }catch(e){if(turn===pageLoad)status.textContent=e.message;return false}
     }
     let submitting=null;
@@ -277,6 +279,20 @@ const pregnancy=(()=>{
             button(c,next?'Lihat jadwal':'Jadwalkan kontrol',()=>select(1));
         }catch(e){note(c,e.message)}
     }
+    function archiveSummary(records,title){
+        const output=node('div','');
+        const fields={weight:'Berat',kg:'Berat (kg)',pressure:'Tekanan darah',height:'Tinggi',pulse:'Nadi',hb:'Hb',scan:'USG',medicine:'Obat',remarks:'Catatan',questions:'Pertanyaan',symptoms:'Keluhan',vitamin:'Vitamin',count:'Jumlah gerakan'};
+        const labels={weight:'Berat badan',visit:'Kontrol',diary:'Jurnal',move:'Gerakan'};
+        for(const [key,v] of Object.entries(records)){
+            const kind=key.split('-')[1];
+            if(!labels[kind])continue;
+            const rows=Object.entries(fields).filter(([k])=>v[k]!==undefined&&v[k]!=='');
+            if(!rows.length)continue;
+            const block=box(output,'well-entry',labels[kind]+' · '+long(v.day||key.slice(-10)));
+            for(const [k,label] of rows)line(block,label,v[k]);
+        }
+        printSection(output,title);
+    }
     function overview(){
         const a=age(),t=trimester(a?.week??null),v=val('pg-profile');
         let stats;
@@ -287,6 +303,23 @@ const pregnancy=(()=>{
             metric(stats,'Trimester',t?['','Pertama','Kedua','Ketiga'][t]:'Periksa tanggal',a.days>=280?'Hubungi bidan atau dokter':(280-a.days)+' hari menuju HPL','seedling');
         }
         const grid=box(root,'well-grid overview-grid'),left=box(grid,'well-stack'),right=box(grid,'well-stack');
+        if(archives.length){
+            const history=card(right,'Riwayat kehamilan','pg-archive');
+            if(!v)note(history,'Belum ada kehamilan aktif. Mulai kehamilan baru dengan menyimpan tanggal acuan baru.');
+            for(const {prefix,closed,records,agenda=[]} of archives.sort((a,b)=>b.closed.localeCompare(a.closed))){
+                const entry=node('details',''),date=records['pg-profile'];
+                entry.append(node('summary',date.basis.toUpperCase()+' '+long(date.date)+' · Diarsipkan '+long(closed)));
+                history.append(entry);
+                note(entry,(Object.keys(records).length-1)+' catatan tersimpan. '+agenda.length+' jadwal ANC dijeda.');
+                for(const task of agenda)note(entry,long(task.day)+' · '+task.title);
+                button(entry,'Pratinjau ringkasan arsip',()=>archiveSummary(records,'Arsip kehamilan · '+date.basis.toUpperCase()+' '+long(date.date)));
+                if(!Object.keys(items).length)button(entry,'Pulihkan kehamilan',async()=>{
+                    if(!confirm('Pulihkan kehamilan ini, aktifkan kembali jadwal ANC dan ubah Beranda menjadi Ibu Hamil?'))return;
+                    try{await api('pregnancy',{op:'restore',prefix});location.reload()}catch(e){report(e)}
+                });
+                else note(entry,'Pemulihan hanya tersedia saat tidak ada catatan kehamilan aktif.');
+            }
+        }
         nextVisit(right);
         if(t&&['Program Hamil','Pasangan Muda',''].includes(user.audience)){
             const prompt=card(right,'Sesuaikan Beranda dengan kehamilan Ibu?','pg-offer');
@@ -296,7 +329,7 @@ const pregnancy=(()=>{
             if(deferPhase)prompt.remove();
         }
         const setup=node('details','','pm-card date-setup');
-        setup.open=!t;setup.append(node('summary',t?'Ubah tanggal acuan':'Tanggal acuan'));
+        setup.open=!t&&!archives.length;setup.append(node('summary',v?'Ubah tanggal acuan':archives.length?'Mulai kehamilan baru':'Tanggal acuan'));
         (t?right:left).append(setup);
         const f=form(setup,'<label>Gunakan<select name="basis"><option value="hpht">Hari pertama haid terakhir (HPHT)</option><option value="hpl">HPL dari bidan atau dokter</option></select></label>'+dateField,'Simpan tanggal',({basis,day})=>save('pg-profile',{basis,date:day}));
         f.basis.value=v?.basis||'hpht';f.day.value=v?.date||'';
@@ -974,7 +1007,7 @@ const pregnancy=(()=>{
     }
     function select(i){
         if(!leaveDraft())return;
-        tab=i;status.textContent='';render();
+        portalBack.visit('pregnancy',i);tab=i;status.textContent='';render();
         if(nav.getBoundingClientRect().top<0)el('tab-pregnancy').scrollIntoView({block:'start'});
     }
     function render(){

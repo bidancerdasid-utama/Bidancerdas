@@ -17,7 +17,7 @@ function pmCycle(starts,today,irregular,manual=null){
 }
 
 function goPromil(tab=0){
-    switchTab('promil');
+    switchTab('promil',tab);
     el('page-title').textContent='Ruang Promil';
     promil.open(tab);
 }
@@ -113,7 +113,7 @@ const promil=(()=>{
         [calendar,journal,checklist,finance,monthly][tab]();
     }
     async function open(i){
-        tab=i;el('pm-status').textContent='';
+        portalBack.visit('promil',i);tab=i;el('pm-status').textContent='';
         if(!selected){selected=today();month=selected.slice(0,7)}
         await load();if(items)render();
     }
@@ -629,7 +629,7 @@ const promil=(()=>{
     init();
     document.addEventListener('savings-updated',()=>{loading=null;items=null});
     async function quick(key){
-        switchTab('promil');el('page-title').textContent='Ruang Promil';
+        switchTab('promil',tab);el('page-title').textContent='Ruang Promil';
         journalDay=today();await open(key==='period'?0:1);
         if(!items||el('tab-promil').classList.contains('hidden'))return;
         if(key==='period'){period();el('pm-form').elements.start.value=today()}

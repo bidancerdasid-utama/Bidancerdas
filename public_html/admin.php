@@ -76,6 +76,17 @@ $reports=[
  'members'=>'SELECT m.id,m.login,m.paid_until,COALESCE(p.paused,0) paused FROM members m LEFT JOIN profiles p ON p.member=m.id',
  'payments'=>'SELECT provider,reference_id,member,amount,created FROM payments'
 ];
+if($admin&&$panel==='ebooks'&&isset($_GET['preview'])){
+    $book=libraryData(true)['ebooks'][(int)$_GET['preview']]??[];
+    $pdf=query("SELECT body FROM media WHERE id=? AND mime='application/pdf'",[$book['pdf']??0])->fetchColumn();
+    if(!$pdf){http_response_code(404);exit;}
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    header("Content-Security-Policy: default-src 'none'; sandbox");
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: inline; filename="pratinjau.pdf"');
+    echo $pdf;exit;
+}
 if($admin&&$panel==='reports'&&isset($reports[$_GET['csv']??''])){
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="laporan.csv"');
@@ -132,14 +143,16 @@ foreach(query($reports['members'].' WHERE m.login LIKE ? ORDER BY m.id DESC LIMI
 <?php foreach(['edit'=>'Simpan email','trial'=>'Uji coba 7 hari','reset'=>'Buat sandi sementara',($member['paused']?'resume':'pause')=>($member['paused']?'Buka kembali':'Nonaktifkan')] as $op=>$label):
 formStart($op);if($op==='edit')inputBox('login','Email setelah verifikasi identitas',$member['login']);?>
 <input type="hidden" name="id" value="<?=$member['id']?>"><label><input type="checkbox" required> Konfirmasi</label><button><?=$label?></button></form><?php endforeach;?></section><?php endif;?>
-<?php elseif(isset(CONTENT[$panel])): $items=libraryData()[$panel];$entry=$items[(int)($_GET['id']??0)]??[];?>
+<?php elseif(isset(CONTENT[$panel])): $items=libraryData(true)[$panel];$entry=$items[(int)($_GET['id']??0)]??[];?>
 <section><a href="?p=<?=$panel?>">+ Tambah baru</a><h2><?=esc($entry['title']??$entry['name']??'Konten baru')?></h2>
 <?php formStart('save',true);?>
 <input type="hidden" name="id" value="<?=$entry['id']??0?>">
 <?php foreach(CONTENT[$panel] as $key=>$label)inputBox($key,$label,$entry[$key]??'',in_array($key,['content','excerpt','desc','previewContent'])?'textarea':'text');?>
 <label>Audiens utama<select name="audience"><option value="">Semua</option><?php foreach(AUDIENCES as $v):?><option <?=($entry['audience']??'')===$v?'selected':''?>><?=$v?></option><?php endforeach;?></select></label>
 <label>Gambar (JPG, PNG, WebP)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
-<?php if($panel==='ebooks'):?><label>PDF maksimal 8 MB <?=isset($entry['pdf'])?'• sudah tersedia':''?><input type="file" name="pdf" accept="application/pdf"></label><?php endif;?>
+<?php if($panel==='ebooks'):?><label>PDF maksimal 8 MB <?=isset($entry['pdf'])?'• sudah tersedia':''?><input type="file" name="pdf" accept="application/pdf"></label>
+<label><input type="checkbox" name="hideBook" <?=!empty($entry['hidden'])?'checked':''?>> Sembunyikan dari anggota</label>
+<?php if(!empty($entry['pdf'])):?><a target="_blank" rel="noopener" href="?p=ebooks&amp;preview=<?=(int)$entry['id']?>">Pratinjau PDF tersimpan</a><?php endif;?><?php endif;?>
 <button>Simpan</button></form>
 <?php if($entry):formStart('remove');?><input type="hidden" name="id" value="<?=$entry['id']?>"><label><input type="checkbox" name="confirm" value="yes"> Keluarkan dari katalog</label><button>Arsipkan</button></form><?php endif;?></section>
 <section><h2>Daftar konten</h2><?php foreach($items as $row):?><p><a href="?p=<?=$panel?>&amp;id=<?=$row['id']?>"><?=esc($row['title']??$row['name'])?></a></p><?php endforeach;?></section>

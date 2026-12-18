@@ -22,8 +22,8 @@ foreach ($catalog['ebooks'] as &$book) {
 <?php function offer($c){ ?>
 <div class="panel">
 <h2 class="font-display text-xl font-bold">Akses satu tahun</h2>
-<?php if($c['offer']): ?><p>Harga normal <s>Rp <?=number_format($c['normal'],0,',','.')?></s></p><?php endif;?>
-<p class="text-tosca-700 font-bold text-2xl"><?=$c['offer']?'Pre-Sale ':''?>Rp <?=number_format($c[$c['offer']?'promo':'normal'],0,',','.')?> / tahun</p>
+<?php if($c['offer']&&$c['normal']>$c['promo']): ?><p>Harga normal <s>Rp <?=number_format($c['normal'],0,',','.')?></s></p><?php endif;?>
+<p class="text-tosca-700 font-bold text-2xl"><?=$c['offer']&&$c['normal']>$c['promo']?'Pre-Sale ':''?>Rp <?=number_format($c[$c['offer']?'promo':'normal'],0,',','.')?> / tahun</p>
 <p>Isi email aktif di Scalev. Setelah pembayaran, kirim nomor pesanan lewat <a class="underline" href="https://wa.me/<?=esc($c['wa'])?>">WhatsApp admin</a>. Admin memeriksa pembayaran dan memberikan akses. Masuk dengan email pembelian dan ganti sandi sementara.</p>
 <?php if($c["scalev"]): ?><a class="cta" id="checkout" rel="noopener" href="<?=esc($c['scalev'])?>"><?=esc($c['cta'])?></a><?php else: ?><p>Checkout belum dibuka.</p><?php endif; ?>
 
@@ -49,7 +49,7 @@ foreach ($catalog['ebooks'] as &$book) {
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <?php if($active&&($c['tool_nifas']??1)): ?><link rel="stylesheet" href="nifas.css?v=307"><?php endif;?>
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=337">
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="day.css?v=342">
 <?php if($active&&(($c['tool_promil']??1)||($c['tool_pregnancy']??1))): ?><link rel="stylesheet" href="promil.css?v=300"><?php if($c["tool_pregnancy"]??1): ?><link rel="stylesheet" href="pregnancy.css?v=296"><?php endif;?><?php endif;?><style>
 [hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e3eeee}dialog select{width:100%;padding:12px;border:1px solid #dae5ed;border-radius:12px;margin:12px 0}#checkout{max-width:100%;overflow-wrap:anywhere}#harga{scroll-margin-top:100px}
 <?php $rgb=sscanf(preg_match("/^#[0-9a-f]{6}$/iD",$c["theme"])?$c["theme"]:"#0D9488","#%02x%02x%02x"); ?>
@@ -76,7 +76,7 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
             animation: pulse-soft 2.5s infinite ease-in-out;
         }
    </style>
-<?php if($active): ?><link rel="stylesheet" href="children.css?v=337"><?php endif;?>
+<?php if($active): ?><link rel="stylesheet" href="children.css?v=342"><?php endif;?>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-tosca-100 selection:text-tosca-900 overflow-x-hidden">
 
@@ -124,7 +124,7 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
                         <i class="fa-solid fa-right-to-bracket sm:mr-1"></i> <span class="hidden sm:inline">Masuk</span><span class="sm:hidden">Masuk</span>
                     </button>
                     <button onclick="document.getElementById('harga').scrollIntoView()" class="px-3 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-semibold text-white bg-gradient-to-r from-tosca-600 to-softblue-600 hover:from-tosca-700 hover:to-softblue-700 shadow-md shadow-tosca-600/20 transition">
-<span>Lihat Harga</span>
+<span>Daftar Sekarang</span>
                     </button>
                     <button onclick="toggleMobileLandingMenu()" aria-label="Buka Menu Navigasi" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-tosca-50 text-slate-700 hover:text-tosca-700 flex items-center justify-center transition">
                         <i aria-hidden="true" id="mobile-menu-icon" class="fa-solid fa-bars text-sm"></i>
@@ -175,7 +175,7 @@ Artikel, e-book, dan alat bantu keluarga
                         <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
                             <button onclick="document.getElementById('harga').scrollIntoView()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gradient-to-r from-tosca-600 to-softblue-600 hover:from-tosca-700 hover:to-softblue-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-tosca-600/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
                                 <i class="fa-solid fa-gift text-lg"></i>
-Lihat akses satu tahun
+Buka Akses 1 Tahun
                             </button>
                         </div>
 
@@ -459,7 +459,7 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
                       <svg width="33" height="33" viewBox="0 0 32 32" fill="#049989" aria-hidden="true"><path d="M16 15C-1 4 13-2 16 5 20-2 33 4 16 15M1 29v-9l8-4h10q4 3 0 5h-7v2h8l8-6q5 0 2 5l-10 8H9l-4-2Z"/></svg>
                     </button>
                     <div class="min-w-0">
-                        <h2 id="page-title" class="font-display font-bold text-sm sm:text-xl text-slate-900 truncate">Beranda Dashboard</h2>
+                        <h2 id="page-title" class="font-display font-bold text-sm sm:text-xl text-slate-900 truncate">Aplikasi Cerdas</h2>
                         <p class="text-[11px] text-slate-500 truncate"><?=$name?></p>
                     </div>
                 </div>
@@ -881,11 +881,20 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <section id="tab-favorites" class="dashboard-tab hidden"><div id="saved-items" class="grid sm:grid-cols-2 gap-3"></div></section>
 <section id="tab-help" class="dashboard-tab hidden panel"><p><?=esc($c['faq'])?></p><a class="cta" href="https://wa.me/<?=esc($c['wa'])?>">Hubungi admin</a></section>
 <section id="tab-profile" class="dashboard-tab hidden space-y-6">
-<div class="panel"><h2 class="font-bold" id="account"></h2><button onclick="changeDialog()" class="cta">Ganti sandi</button>
-<a href="https://t.me/<?=esc($c['telegram'])?>">Telegram</a> · <a href="https://wa.me/<?=esc($c['wa'])?>">WhatsApp</a></div>
-<div class="panel"><button class="cta" onclick="editProfile()">Lengkapi profil</button>
-<button class="cta" onclick="switchTab('records')">Riwayat Saya</button><button class="cta" onclick="switchTab('favorites')">Favorit Saya</button><button class="cta" onclick="switchTab('help')">Bantuan</button></div>
-<button class="cta" onclick="el('renew').append(el('harga'));el('renew').showModal()">Perpanjang langganan</button><button class="cta" onclick="logoutUser()">Keluar / Ganti Akun</button></section>
+<div class="account-head"><strong id="initial"></strong><div><h2 id="account"></h2><span id="account-phase"></span></div><button onclick="editProfile()">Edit profil</button></div>
+<div class="member-pass">
+<small>BIDAN CERDAS PREMIUM</small>
+<h2 id="expiry"></h2><p id="remaining"></p>
+<progress id="access-left" max="365" aria-label="Sisa hari akses dalam setahun"></progress>
+<p>Rp<?=number_format($c[$c['offer']?'promo':'normal'],0,',','.')?> / tahun</p>
+<button onclick="el('renew').append(el('harga'));el('renew').showModal()">Perpanjang langganan</button></div>
+<div class="account-links panel">
+<button onclick="editProfile()">Perjalanan Ibu</button><button onclick="switchTab('records')">Riwayat Saya</button>
+<button onclick="switchTab('favorites')">Favorit Saya</button><button onclick="changeDialog()">Ganti sandi</button>
+<button onclick="switchTab('help')">Pusat Bantuan</button>
+<a href="https://t.me/<?=esc($c['telegram'])?>">Hubungi admin via Telegram</a>
+<a href="https://wa.me/<?=esc($c['wa'])?>">Hubungi admin via WhatsApp</a></div>
+<button class="exit-account" onclick="logoutUser()">Keluar / Ganti Akun</button></section>
 <section id="tab-records" class="dashboard-tab hidden panel"><h2 class="font-bold">Riwayat pribadi</h2><div id="records"></div></section>
             </main>
         </div>
@@ -920,4 +929,4 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=323"></script><script defer src="portal.js?v=337"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=337"></script><script defer src="child-who.js?v=320"></script><script defer src="child-play.js?v=321"></script><script defer src="children.js?v=337"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=320"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=337"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=337"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=342"></script><script defer src="portal.js?v=342"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=342"></script><script defer src="child-who.js?v=342"></script><script defer src="child-play.js?v=321"></script><script defer src="children.js?v=342"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=342"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=342"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=342"></script><?php endif;?></body></html>

@@ -82,7 +82,27 @@ assert 'pg-profile' not in call('promil')['items']
 call('promil',profile,422)
 call('pregnancy',entry,422)
 call('pregnancy',dict(profile,op='delete',rev=pgrev),409,session=other)
+anc=dict(day='2030-01-01')
+appointment=call('agenda',dict(anc,op='add',title='ANC · Kontrol'))['items'][0]
+change=dict(audience='Program Hamil')
+call('profile',change,409)
+call('profile',dict(change,archiveRev=pgrev))
+archive=call('pregnancy')['archives'][0]
+assert not call('pregnancy')['items'] and not call('agenda',anc)['items']
+assert not call('pregnancy',session=other)['archives']
+restore=dict(op='restore',prefix=archive['prefix'])
+call('pregnancy',restore,409,session=other)
+call('promil',dict(op='delete',key=archive['prefix']+'meta',rev=pgrev),422)
+newrev=call('pregnancy',profile)['rev']
+call('pregnancy',restore,409)
+call('pregnancy',dict(profile,op='delete',rev=newrev))
+call('pregnancy',restore)
+assert call('agenda',anc)['items']==[appointment]
+call('agenda',dict(anc,op='remove',task=appointment['id']))
+pgrev=call('pregnancy')['items']['pg-profile']['rev']
+print('PASS archive, restore, collision guards, isolation and ANC pause')
 call('pregnancy',dict(profile,op='delete',rev=pgrev))
+call('profile',change)
 assert call('me')['hasPregnancyDate'] is False
 call('pregnancy',dict(profile,value=dict(date='2025-02-29',basis='hpl')),422)
 call('pregnancy',dict(profile,key='pg-weight-2024-01-01',value=dict(kg=-1)),422)
@@ -131,7 +151,7 @@ call('agenda',dict(day,op='add',title='  '),422)
 call('logout')
 call('save',dict(kind='gizi'),401)
 print('PASS closed registration, separate users, two databases, premium gate, logout')
-def pay(provider,ref,expected=200,amount=49000):
+def pay(provider,ref,expected=200,amount=69000):
     payload=dict(reference=ref,email='paid@example.invalid',wa='081234567890',amount=amount,sku='annual',currency='IDR',status='paid')
     raw=json.dumps(payload)
     stamp=str(int(time.time()))

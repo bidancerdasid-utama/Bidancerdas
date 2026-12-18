@@ -1,6 +1,7 @@
-# Bidancerdas V3.3.7 release candidate
-Canonical bidancerdasid-utama/Bidancerdas, feature/admin-v2. Base 5c985bbdb1764aeb28b23990374216b6b57ce058.
-Combined V3.2.4 through V3.3.7. Single dashboard, explicit phase selection, compact child navigation, profile-free stimulation. Child growth, development, appointments, meal planner, sleep, journals, local album captions and selective print reports. See children.php, promil.php, public_html and tests in this commit.
-Optional fields, no migration. New linked Agenda appointments use stable child IDs. Do not infer links for old entries. Meal ideas from history only. No clinical signoff.
-Local tests/run.sh PASS with PHP 8.4, MariaDB and Chromium including reload, isolation, responsive navigation, reports and admin regression. Static checks PASS.
-Last user evidence for grateful-red-lapwing-55.hostingersite.com is V3.2.3. Manual production only. No merge or deploy. Next verify remote, then when requested confirm clean server state and fresh backup before manual release. Verify actual phone, child switching, timers, Agenda and print on target.
+# Bidancerdas V3.4.2 release candidate
+Canonical bidancerdasid-utama/Bidancerdas, feature/admin-v2. Base 759bf4c918ce93b0769db4ce7c5244d8206afc72.
+Group one and additions. Mobile return navigation and game scroll restoration, child profile controls, monthly WHO bounds and unit confirmation, phase transitions, pricing, landing text, member card and private e-book downloads. See public_html, common.php, config.php, admin-actions.php, promil.php and tests in this commit.
+Explicit switch to Program Hamil or Pasangan Muda with a dated pregnancy requires archiving, browsing alone does not. Birth confirmation also archives. Reserved member_promil zz keys hold episodes and pause incomplete ANC appointments from the current WIB day. No DDL. Local albums remain device-specific. Restore requires no active pg- rows. Do not use an older API against archived rows without reviewing agenda and data compatibility.
+Default price Rp69000 including legacy pricing until first admin pricing save. External checkout must match before release. Private PDFs are available only while published to active members. No production uploads.
+Verification in isolated PHP 8.4, MariaDB and Chromium via tests/run.sh, including two accounts, archive collision, ANC, growth input, back navigation, payments, PDF replacement and hidden file denial. No clinical signoff or physical device test.
+Last user evidence for grateful-red-lapwing-55.hostingersite.com is V3.3.7. Manual production only. No merge or deploy. Next verify remote, then when requested verify server state, secure fresh file and database backups, coordinate Scalev and check manual release on a phone.

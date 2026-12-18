@@ -89,9 +89,10 @@ const nifas=(()=>{
             feedKey=saved.feedKey;session=v;recoverable=true;
         }catch{}
     }
+    let archiveRev='';
     async function load(){
         const data=await api('nifas');
-        items=data.items;visits=data.visits;restore(data.timerScope);
+        archiveRev=data.archiveRev;items=data.items;visits=data.visits;restore(data.timerScope);
     }
     async function change(fn){
         if(busy)return;
@@ -104,7 +105,7 @@ const nifas=(()=>{
     function save(key,v,after=()=>{}){
         return change(async()=>{
             const birth=key==='nf-birth';
-            const r=await api('nifas',{op:v?'save':'delete',key,value:v,rev:items[key]?.rev||'',confirmed:birth});
+            const r=await api('nifas',{op:v?'save':'delete',key,value:v,rev:items[key]?.rev||'',confirmed:birth,archiveRev});
             if(v)items[key]={value:v,rev:r.rev};else delete items[key];
             if(birth){
                 user.audience='Nifas dan Menyusui';
@@ -119,7 +120,7 @@ const nifas=(()=>{
     }
     function birth(){
         const f=form('Tanggal persalinan','Konfirmasi kelahiran',({day})=>{
-            if(confirm('Konfirmasi persalinan pada '+long(day)+' dan ubah fase Beranda menjadi Nifas dan Menyusui? Riwayat kehamilan tetap tersimpan.')){
+            if(confirm('Konfirmasi persalinan pada '+long(day)+' dan ubah fase Beranda menjadi Nifas dan Menyusui? Kehamilan aktif akan diarsipkan dan pengingat ANC mulai hari ini dijeda.')){
                 save('nf-birth',{day});
             }
         });
@@ -394,7 +395,7 @@ const nifas=(()=>{
         }
         preview();
     }
-    function select(i){tab=i;status.textContent='';render()}
+    function select(i){portalBack.visit('nifas',i);tab=i;status.textContent='';render()}
     function render(){
 
         clearInterval(timer);root.replaceChildren();nav.replaceChildren();
@@ -410,12 +411,13 @@ const nifas=(()=>{
     }
     return {async open(i=0,quick=false){
         if(busy)return;
-        switchTab('nifas');el('page-title').textContent='Ruang Nifas & Menyusui';
+        switchTab('nifas',i);el('page-title').textContent='Ruang Nifas & Menyusui';
         selected=today();month=selected.slice(0,7);busy=true;status.textContent='Memuat…';
         root.replaceChildren();nav.replaceChildren();clearInterval(timer);
         try{
             await load();select(i);
             if(quick&&!el('tab-nifas').classList.contains('hidden')){
+                if(i===0)birth();
                 if(i===1)entry('recovery');
                 if(i===3)pump();
                 if(i===5)entry('journal');
