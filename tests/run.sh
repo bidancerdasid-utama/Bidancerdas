@@ -21,7 +21,7 @@ export TESTKEY=$(openssl rand -hex 32) QKEY=$(openssl rand -base64 32)
 for n in 1 2; do
 dir=$D/site$n
 mkdir -p $dir/private-books
-cp -r "$root/public_html" "$root"/{children,nifas,promil,common,config,payment,notify,admin-actions,init-admin}.php "$root/migration-v22.sql" "$root/migration-v21.sql" "$root/migration-v2.sql" "$root/catalog.json" "$root/database.sql" $dir/
+cp -r "$root/public_html" "$root"/{landing,children,nifas,promil,common,config,payment,notify,admin-actions,init-admin}.php "$root/migration-v22.sql" "$root/migration-v21.sql" "$root/migration-v2.sql" "$root/catalog.json" "$root/database.sql" $dir/
 echo 'contoh premium' >$dir/private-books/5.txt
 cat >$dir/local.php <<PHP
 <?php return ['dsn'=>'mysql:host=127.0.0.1;port=33419;dbname=shop$n;charset=utf8mb4','dbuser'=>'root',

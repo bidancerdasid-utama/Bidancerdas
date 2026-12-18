@@ -7,6 +7,11 @@ memberSession();
 $c=settings();
 $uid=(int)($_SESSION['id']??0);
 $active=$uid && activeMember($uid) && query('SELECT version FROM members WHERE id=?',[$uid])->fetchColumn()===$_SESSION['version'];
+if(!$uid && !isset($_GET['masuk'])){
+    define('PUBLIC_OFFER',true);
+    require dirname(__DIR__).'/landing.php';
+    exit;
+}
 $catalog=[];
 if($active){
     foreach(libraryData() as $kind=>$entries)$catalog[$kind]=array_values($entries);
@@ -81,299 +86,14 @@ dialog input{display:block;padding:.8rem;border:1px solid #cbd5e1;border-radius:
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-tosca-100 selection:text-tosca-900 overflow-x-hidden">
 
 
-    <div id="landing-view" <?=$active?'hidden':''?> class="min-h-screen flex flex-col">
-
-
-        <div class="bg-tosca-800 text-tosca-50 text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4">
-            <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-                <div class="flex items-center gap-3 sm:gap-4 truncate">
-<a href="https://wa.me/<?=esc($c['wa'])?>">WhatsApp</a><a href="https://t.me/<?=esc($c['telegram'])?>">Telegram</a>
-                </div>
-                <div class="flex items-center gap-3 sm:gap-4 font-semibold shrink-0">
-                    <a href="https://instagram.com/<?=esc($c['ig'])?>" target="_blank" class="hover:text-white transition"><i class="fa-brands fa-instagram mr-1"></i><span class="hidden xs:inline">@<?=esc($c['ig'])?></span><span class="xs:hidden">IG</span></a>
-                    <a href="https://tiktok.com/@<?=esc($c['tiktok'])?>" target="_blank" class="hover:text-white transition"><i class="fa-brands fa-tiktok mr-1"></i><span class="hidden xs:inline">@<?=esc($c['tiktok'])?></span><span class="xs:hidden">TikTok</span></a>
-                </div>
-            </div>
-        </div>
-
-
-        <header class="sticky top-0 z-40 glass-card border-b border-tosca-100 shadow-sm">
-            <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
-
-                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-tosca-500 to-softblue-600 flex items-center justify-center text-white shadow-md shrink-0">
-<?php if($c['logo']): ?><img class="w-full h-full object-contain" alt="" src="<?=esc($c['logo'])?>"><?php else: ?>                        <i class="fa-solid fa-hand-holding-heart text-base sm:text-xl"></i>
-<?php endif; ?>
-                    </div>
-                    <div class="min-w-0">
-                        <span class="font-display font-extrabold text-sm sm:text-lg text-slate-900 tracking-tight block leading-tight truncate"><?=$name?></span>
-                        <span class="text-[10px] sm:text-xs font-medium text-tosca-600 block truncate">Edukasi Ibu & Anak</span>
-                    </div>
-                </div>
-
-
-                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600">
-                    <a href="#kontraksi-preview" class="hover:text-tosca-600 transition">Timer Kontraksi</a>
-                    <a href="#preview-edukasi" class="hover:text-tosca-600 transition">Fitur Aplikasi</a>
-                    <a href="#harga" class="hover:text-tosca-600 transition">Harga Berlangganan</a>
-                </nav>
-
-
-                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                    <button onclick="openAuthModal('login')" class="px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-semibold text-tosca-700 bg-tosca-50 hover:bg-tosca-100 border border-tosca-200 transition">
-                        <i class="fa-solid fa-right-to-bracket sm:mr-1"></i> <span class="hidden sm:inline">Masuk</span><span class="sm:hidden">Masuk</span>
-                    </button>
-                    <button onclick="document.getElementById('harga').scrollIntoView()" class="px-3 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-semibold text-white bg-gradient-to-r from-tosca-600 to-softblue-600 hover:from-tosca-700 hover:to-softblue-700 shadow-md shadow-tosca-600/20 transition">
-<span>Daftar Sekarang</span>
-                    </button>
-                    <button onclick="toggleMobileLandingMenu()" aria-label="Buka Menu Navigasi" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-tosca-50 text-slate-700 hover:text-tosca-700 flex items-center justify-center transition">
-                        <i aria-hidden="true" id="mobile-menu-icon" class="fa-solid fa-bars text-sm"></i>
-                    </button>
-                </div>
-            </div>
-
-
-            <div id="mobile-landing-menu" class="hidden lg:hidden bg-white border-t border-tosca-100 px-4 py-3.5 shadow-lg">
-                <nav class="flex flex-col space-y-1 text-sm font-semibold text-slate-700">
-                    <a href="#kontraksi-preview" onclick="toggleMobileLandingMenu()" class="px-3 py-2.5 rounded-xl hover:bg-tosca-50 hover:text-tosca-700 flex items-center gap-2.5">
-                        <i class="fa-solid fa-heart-pulse text-tosca-600 w-4 text-center"></i> Hitung Kontraksi
-                    </a>
-                    <a href="#preview-edukasi" onclick="toggleMobileLandingMenu()" class="px-3 py-2.5 rounded-xl hover:bg-tosca-50 hover:text-tosca-700 flex items-center gap-2.5">
-                        <i class="fa-solid fa-book-medical text-tosca-600 w-4 text-center"></i> Fitur Aplikasi
-                    </a>
-                    <a href="#harga" onclick="toggleMobileLandingMenu()" class="px-3 py-2.5 rounded-xl hover:bg-tosca-50 hover:text-tosca-700 flex items-center gap-2.5">
-                        <i class="fa-solid fa-gift text-tosca-600 w-4 text-center"></i> Harga
-                    </a>
-                </nav>
-            </div>
-        </header>
-
-
-        <section class="relative overflow-hidden bg-gradient-to-b from-tosca-50/80 via-softblue-50/60 to-white pt-8 pb-16 sm:pt-14 sm:pb-24">
-            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-tosca-200/30 blur-3xl pointer-events-none"></div>
-            <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-softblue-200/40 blur-3xl pointer-events-none"></div>
-
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-
-
-                    <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-tosca-200 shadow-sm text-tosca-700 text-xs sm:text-sm font-semibold">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-Artikel, e-book, dan alat bantu keluarga
-                        </div>
-
-                        <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-slate-900 leading-[1.18]">
-<?=esc($c["headline"])?>
-                        </h1>
-
-                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
-<?=esc($c["intro"])?>
-                        </p>
-
-
-                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
-                            <button onclick="document.getElementById('harga').scrollIntoView()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gradient-to-r from-tosca-600 to-softblue-600 hover:from-tosca-700 hover:to-softblue-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-tosca-600/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
-                                <i class="fa-solid fa-gift text-lg"></i>
-Buka Akses 1 Tahun
-                            </button>
-                        </div>
-
-
-                        <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-5 text-xs sm:text-sm text-slate-500 font-medium">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-tosca-600 text-base"></i>
-                                <span>Artikel Edukasi</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-tosca-600 text-base"></i>
-                                <span>E-Book</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-tosca-600 text-base"></i>
-                                <span>Tools Ibu & Anak</span>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div class="lg:col-span-6 relative">
-                        <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-tosca-100 aspect-[4/3]">
-                            <img
-src="<?=esc($c['hero'])?>"
-alt="Pendampingan keluarga"
-                                class="w-full h-full object-cover"
-                            >
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/35 via-transparent to-transparent"></div>
-
-
-                            <div class="absolute bottom-4 left-4 sm:bottom-5 sm:left-5 glass-card p-3.5 sm:p-4 rounded-2xl shadow-xl border border-tosca-100 flex items-center gap-3.5 max-w-xs sm:max-w-sm">
-                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-tosca-600 text-white flex items-center justify-center shrink-0 text-xl">
-                                    <i class="fa-solid fa-baby"></i>
-                                </div>
-                                <div>
-                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-tosca-700 block">EDUKASI KELUARGA</span>
-                                    <p class="font-display font-bold text-sm text-slate-900 leading-tight"><?=$name?></p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-        <section id="kontraksi-preview" class="py-14 sm:py-20 bg-gradient-to-b from-tosca-50/50 via-softblue-50/40 to-white border-b border-slate-200/70 relative overflow-hidden">
-            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-
-
-                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-tosca-200 shadow-sm text-xs font-semibold text-slate-700 mb-4">
-                    <span class="flex items-center gap-1.5 text-tosca-700 font-bold">
-                        <i class="fa-solid fa-heart-pulse text-tosca-600"></i> Timer Kontraksi
-                    </span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">
-                        <i class="fa-solid fa-circle-check mr-1"></i>Tersimpan Otomatis
-                    </span>
-                </div>
-
-
-                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900">Hitung Kontraksi</h2>
-                <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-md mx-auto leading-relaxed">
-Catat durasi dan jarak kontraksi di akun pribadi.
-                </p>
-
-
-                <div class="mt-8 bg-white/95 backdrop-blur rounded-3xl p-5 sm:p-7 border border-tosca-200/80 shadow-xl shadow-tosca-600/10 space-y-4">
-
-
-                    <div class="grid grid-cols-3 divide-x divide-slate-200 bg-gradient-to-br from-tosca-50/70 to-softblue-50/70 rounded-2xl border border-tosca-100 py-4">
-                        <div class="px-2">
-                            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 block">MULAI</span>
-                            <span class="font-display font-extrabold text-lg sm:text-2xl text-slate-900 mt-1 block tracking-wider">- - : - -</span>
-                        </div>
-                        <div class="px-2">
-                            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-tosca-700 block">DURASI</span>
-                            <span class="font-display font-extrabold text-lg sm:text-2xl text-tosca-700 mt-1 block tabular-nums">00:00</span>
-                        </div>
-                        <div class="px-2">
-                            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-softblue-700 block">INTERVAL</span>
-                            <span class="font-display font-extrabold text-lg sm:text-2xl text-softblue-700 mt-1 block tabular-nums">00:00</span>
-                        </div>
-                    </div>
-
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 block">JUMLAH HARI INI</span>
-                            <span class="font-display font-extrabold text-lg sm:text-xl text-slate-900 mt-0.5 block">0x</span>
-                        </div>
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 block">RATA-RATA DURASI</span>
-                            <span class="font-display font-extrabold text-lg sm:text-xl text-slate-900 mt-0.5 block tabular-nums">00:00</span>
-                        </div>
-                    </div>
-
-
-                    <div class="pt-1">
-                        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-tosca-50 border border-tosca-200 text-xs font-semibold text-tosca-800">
-                            <span class="w-2 h-2 rounded-full bg-tosca-500"></span> Siap mencatat kontraksi
-                        </span>
-                        <p class="text-[11px] text-slate-400 mt-2.5">
-                            Interval adalah jarak dari kontraksi sebelumnya ke kontraksi berikutnya.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="mt-7 flex flex-col items-center">
-                    <button type="button" onclick="openAuthModal('login')" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-tosca-500 via-tosca-600 to-softblue-600 hover:from-tosca-600 hover:to-softblue-700 text-white font-display font-extrabold text-xl sm:text-2xl tracking-wider shadow-2xl shadow-tosca-600/35 ring-8 ring-tosca-100 transition transform hover:scale-105 active:scale-95 flex items-center justify-center">
-Masuk
-                    </button>
-                    <p class="text-xs text-slate-500 mt-3 font-medium">
-Contoh timer. Masuk untuk mencatat durasi dan jarak kontraksi.
-                    </p>
-                </div>
-
-            </div>
-        </section>
-
-
-        <section id="preview-edukasi" class="py-14 sm:py-20 bg-white">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-12">
-                    <span class="text-xs font-bold uppercase tracking-widest text-tosca-600 bg-tosca-50 px-3 py-1 rounded-full">Eksklusif Member Terdaftar</span>
-                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-3">Isi Lengkap di Dalam Dashboard</h2>
-<?=esc($c["benefits"])?>
-                </div>
-
-                <div class="grid md:grid-cols-3 gap-7">
-
-                    <div class="rounded-3xl border border-slate-200 overflow-hidden bg-gradient-to-b from-white to-tosca-50/40 hover:shadow-xl transition flex flex-col justify-between">
-                        <div>
-                            <div class="h-44 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=700&q=80" alt="Kalkulator HPL dan Gizi Kehamilan" class="w-full h-full object-cover">
-                                <div class="absolute top-3 left-3 w-10 h-10 rounded-xl bg-tosca-600 text-white flex items-center justify-center shadow">
-                                    <i class="fa-solid fa-calendar-check"></i>
-                                </div>
-                            </div>
-                            <div class="p-6 pb-2">
-                                <h3 class="font-display font-bold text-lg text-slate-900">Kalkulator HPL, Diet & Imunisasi</h3>
-                                <p class="text-sm text-slate-600 mt-2">Perkirakan tanggal persalinan, lihat estimasi energi, dan susun pengingat imunisasi dari tanggal lahir.</p>
-                            </div>
-                        </div>
-                        <div class="px-6 pb-6 pt-3">
-                            <button onclick="document.getElementById('harga').scrollIntoView()" class="text-xs font-bold text-tosca-600 hover:underline">Lihat paket →</button>
-                        </div>
-                    </div>
-
-
-                    <div class="rounded-3xl border border-slate-200 overflow-hidden bg-gradient-to-b from-white to-softblue-50/40 hover:shadow-xl transition flex flex-col justify-between">
-                        <div>
-                            <div class="h-44 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1491013516836-7db643ee125a?auto=format&fit=crop&w=700&q=80" alt="Artikel Edukasi  Ibu dan Anak" class="w-full h-full object-cover">
-                                <div class="absolute top-3 left-3 w-10 h-10 rounded-xl bg-softblue-600 text-white flex items-center justify-center shadow">
-                                    <i class="fa-solid fa-book-medical"></i>
-                                </div>
-                            </div>
-                            <div class="p-6 pb-2">
-                                <h3 class="font-display font-bold text-lg text-slate-900">Artikel Edukasi </h3>
-                                <p class="text-sm text-slate-600 mt-2">Membahas tuntas masalah Ibu Muda, Ibu Hamil, Pasca Kehamilan, Persiapan Persalinan, Masalah Anak, hingga Masalah Balita.</p>
-                            </div>
-                        </div>
-                        <div class="px-6 pb-6 pt-3">
-                            <button onclick="document.getElementById('harga').scrollIntoView()" class="text-xs font-bold text-softblue-600 hover:underline">Lihat paket →</button>
-                        </div>
-                    </div>
-
-
-                    <div class="rounded-3xl border border-slate-200 overflow-hidden bg-gradient-to-b from-white to-tosca-50/40 hover:shadow-xl transition flex flex-col justify-between">
-                        <div>
-                            <div class="h-44 overflow-hidden relative">
-                                <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=700&q=80" alt="Perpustakaan Digital" class="w-full h-full object-cover">
-                                <div class="absolute top-3 left-3 w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow">
-                                    <i class="fa-solid fa-file-pdf"></i>
-                                </div>
-                            </div>
-                            <div class="p-6 pb-2">
-                                <h3 class="font-display font-bold text-lg text-slate-900">Perpustakaan Digital</h3>
-Baca ringkasan dan unduh buku yang sudah tersedia.
-                            </div>
-                        </div>
-                        <div class="px-6 pb-6 pt-3">
-                            <button onclick="document.getElementById('harga').scrollIntoView()" class="text-xs font-bold text-tosca-600 hover:underline">Lihat paket →</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-<section class="max-w-2xl w-full mx-auto p-6 space-y-4">
-<div class="panel"><small>CONTOH DASHBOARD</small><h2 class="font-bold text-xl">Halo, Rani!</h2><div class="grid grid-cols-2 gap-3 mt-2"><div class="bg-tosca-50 rounded-xl p-4">Catatan terakhir<br><b>Jadwal imunisasi</b></div><div class="bg-softblue-50 rounded-xl p-4">Lanjut membaca<br><b>Nutrisi ibu · 45%</b></div></div></div>
+<div id="landing-view" <?=$active?'hidden':''?>>
+<section class="max-w-2xl mx-auto p-6 space-y-4">
+<a class="text-tosca-700" href="./">‹ Kembali ke halaman depan</a>
+<h1 class="font-bold text-xl"><?=$name?></h1>
+<?php if(!$uid): ?><button class="cta" onclick="openAuthModal('login')">Masuk</button><?php endif; ?>
 <div id="locked" class="panel" hidden>Akses belum aktif. Hubungi admin dengan nama akun lama sebelum membeli agar riwayat tetap terhubung. <button onclick="logoutUser()">Keluar</button></div>
 <div id="harga"><?php offer($c); ?></div>
-<div class="panel"><h2 class="font-bold">Pertanyaan umum</h2>
-<details><summary>Bagaimana kalau akses belum diterima?</summary><p><?=esc($c['faq'])?></p></details>
-<details><summary>Apa yang terjadi setelah satu tahun?</summary><p>Akses berhenti. Perpanjang dengan akun yang sama untuk melanjutkan riwayat.</p></details>
-<details><summary>Apakah semua judul sudah bisa diunduh?</summary><p>Belum. Sebagian judul berupa ringkasan atau masih menunggu naskah. Tanyakan ketersediaan judul sebelum membeli.</p></details></div></section>
-<footer class="p-6 text-center bg-tosca-800 text-white"><a href="https://wa.me/<?=esc($c['wa'])?>">WhatsApp</a> · <a href="https://t.me/<?=esc($c['telegram'])?>">Telegram</a></footer></div>
+</section></div>
 <?php if($active): ?>    <div id="dashboard-view" class="hidden min-h-screen bg-slate-50 flex flex-col lg:flex-row">
 
 
@@ -929,4 +649,5 @@ Baca ringkasan dan unduh buku yang sudah tersedia.
 <dialog id="reader"><button style="float:right" onclick="this.closest('dialog').close()">Tutup</button><h2 id="title" class="font-bold text-lg"></h2>
 <div id="bodyText" style="white-space:pre-wrap;max-height:54vh;overflow:auto;margin:1rem 0"></div><div id="bookmark"><label>Progres baca <input type="number" min="0" max="100" id="pct"> %</label><button class="cta" id="mark">Simpan progres</button></div></dialog>
 <script id="catalog" type="application/json"><?=json_encode($catalog,JSON_HEX_TAG)?></script>
-<script defer src="tools.js?v=342"></script><script defer src="portal.js?v=342"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=342"></script><script defer src="child-who.js?v=342"></script><script defer src="child-play.js?v=321"></script><script defer src="children.js?v=342"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=342"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=342"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=342"></script><?php endif;?></body></html>
+<script defer src="tools.js?v=342"></script><script defer src="portal.js?v=343"></script><?php if($active): ?><script defer src="wellness.js?v=230"></script><script defer src="bump.js?v=342"></script><script defer src="child-who.js?v=342"></script><script defer src="child-play.js?v=321"></script><script defer src="children.js?v=342"></script><?php endif;?><?php if($active&&($c['tool_promil']??1)): ?><script defer src="promil.js?v=342"></script><?php endif;?><?php if($active&&($c['tool_pregnancy']??1)): ?><script defer src="pregnancy.js?v=342"></script><?php endif;?><?php if($active&&($c['tool_nifas']??1)): ?><script defer src="nifas.js?v=342"></script><?php endif;?><?php if(!$uid): ?><script>document.addEventListener('DOMContentLoaded',()=>openAuthModal('login'))</script><?php endif; ?>
+</body></html>

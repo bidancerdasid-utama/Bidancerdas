@@ -18,7 +18,7 @@ def api(action,**fields):
     return client.post('/api.php?action='+action,headers={'Origin':url,'X-Portal':'1'},json=fields)
 landing=client.get('/').text
 assert 'Daftar Sekarang' in landing and 'Buka Akses 1 Tahun' in landing and '69.000' in landing
-assert landing.count('https://ruangbunda.myscalev.com/aplikasi-bidan-cerdas')==1 and 'lynk.id' not in landing
+assert landing.count('https://ruangbunda.myscalev.com/aplikasi-bidan-cerdas')==4 and 'lynk.id' not in landing
 assert 'Daftar Gratis' not in landing and 'tab-tools' not in landing.split('<body')[-1] and 'Baby blues' not in landing
 assert client.get('/media.php?id=1').status_code==403
 assert 'Masuk ke panel admin' in panel('members').text

@@ -22,7 +22,7 @@ function openAuthModal(action){
     el('auth').showModal();
 }
 async function logoutUser(){
-    try{await api('logout');try{sessionStorage.removeItem('bc.nifas.timer')}catch{}location.reload()}catch(e){report(e)}
+    try{await api('logout');try{sessionStorage.removeItem('bc.nifas.timer')}catch{}location.replace('./')}catch(e){report(e)}
 }
 function changeDialog(){
     el('cancel').textContent=user.change?'Keluar':'Batal';
@@ -37,7 +37,7 @@ for(const id of ['entry','replace']) el(id).onsubmit=async event=>{
         if(id==='entry'){
             user=await api(mode,Object.fromEntries(new FormData(form)));
             el('auth').close();
-            location.reload();
+            location.replace('./');
         }else{
             await api('password',Object.fromEntries(new FormData(form)));
             location.reload();
