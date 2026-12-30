@@ -1,0 +1,65 @@
+*{box-sizing:border-box}
+body{--ink:#123b39;--accent:#006c60;--wash:#d9f4e9;--light:#f2faf6;margin:0;color:var(--ink);font:16px/1.55 Arial,sans-serif}
+.b{--ink:#25294e;--accent:#484b9c;--wash:#e5e4ff;--light:#f6f5ff}
+.c{--ink:#492c40;--accent:#993954;--wash:#ffdfdf;--light:#fff5ef}
+a,button{color:var(--accent);font:inherit;font-weight:bold;cursor:pointer}
+button{border:none;background:transparent;padding:10px 15px}
+header,footer,header b,.buy,.row,.tabs,.panel span{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer,section{padding:64px max(6%,(100vw - 1080px)/2)}
+header,footer{padding-block:19px;font-size:14px}
+header b{font-size:19px;letter-spacing:-.6px}
+header a,.buy{text-decoration:none}
+.hero,.offer{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:7%;background:linear-gradient(115deg,var(--light),var(--wash))}
+small{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:1.7px;font-weight:bold}
+h1,h2,h3,p{margin:0}
+h1,h2{font: bold clamp(42px,4.6vw,69px)/1.04 Georgia,serif;letter-spacing:-.045em;margin:17px 0 22px}
+em{color:var(--accent)}
+h2{font-size:clamp(32px,3vw,45px)}
+.copy p,.offer p,article p{opacity:.87;max-width:49ch}
+.copy p{font-size:18px}
+.buy{max-width:385px;background:var(--accent);padding:17px 20px;color:white;border-radius:14px;margin:26px 0 13px;box-shadow:0 7px 16px #14242114}
+.buy span{border-left:1px solid #ffffff80;padding-left:16px}
+.more,.hint{font-size:14px}
+.demo{position:relative;max-width:390px;width:100%;margin:auto;padding-top:82px;scroll-margin-top:12px}
+.art{width:165px;height:165px;background:url(../phases.webp) no-repeat left top /200% auto;position:absolute;right:6px;top:-19px;pointer-events:none}
+.b .art{background:url(../nifas.webp) center/contain no-repeat}
+.c .art{background-position:100% 100%}
+.card{background:white;border-radius:26px;box-shadow:0 18px 44px #11363816;padding:26px}
+.card h2{font:bold 18px/1.17 Arial;letter-spacing:-.5px;margin:0 0 19px;width:57%}
+.items label{display:flex;align-items:center;gap:12px;border-top:1px solid var(--wash);padding:11px 0;cursor:pointer}
+input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+output,.panel strong{display:block;text-align:center;padding:8px;color:var(--accent);background:var(--wash);border-radius:10px;font-weight:bold;margin-top:8px}
+.hint{margin-top:14px;opacity:.8;text-align:center;font-size:13px}
+.tabs{gap:5px;background:var(--light);border-radius:13px;padding:4px}
+.tabs button{flex:1;border-radius:10px;font-size:14px;padding:10px 4px}
+[aria-pressed=true],#cookie-yes{background:var(--accent);color:white}
+.panel span{padding:13px 0}
+.b .panel b{font: bold 25px Georgia}
+.c .panel{border-left:6px solid var(--accent);background:var(--light);margin-top:15px;padding:16px;min-height:175px;border-radius:4px 12px 12px 4px}
+.c .panel b{display:block;font:bold 21px/1.1 Georgia;margin-top:8px}
+.c .panel span{font-size:14px;padding-bottom:0}
+.row{align-items:stretch;gap:22px}
+article{flex:1;border-top:2px solid var(--wash);padding:20px 0}
+h3{margin:8px 0}
+.offer{background:var(--light)}
+.offer .hint{text-align:left}
+details{padding:16px 0;border-bottom:1px solid var(--wash)}
+summary{cursor:pointer;font-weight:bold}
+details p{margin-top:12px;font-size:15px}
+aside{position:fixed;bottom:10px;right:10px;width:min(365px,100% - 20px);padding:16px;background:white;border:1px solid var(--wash);box-shadow:0 8px 36px #17343533;border-radius:18px;font-size:14px}
+aside button{border-radius:10px;margin-top:6px;background:var(--light)}
+@media(max-width:760px){
+header,footer,section{padding:35px 5%}
+header,footer{padding-block:14px;font-size:12px}
+header b{font-size:17px}
+.hero,.offer,.row{display:block}
+h1{font-size:clamp(35px,10.2vw,52px);margin:12px 0 16px}
+.copy p{font-size:16px}
+.buy{font-size:15px;padding:16px 12px;margin-top:20px}
+.buy span{padding-left:10px}
+.demo{margin-top:15px}
+.card{padding:21px}
+.art{width:144px;height:144px;top:-7px}
+.offer details:first-child{margin-top:16px}
+}
+@media(max-width:365px){.art{width:120px;height:120px;top:5px}.card h2{font-size:16px}}
